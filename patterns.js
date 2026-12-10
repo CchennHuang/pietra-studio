@@ -934,62 +934,38 @@ const ROOM_PLATES = {
     aspect: 16 / 9,
     src: "./assets/loft_bg.jpg",
     fgSrc: "./assets/loft_fg.png",
-    // Exact calibrated 4 outer corners of the living room marble rug in 1024x576 normalized coords
+    colsByMode: { centerpiece: 3, carpet: 5, full: 6 },
+    rowsByMode: { centerpiece: 3, carpet: 5, full: 6 },
     quad: [
       [365 / 1024, 342 / 576], // TL (Back-center behind sofa)
       [775 / 1024, 376 / 576], // TR (Right corner near column)
       [596 / 1024, 600 / 576], // BR (Bottom-front corner)
       [6 / 1024, 422 / 576],   // BL (Left corner near window)
     ],
-  },
-  salon: {
-    id: "salon",
-    src: "./assets/plate_salon.jpg",
-    vpY: 0.455,
-    topY: 0.576,
-    topLeftX: 0.248,
-    topRightX: 0.746,
-    // Physical camera depth in room-width units (~1.42 for 28-32mm architectural lens -> 1:1 true square tiles!)
-    depthFactor: 1.42,
-    // Exact calibrated floor mask polygon (follows left/right baseboards & sofa contact line)
-    polygon: [
-      [0.0, 0.692],
-      [0.248, 0.576],
-      [0.285, 0.591],
-      [0.36, 0.591],
-      [0.382, 0.597],
-      [0.618, 0.597],
-      [0.642, 0.591],
-      [0.746, 0.576],
-      [1.0, 0.696],
-      [1.0, 1.0],
-      [0.0, 1.0],
+    shadows: [
+      [575, 405, 92, 16, 0.08],
+      [395, 402, 74, 15, 0.10],
+      [275, 466, 62, 16, -0.10],
+      [142, 428, 54, 13, 0.05],
     ],
   },
-  foyer: {
-    id: "foyer",
-    src: "./assets/plate_foyer.jpg",
-    vpY: 0.492,
-    topY: 0.620,
-    topLeftX: 0.240,
-    topRightX: 0.765,
-    depthFactor: 1.48,
-    polygon: [
-      [0.0, 0.736],
-      [0.055, 0.710],
-      [0.118, 0.712],
-      [0.118, 0.680],
-      [0.155, 0.664],
-      [0.155, 0.642],
-      [0.240, 0.620],
-      [0.415, 0.620],
-      [0.422, 0.615],
-      [0.578, 0.615],
-      [0.585, 0.620],
-      [0.765, 0.620],
-      [1.0, 0.746],
-      [1.0, 1.0],
-      [0.0, 1.0],
+  estate: {
+    id: "estate",
+    type: "homography",
+    aspect: 16 / 9,
+    src: "./assets/estate_bg.jpg",
+    fgSrc: "./assets/estate_fg.png",
+    colsByMode: { centerpiece: 5, carpet: 7, full: 9 },
+    rowsByMode: { centerpiece: 3, carpet: 4, full: 5 },
+    // Exact 4 outer corners of the Grand Foyer framed marble carpet
+    quad: [
+      [322 / 1024, 386 / 576], // TL
+      [670 / 1024, 386 / 576], // TR
+      [998 / 1024, 557 / 576], // BR
+      [15 / 1024, 557 / 576],  // BL
+    ],
+    shadows: [
+      [510, 444, 58, 12, 0.0], // Under round carved foyer table
     ],
   },
 };
@@ -1046,7 +1022,7 @@ function solveInverseHomography(dstQuad) {
  * Builds the exact SoHo Loft architectural marble rug composition (e.g. 5x5 tiles + dark stone border + brushed brass trim)
  * matching real 600x600mm architectural stone rug proportions.
  */
-function buildLoftRugTexture(singleTileCanvas, layoutMode = "carpet", accentStone = "nero-marquina") {
+function buildLoftRugTexture(singleTileCanvas, cols = 5, rows = 5, accentStone = "nero-marquina") {
   const S = 1024;
   const c = document.createElement("canvas");
   c.width = S;
@@ -1056,7 +1032,7 @@ function buildLoftRugTexture(singleTileCanvas, layoutMode = "carpet", accentSton
   const brass = window.StoneEngine.getContinuousFill(ctx, "brushed-brass", S, false);
   const darkBorder = window.StoneEngine.getContinuousFill(ctx, accentStone || "nero-marquina", S, false);
 
-  // Outer brass hairline + dark architectural border band (exact SoHo Loft rug framing!)
+  // Outer brass hairline + dark architectural border band
   ctx.fillStyle = brass;
   ctx.fillRect(0, 0, S, S);
   ctx.fillStyle = darkBorder;
@@ -1064,32 +1040,30 @@ function buildLoftRugTexture(singleTileCanvas, layoutMode = "carpet", accentSton
   ctx.fillStyle = brass;
   ctx.fillRect(34, 34, S - 68, S - 68);
 
-  // Inner architectural tile grid
   const pad = 40;
   const inner = S - pad * 2;
-  const gridN = layoutMode === "centerpiece" ? 3 : layoutMode === "full" ? 6 : 5;
-  const cell = inner / gridN;
-  for (let r = 0; r < gridN; r++) {
-    for (let col = 0; col < gridN; col++) {
-      ctx.drawImage(singleTileCanvas, pad + col * cell, pad + r * cell, cell, cell);
+  const cellW = inner / cols;
+  const cellH = inner / rows;
+  for (let r = 0; r < rows; r++) {
+    for (let col = 0; col < cols; col++) {
+      ctx.drawImage(singleTileCanvas, pad + col * cellW, pad + r * cellH, cellW, cellH);
     }
   }
 
-  // Subtle architectural tile grout grid over the rug
   ctx.strokeStyle = "rgba(25, 22, 18, 0.24)";
   ctx.lineWidth = 1.5;
-  for (let i = 1; i < gridN; i++) {
-    ctx.beginPath();
-    ctx.moveTo(pad + i * cell, pad); ctx.lineTo(pad + i * cell, S - pad);
-    ctx.moveTo(pad, pad + i * cell); ctx.lineTo(S - pad, pad + i * cell);
-    ctx.stroke();
+  for (let i = 1; i < cols; i++) {
+    ctx.beginPath(); ctx.moveTo(pad + i * cellW, pad); ctx.lineTo(pad + i * cellW, S - pad); ctx.stroke();
+  }
+  for (let i = 1; i < rows; i++) {
+    ctx.beginPath(); ctx.moveTo(pad, pad + i * cellH); ctx.lineTo(S - pad, pad + i * cellH); ctx.stroke();
   }
   return c;
 }
 
 /**
- * Renders the 16:9 SoHo Loft with exact 2-point perspective projective homography
- * + realistic window daylight sheen + grounded furniture contact shadows + crisp foreground furniture overlay!
+ * Renders any 16:9 homography architectural room (SoHo Loft / Grand Foyer)
+ * with exact 4-corner perspective projection + daylight sheen + grounded contact shadows + real furniture cutout!
  */
 function renderLoftHomographyView(canvas, singleTileCanvas, plate, options = {}) {
   const W = 1024;
@@ -1099,21 +1073,21 @@ function renderLoftHomographyView(canvas, singleTileCanvas, plate, options = {})
     canvas.height = H;
   }
   const ctx = canvas.getContext("2d");
-  const bgImg = loadedPlates.get("loft");
-  const fgImg = loadedFgPlates.get("loft");
+  const bgImg = loadedPlates.get(plate.id);
+  const fgImg = loadedFgPlates.get(plate.id);
 
   ctx.clearRect(0, 0, W, H);
   if (!bgImg) return;
 
-  // 1. Draw full 16:9 SoHo Loft background photograph
   ctx.drawImage(bgImg, 0, 0, W, H);
 
-  // 2. Build the 5x5 (or 3x3 / 6x6) architectural marble rug with dark border & brass trim
-  const rugTex = buildLoftRugTexture(singleTileCanvas, options.layoutMode || "carpet", "nero-marquina");
+  const mode = options.layoutMode || "carpet";
+  const cols = (plate.colsByMode && plate.colsByMode[mode]) || 5;
+  const rows = (plate.rowsByMode && plate.rowsByMode[mode]) || 5;
+  const rugTex = buildLoftRugTexture(singleTileCanvas, cols, rows, "nero-marquina");
   const tS = rugTex.width;
   const texData = rugTex.getContext("2d").getImageData(0, 0, tS, tS).data;
 
-  // 3. Project rugTex into the exact 4-corner 2-point perspective quad via inverse homography
   const dstQuad = plate.quad.map(([qx, qy]) => [qx * W, qy * H]);
   const Hinv = solveInverseHomography(dstQuad);
 
@@ -1140,7 +1114,6 @@ function renderLoftHomographyView(canvas, singleTileCanvas, plate, options = {})
       const ti = (ty * tS + tx) * 4;
       const oi = ((y - minY) * bw + (x - minX)) * 4;
 
-      // Subtle natural left-window daylight wash across the loft floor (brighter left-center, softer right)
       const light = 0.94 + 0.12 * (1 - u * 0.65) + (isPolished ? 0.05 * Math.sin(u * Math.PI) : 0);
       od[oi] = Math.min(255, (texData[ti] * light) | 0);
       od[oi + 1] = Math.min(255, (texData[ti + 1] * light) | 0);
@@ -1150,7 +1123,6 @@ function renderLoftHomographyView(canvas, singleTileCanvas, plate, options = {})
   }
   ctx.putImageData(outImg, minX, minY);
 
-  // 4. Soft natural window specular sheen across the marble rug
   ctx.save();
   ctx.beginPath();
   dstQuad.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
@@ -1158,28 +1130,25 @@ function renderLoftHomographyView(canvas, singleTileCanvas, plate, options = {})
   ctx.clip();
 
   const windowSheen = ctx.createLinearGradient(0, 360, W * 0.78, 560);
-  windowSheen.addColorStop(0, isPolished ? "rgba(255,252,245,0.22)" : "rgba(255,252,245,0.10)");
-  windowSheen.addColorStop(0.5, isPolished ? "rgba(255,252,245,0.10)" : "rgba(255,252,245,0.03)");
+  windowSheen.addColorStop(0, isPolished ? "rgba(255,252,245,0.24)" : "rgba(255,252,245,0.12)");
+  windowSheen.addColorStop(0.48, isPolished ? "rgba(255,252,245,0.10)" : "rgba(255,252,245,0.03)");
   windowSheen.addColorStop(1, "rgba(20,18,16,0.08)");
   ctx.fillStyle = windowSheen;
   ctx.fillRect(0, 330, W, 250);
 
-  // 5. Realistic soft Ambient Occlusion contact shadows directly under the sofa, coffee table & armchairs
-  ctx.save();
-  ctx.filter = "blur(9px)";
-  ctx.fillStyle = "rgba(18, 16, 14, 0.34)";
-  // Under cream/grey sectional sofa
-  ctx.beginPath(); ctx.ellipse(575, 405, 92, 16, 0.08, 0, Math.PI * 2); ctx.fill();
-  // Under black marble coffee table
-  ctx.beginPath(); ctx.ellipse(395, 402, 74, 15, 0.1, 0, Math.PI * 2); ctx.fill();
-  // Under front armchair
-  ctx.beginPath(); ctx.ellipse(275, 466, 62, 16, -0.1, 0, Math.PI * 2); ctx.fill();
-  // Under left armchair + side table
-  ctx.beginPath(); ctx.ellipse(142, 428, 54, 13, 0.05, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
+  if (plate.shadows && plate.shadows.length) {
+    ctx.save();
+    ctx.filter = "blur(9px)";
+    ctx.fillStyle = "rgba(18, 16, 14, 0.34)";
+    plate.shadows.forEach(([sx, sy, rx, ry, rot]) => {
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, rx, ry, rot, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+  }
   ctx.restore();
 
-  // 6. Composite real foreground furniture cutout (armchairs, brass frames, coffee table, sofa, iron column) cleanly ON TOP!
   if (fgImg) {
     ctx.drawImage(fgImg, 0, 0, W, H);
   }

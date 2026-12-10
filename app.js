@@ -13,11 +13,10 @@ const I18N = {
     viewRoom: "Render in Space",
     viewTilt: "3D Light",
     roomLoft: "SoHo Loft",
-    roomFoyer: "Milanese Foyer",
-    roomSalon: "Parisian Salon",
+    roomEstate: "Grand Foyer",
     layoutCenter: "Large",
-    layoutCarpet: "Classic 5×5",
-    layoutFull: "Fine 6×6",
+    layoutCarpet: "Classic",
+    layoutFull: "Fine",
     btnDlRoom: "Save",
     btnExport: "Export Texture",
     btnMakeReal: "Make it real",
@@ -77,11 +76,10 @@ const I18N = {
     viewRoom: "生成实景效果",
     viewTilt: "3D 光影",
     roomLoft: "SoHo 挑高客厅",
-    roomFoyer: "米兰玄关",
-    roomSalon: "巴黎客厅",
-    layoutCenter: "大格主景",
-    layoutCarpet: "经典 5×5",
-    layoutFull: "精致 6×6",
+    roomEstate: "庄园挑高玄关",
+    layoutCenter: "大格尺度",
+    layoutCarpet: "经典尺度",
+    layoutFull: "精致小格",
     btnDlRoom: "保存",
     btnExport: "导出贴图",
     btnMakeReal: "做成实物",
@@ -251,11 +249,10 @@ function drawMain() {
   const roomHud = document.getElementById("roomHud");
   const frame = document.getElementById("slabFrame");
   const isRoom = state.view === "room";
-  const isLoft = isRoom && state.roomId === "loft";
 
   roomHud.classList.toggle("hidden", !isRoom);
-  frame.classList.toggle("room-wide", isRoom && !isLoft);
-  frame.classList.toggle("room-landscape", isLoft);
+  frame.classList.remove("room-wide");
+  frame.classList.toggle("room-landscape", isRoom);
   cue.classList.toggle("hidden", isRoom || !(state.mode === "create" && state.blank.elements.length === 0 && state.view === "single"));
 
   if (isRoom) {
