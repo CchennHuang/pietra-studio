@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIETRA — Bespoke Stone Pattern Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=42" />
+</head>
+<body class="theme-dark">
+  <!-- Minimal Floating Top Bar -->
+  <header class="floating-topbar">
+    <div class="topbar-left">
+      <div class="brand-pill">
+        <span class="brand-dot"></span>
+        <span class="brand-word">PIETRA</span>
+      </div>
+
+      <div class="glass-segment" role="tablist">
+        <button type="button" class="seg-tab active" data-mode="create" data-i18n="modeCreate">Blank Canvas</button>
+        <button type="button" class="seg-tab" data-mode="presets" data-i18n="modePresets">10 Presets</button>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="glass-segment compact" id="viewSegment">
+        <button type="button" class="seg-tab active" data-view="single" data-i18n="viewSingle">Canvas</button>
+        <button type="button" class="seg-tab" data-view="repeat" data-i18n="viewRepeat">3×3 Tile</button>
+        <button type="button" class="seg-tab" data-view="room" data-i18n="viewRoom">In-Room</button>
+        <button type="button" class="seg-tab" data-view="tilt" data-i18n="viewTilt">3D Light</button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button type="button" class="icon-pill" id="themeToggle" title="Switch Light / Dark Studio">◐</button>
+      <button type="button" class="icon-pill" id="langToggle" title="Switch Language">中</button>
+      <button type="button" class="btn-glass" id="exportBtn" data-i18n="btnExport">Export Texture</button>
+      <button type="button" class="btn-primary-glow" id="makeRealBtn" data-i18n="btnMakeReal">Make it real</button>
+    </div>
+  </header>
+
+  <!-- Full-Viewport Interactive Workspace -->
+  <main class="playground-viewport">
+    <!-- Left Floating Rail -->
+    <aside class="floating-rail rail-left">
+      <!-- MODE 1: BLANK CANVAS ELEMENTS & CURVE DRAW -->
+      <div id="createLeftRail" class="rail-content">
+        <div class="rail-section">
+          <div class="rail-label" data-i18n="lblCreateTools">CREATE TOOL</div>
+          <div class="sym-grid two-col-grid" id="createToolGroup">
+            <button type="button" class="mini-pill active" data-ctool="move" data-i18n="ctoolMove">↖ Place / Move</button>
+            <button type="button" class="mini-pill" data-ctool="curve" data-i18n="ctoolCurve">〰 Draw Arc</button>
+          </div>
+        </div>
+
+        <div class="rail-divider"></div>
+
+        <div class="rail-section">
+          <div class="rail-label-row">
+            <span class="rail-label" data-i18n="lblElements">DRAG ELEMENTS</span>
+            <span class="rail-val">4× Mirror</span>
+          </div>
+          <div id="elementPalette" class="element-grid"></div>
+        </div>
+
+        <div class="rail-divider"></div>
+
+        <!-- Selected Element Inspector (appears when an element is selected) -->
+        <div id="selectedElPanel" class="rail-section hidden">
+          <div class="rail-label-row">
+            <span class="rail-label" data-i18n="lblSelectedEl">SELECTED PIECE</span>
+            <button type="button" class="danger-link" id="deleteElBtn" data-i18n="btnDelete">Delete</button>
+          </div>
+          <div class="sculpt-control">
+            <div class="rail-label-row">
+              <span class="sculpt-name" data-i18n="lblElSize">Size / Stroke</span>
+              <span class="rail-val" id="elSizeVal">14%</span>
+            </div>
+            <input type="range" id="elSizeSlider" class="modern-range" min="4" max="32" step="1" value="14" />
+          </div>
+          <div class="sculpt-control" id="elRotRow">
+            <div class="rail-label-row">
+              <span class="sculpt-name" data-i18n="lblElRot">Rotation</span>
+              <span class="rail-val" id="elRotVal">0°</span>
+            </div>
+            <input type="range" id="elRotSlider" class="modern-range" min="0" max="360" step="15" value="0" />
+          </div>
+        </div>
+
+        <div class="rail-section" id="createActionsRow">
+          <div class="sym-grid two-col-grid">
+            <button type="button" class="mini-pill" id="starterBtn" data-i18n="btnStarter">✦ Auto Sketch</button>
+            <button type="button" class="mini-pill" id="clearCanvasBtn" data-i18n="btnClear">Clear Slab</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODE 2: 10 CURATED PRESETS & LIVE SCULPTOR -->
+      <div id="presetsLeftRail" class="rail-content hidden">
+        <div class="rail-section">
+          <div class="rail-label-row">
+            <span class="rail-label" data-i18n="lblForms">10 CLASSIC PRESETS</span>
+            <span class="rail-val">10</span>
+          </div>
+          <div id="archGrid" class="motif-grid preset-scroll"></div>
+        </div>
+
+        <div class="rail-divider"></div>
+
+        <div class="rail-section">
+          <div class="rail-label" data-i18n="lblSculpt">SCULPT PATTERN</div>
+          <div class="sculpt-control">
+            <div class="rail-label-row">
+              <span class="sculpt-name" data-i18n="lblRays">Points / Density</span>
+              <span class="rail-val" id="raysVal">8</span>
+            </div>
+            <input type="range" id="raysSlider" class="modern-range" min="4" max="16" step="2" value="8" />
+          </div>
+          <div class="sculpt-control">
+            <div class="rail-label-row">
+              <span class="sculpt-name" data-i18n="lblCurve">Geometric ↔ Floral</span>
+              <span class="rail-val" id="curveVal">45%</span>
+            </div>
+            <input type="range" id="curveSlider" class="modern-range" min="0" max="100" step="1" value="45" />
+          </div>
+          <div class="sculpt-control">
+            <div class="rail-label-row">
+              <span class="sculpt-name" data-i18n="lblScale">Proportion</span>
+              <span class="rail-val" id="scaleVal">92%</span>
+            </div>
+            <input type="range" id="scaleSlider" class="modern-range" min="65" max="105" step="1" value="92" />
+          </div>
+        </div>
+
+        <div class="rail-divider"></div>
+
+        <div class="rail-section">
+          <div class="rail-label" data-i18n="lblBorder">BORDER FRAME</div>
+          <div class="sym-grid" id="borderGroup">
+            <button type="button" class="mini-pill active" data-border="none" data-i18n="bNone">None</button>
+            <button type="button" class="mini-pill" data-border="brass" data-i18n="bBrass">Brass</button>
+            <button type="button" class="mini-pill" data-border="double" data-i18n="bDouble">Frame</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Interactive Stage -->
+    <section class="canvas-stage" id="canvasStage">
+      <div class="slab-wrapper" id="slabWrapper">
+        <div class="slab-frame" id="slabFrame">
+          <canvas id="mainCanvas" width="900" height="900"></canvas>
+          <div class="slab-specular" id="slabSpecular"></div>
+          <div class="blank-cue" id="blankCue">
+            <span data-i18n="blankCueText">Drag a geometric piece into one corner — or switch to Draw Arc — to mirror 4× automatically</span>
+          </div>
+          <!-- Live Room Floor HUD (Overlaid on real perspective-composited #mainCanvas) -->
+          <div class="room-hud hidden" id="roomHud">
+            <div class="room-pills">
+              <button type="button" class="room-pill active" data-room="salon" data-i18n="roomSalon">Parisian Salon</button>
+              <button type="button" class="room-pill" data-room="foyer" data-i18n="roomFoyer">Milanese Foyer</button>
+            </div>
+            <div class="room-pills">
+              <button type="button" class="room-pill active" data-layout="framed" data-i18n="layoutFramed">Framed Carpet</button>
+              <button type="button" class="room-pill" data-layout="full" data-i18n="layoutFull">Full Floor</button>
+            </div>
+            <button type="button" class="room-action-btn" id="dlRoomBtn" data-i18n="btnDlRoom">Save Render</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contextual Micro-Hint & Instant Actions -->
+      <div class="stage-microbar">
+        <span id="liveHint" data-i18n="hintCreate">Drag elements from the left into any corner · Drag real marble pucks onto pieces · Switch to 3×3 Tile to inspect floor repeat</span>
+        <div class="micro-actions">
+          <button type="button" class="micro-btn" id="undoBtn" title="Undo (Cmd+Z)">↶</button>
+          <button type="button" class="micro-btn" id="shuffleBtn" data-i18n="btnSurprise">✦ Surprise Me</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Floating Rail: Veining, Surface, Layers / Base Slab & Moods -->
+    <aside class="floating-rail rail-right">
+      <div class="rail-section">
+        <div class="rail-label" data-i18n="lblVeining">MARBLE VEINING</div>
+        <div class="sym-grid two-col-grid" id="veiningGroup">
+          <button type="button" class="mini-pill active" data-bm="false" data-i18n="veinSlab">Continuous</button>
+          <button type="button" class="mini-pill" data-bm="true" data-i18n="veinBook">Bookmatch</button>
+        </div>
+      </div>
+
+      <div class="rail-section">
+        <div class="rail-label" data-i18n="lblSurface">SURFACE</div>
+        <div class="sym-grid two-col-grid" id="finishGroup">
+          <button type="button" class="mini-pill active" data-finish="honed" data-i18n="finHoned">Honed</button>
+          <button type="button" class="mini-pill" data-finish="polished" data-i18n="finPolished">Polished</button>
+        </div>
+      </div>
+
+      <div class="rail-section">
+        <div class="rail-label-row">
+          <span class="rail-label" data-i18n="lblJoint">INLAY SEAM</span>
+          <span class="rail-val" id="seamVal">Fine</span>
+        </div>
+        <input type="range" id="seamSlider" class="modern-range" min="0" max="3" step="1" value="1" />
+      </div>
+
+      <div class="rail-divider"></div>
+
+      <div class="rail-section">
+        <div class="rail-label" data-i18n="lblActiveLayers">PATTERN LAYERS</div>
+        <div id="activeLayersList" class="layer-stack"></div>
+      </div>
+
+      <div class="rail-divider"></div>
+
+      <div class="rail-section">
+        <div class="rail-label" data-i18n="lblPresets">QUICK MOODS</div>
+        <div class="mood-list" id="moodList"></div>
+      </div>
+    </aside>
+
+    <!-- Bottom Floating Dock: 11 Real Photographed Marbles + Realistic Brushed Brass -->
+    <div class="stone-dock-wrap">
+      <div class="stone-dock" id="stoneDock"></div>
+    </div>
+  </main>
+
+  <div id="dragGhost" class="drag-ghost hidden"></div>
+  <div id="elDragGhost" class="el-drag-ghost hidden"></div>
+
+  <!-- Minimal Modal: Export Render-Ready Texture -->
+  <div id="exportModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-glass">
+      <button type="button" class="modal-x" data-close="exportModal">×</button>
+      <p class="modal-kicker" data-i18n="expKicker">MATERIAL TEXTURE</p>
+      <h2 data-i18n="expTitle">Export for 3D Rendering</h2>
+      <p class="modal-sub" data-i18n="expSub">Seamless high-resolution real marble textures ready for SketchUp, Rhino, Blender, 3ds Max, and D5.</p>
+      <div class="pbr-strip">
+        <div class="pbr-thumb"><canvas id="prevDiffuse" width="180" height="180"></canvas><span>Diffuse</span></div>
+        <div class="pbr-thumb"><canvas id="prevNormal" width="180" height="180"></canvas><span>Normal</span></div>
+        <div class="pbr-thumb"><canvas id="prevRough" width="180" height="180"></canvas><span>Roughness</span></div>
+      </div>
+      <div class="export-actions-stack">
+        <button type="button" id="dlDiffuseBtn" class="btn-primary-glow btn-full" data-i18n="btnDlSeamless">Download Seamless PNG (Free)</button>
+        <form id="pbrUnlockForm" class="inline-email-form">
+          <input type="email" id="pbrEmailInput" required placeholder="studio@architect.com — unlock full 3-map PBR pack" />
+          <button type="submit" class="btn-glass" data-i18n="btnDlPbr">Download PBR Pack</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiet Slide-Over Drawer: "Make it real" -->
+  <div id="realDrawer" class="drawer-overlay hidden" role="dialog" aria-modal="true">
+    <div class="drawer-glass">
+      <button type="button" class="modal-x" data-close="realDrawer">×</button>
+      <p class="modal-kicker" data-i18n="realKicker">FROM PIXELS TO REAL STONE</p>
+      <h2 data-i18n="realTitle">Turn your pattern into real marble.</h2>
+      <p class="modal-sub" data-i18n="realSub">Hold your exact composition in natural light. We cut and hand-finish real stone samples or full-scale modular panels directly from your pattern.</p>
+      <div class="drawer-preview-row">
+        <canvas id="drawerPreviewCanvas" width="220" height="220"></canvas>
+        <div class="drawer-spec">
+          <span class="spec-id" id="drawerPatternId">PA-DIY-2048</span>
+          <div id="drawerStoneList" class="drawer-stones"></div>
+        </div>
+      </div>
+      <div class="drawer-choices">
+        <label class="choice-card active">
+          <input type="radio" name="realOption" value="swatch" checked />
+          <div class="choice-top"><strong data-i18n="choiceSwatch">Real Stone Swatch Box</strong><span>$49</span></div>
+          <p data-i18n="choiceSwatchDesc">10×10cm hand-honed slices of the exact natural stones in your canvas. Ships in 5–7 days.</p>
+        </label>
+        <label class="choice-card">
+          <input type="radio" name="realOption" value="tile" />
+          <div class="choice-top"><strong data-i18n="choiceTile">Custom Inlaid Sample Tile (30×30cm)</strong><span>$190</span></div>
+          <p data-i18n="choiceTileDesc">Your exact pattern cut and inlaid in real marble as a presentation board. Credited toward project orders.</p>
+        </label>
+        <label class="choice-card">
+          <input type="radio" name="realOption" value="cad" />
+          <div class="choice-top"><strong data-i18n="choiceCad">Project Shop CAD &amp; Quote</strong><span>Custom</span></div>
+          <p data-i18n="choiceCadDesc">Send dimensions for precision CAD drawings, dry-lay approval &amp; numbered modular delivery.</p>
+        </label>
+      </div>
+      <form id="realForm" class="drawer-form">
+        <input type="text" required placeholder="Your name or studio" />
+        <input type="email" required placeholder="Work email" />
+        <input type="text" required placeholder="Destination city & country (e.g. New York, London, Dubai)" />
+        <button type="submit" class="btn-primary-glow btn-full" id="realSubmitBtn" data-i18n="btnRealSubmit">Continue — $49 Sample Box</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./textures.js?v=42"></script>
+  <script src="./patterns.js?v=42"></script>
+  <script src="./app.js?v=42"></script>
+</body>
+</html>

@@ -1,0 +1,1190 @@
+/**
+ * PIETRA v4.0 — Dual-Mode Stone Studio Controller
+ * Mode 1: Blank Canvas (1/4-Quadrant Drag Geometric Elements + Freehand Draw Arc -> auto 4× mirror + seamless 3×3 tile!)
+ * Mode 2: 10 Classic Presets (Live Parametric Sculpting + Direct Path2D Click/Drop Recoloring)
+ */
+
+const I18N = {
+  en: {
+    modeCreate: "Blank Canvas",
+    modePresets: "10 Presets",
+    viewSingle: "Canvas",
+    viewRepeat: "3×3 Tile",
+    viewRoom: "Render in Space",
+    viewTilt: "3D Light",
+    roomFoyer: "Milanese Foyer",
+    roomSalon: "Parisian Salon",
+    layoutFramed: "Framed Carpet",
+    layoutFull: "Full Floor",
+    btnDlRoom: "Save Render",
+    btnExport: "Export Texture",
+    btnMakeReal: "Make it real",
+    lblCreateTools: "CREATE TOOL",
+    ctoolMove: "↖ Place / Move",
+    ctoolCurve: "〰 Draw Arc",
+    lblElements: "DRAG ELEMENTS",
+    lblSelectedEl: "SELECTED PIECE",
+    btnDelete: "Delete",
+    lblElSize: "Size / Stroke",
+    lblElRot: "Rotation",
+    btnStarter: "✦ Auto Sketch",
+    btnClear: "Clear Slab",
+    lblForms: "10 CLASSIC PRESETS",
+    lblSculpt: "SCULPT PATTERN",
+    lblRays: "Points / Density",
+    lblCurve: "Geometric ↔ Floral",
+    lblScale: "Proportion",
+    lblBorder: "BORDER FRAME",
+    bNone: "None",
+    bBrass: "Brass",
+    bDouble: "Frame",
+    blankCueText: "Drag a geometric piece into one corner — or switch to Draw Arc — to mirror 4× automatically",
+    hintCreate: "Drag elements into any corner (auto-mirrors 4×) · Drag real marble pucks onto pieces · Try 3×3 Tile for full floor repeat",
+    hintPresets: "Click or drop a real marble onto any part of the pattern · Sculpt shape on the left · Space to remix",
+    btnSurprise: "✦ Surprise Me",
+    lblVeining: "MARBLE VEINING",
+    veinSlab: "Continuous",
+    veinBook: "Bookmatch",
+    lblSurface: "SURFACE",
+    finHoned: "Honed",
+    finPolished: "Polished",
+    lblJoint: "INLAY SEAM",
+    lblActiveLayers: "PATTERN LAYERS",
+    lblPresets: "QUICK MOODS",
+    expKicker: "MATERIAL TEXTURE",
+    expTitle: "Export for 3D Rendering",
+    expSub: "Seamless high-resolution real marble textures ready for SketchUp, Rhino, Blender, 3ds Max, and D5.",
+    btnDlSeamless: "Download Seamless PNG (Free)",
+    btnDlPbr: "Download PBR Pack",
+    realKicker: "FROM PIXELS TO REAL STONE",
+    realTitle: "Turn your pattern into real marble.",
+    realSub: "Hold your exact composition in natural light. We cut and hand-finish real stone samples or full-scale modular panels directly from your pattern.",
+    choiceSwatch: "Real Stone Swatch Box",
+    choiceSwatchDesc: "10×10cm hand-honed slices of the exact natural stones in your canvas. Ships in 5–7 days.",
+    choiceTile: "Custom Inlaid Sample Tile (30×30cm)",
+    choiceTileDesc: "Your exact pattern cut and inlaid in real marble as a presentation board. Credited toward project orders.",
+    choiceCad: "Project Shop CAD & Quote",
+    choiceCadDesc: "Send dimensions for precision CAD drawings, dry-lay approval & numbered modular delivery.",
+    btnRealSubmit: "Continue — $49 Sample Box",
+  },
+  zh: {
+    modeCreate: "空白画布共创",
+    modePresets: "10 套经典母版",
+    viewSingle: "单幅画布",
+    viewRepeat: "3×3 通铺",
+    viewRoom: "生成实景效果",
+    viewTilt: "3D 光影",
+    roomFoyer: "米兰玄关",
+    roomSalon: "巴黎客厅",
+    layoutFramed: "拼花主景",
+    layoutFull: "全屋通铺",
+    btnDlRoom: "保存实景图",
+    btnExport: "导出贴图",
+    btnMakeReal: "做成实物",
+    lblCreateTools: "创作工具",
+    ctoolMove: "↖ 拖放 / 移动",
+    ctoolCurve: "〰 自由画弧线",
+    lblElements: "拖拽几何元素",
+    lblSelectedEl: "选中元素微调",
+    btnDelete: "删除",
+    lblElSize: "大小 / 线宽",
+    lblElRot: "旋转角度",
+    btnStarter: "✦ 一键起稿",
+    btnClear: "清空画布",
+    lblForms: "10 套经典拼花",
+    lblSculpt: "实时雕刻图案",
+    lblRays: "瓣数 / 密度",
+    lblCurve: "几何直线 ↔ 柔美花瓣",
+    lblScale: "图案占比",
+    lblBorder: "外框波导",
+    bNone: "无框",
+    bBrass: "黄铜边",
+    bDouble: "双层框",
+    blankCueText: "把左侧小几何元素拖进任意一角，或切换「自由画弧线」随手一划，自动四向镜像成完整拼花",
+    hintCreate: "拖元素进一角自动四向对称 · 拖底部真实大理石到元素或底板换材 · 切「3×3 通铺」看整片连贯大地面",
+    hintPresets: "直接点击或拖拽底部真实大理石到画布任意区域换材 · 左侧滑块实时捏形 · 空格随机灵感",
+    btnSurprise: "✦ 随机灵感",
+    lblVeining: "大理石连纹",
+    veinSlab: "整板连纹",
+    veinBook: "镜像对纹",
+    lblSurface: "表面质感",
+    finHoned: "柔光哑面",
+    finPolished: "高光抛面",
+    lblJoint: "拼缝细腻度",
+    lblActiveLayers: "图案分层",
+    lblPresets: "氛围配色",
+    expKicker: "3D 渲染材质贴图",
+    expTitle: "导出无缝真实石材贴图",
+    expSub: "基于真实天然大理石扫描纹理，直接拖进 SketchUp、Rhino、Blender、3ds Max、D5 渲染。",
+    btnDlSeamless: "免费下载无缝 PNG 贴图",
+    btnDlPbr: "下载 PBR 三件套",
+    realKicker: "从屏幕走向真实大理石",
+    realTitle: "把你设计的图案做成实体石材",
+    realSub: "喜欢你刚刚调出来的效果？我们可以把这块图案切成真实天然大理石小样寄给你，或按尺寸深化 CAD 落地交付。",
+    choiceSwatch: "真实石材切片小样盒",
+    choiceSwatchDesc: "把你画布里用到的天然石材切成 10×10cm 实体切片打包寄出，5–7 天直达。",
+    choiceTile: "定制图案实体样板块 (30×30cm)",
+    choiceTileDesc: "按你刚刚设计的 Pattern 真实水刀嵌花制作一块实体样板，大单全额抵扣。",
+    choiceCad: "深化 CAD 与项目报价",
+    choiceCadDesc: "提交项目尺寸，获取专业深化 CAD 图纸、预排版确认与编号木箱直发。",
+    btnRealSubmit: "继续 — $49 石材小样盒",
+  },
+};
+
+const QUICK_MOODS = [
+  {
+    name: "Milanese Green",
+    zh: "米兰绿意",
+    zones: { field: "bianco-carrara", outer: "nero-marquina", primary: "verde-alpi", secondary: "crema-marfil", accent: "brushed-brass" },
+  },
+  {
+    name: "Roman Warmth",
+    zh: "罗马暖洞",
+    zones: { field: "roman-travertine", outer: "warm-emperador", primary: "crema-marfil", secondary: "silver-onyx", accent: "brushed-brass" },
+  },
+  {
+    name: "Venetian Blue",
+    zh: "威尼斯青金",
+    zones: { field: "bianco-carrara", outer: "pietra-grey", primary: "cipollino-wave", secondary: "blue-celeste", accent: "brushed-brass" },
+  },
+  {
+    name: "Noir Brass",
+    zh: "极简黑金",
+    zones: { field: "bianco-carrara", outer: "nero-assoluto", primary: "nero-marquina", secondary: "pietra-grey", accent: "brushed-brass" },
+  },
+];
+
+let nextElId = 1;
+
+const state = {
+  lang: "en",
+  mode: "create", // 'create' (Blank Canvas) | 'presets' (10 Classic Presets)
+  view: "single", // 'single' | 'repeat' | 'tilt'
+  createTool: "move", // 'move' | 'curve'
+  bookmatch: false,
+  finish: "honed",
+  seamLevel: 1,
+  selectedStoneId: "verde-alpi",
+  roomId: "salon",
+  roomLayout: "framed",
+
+  // Mode 1: Blank Canvas state (starts genuinely blank!)
+  blank: {
+    baseStone: "bianco-carrara",
+    elements: [],
+    selectedElementId: null,
+    hoverElementId: null,
+  },
+
+  // Mode 2: 10 Presets state
+  preset: {
+    archId: "rosette",
+    params: { rays: 8, curve: 0.45, scale: 0.92 },
+    borderStyle: "none",
+    activeZoneKey: "primary",
+    hoverZoneKey: null,
+    zones: {
+      field: "bianco-carrara",
+      outer: "nero-marquina",
+      primary: "verde-alpi",
+      secondary: "crema-marfil",
+      accent: "brushed-brass",
+    },
+    currentRegions: [],
+  },
+
+  history: [],
+};
+
+let renderScheduled = false;
+const offscreenBase = document.createElement("canvas");
+offscreenBase.width = 900;
+offscreenBase.height = 900;
+
+function scheduleRender() {
+  if (renderScheduled) return;
+  renderScheduled = true;
+  requestAnimationFrame(() => {
+    renderScheduled = false;
+    drawMain();
+  });
+}
+
+function renderActiveSingle(canvas, showGuides = true) {
+  if (state.mode === "create") {
+    window.PatternEngine.renderBlankComposer(
+      canvas,
+      {
+        baseStone: state.blank.baseStone,
+        elements: state.blank.elements,
+        selectedElementId: state.blank.selectedElementId,
+        bookmatch: state.bookmatch,
+        finish: state.finish,
+        seamLevel: state.seamLevel,
+      },
+      { showGuides, hoverElementId: state.blank.hoverElementId }
+    );
+  } else {
+    state.preset.currentRegions = window.PatternEngine.renderSculptedPattern(
+      canvas,
+      {
+        archId: state.preset.archId,
+        params: state.preset.params,
+        borderStyle: state.preset.borderStyle,
+        zones: state.preset.zones,
+        bookmatch: state.bookmatch,
+        finish: state.finish,
+        seamLevel: state.seamLevel,
+      },
+      showGuides ? state.preset.hoverZoneKey : null
+    );
+  }
+}
+
+function drawMain() {
+  const main = document.getElementById("mainCanvas");
+  const cue = document.getElementById("blankCue");
+  const roomHud = document.getElementById("roomHud");
+  const frame = document.getElementById("slabFrame");
+  const isRoom = state.view === "room";
+
+  roomHud.classList.toggle("hidden", !isRoom);
+  frame.classList.toggle("room-wide", isRoom);
+  cue.classList.toggle("hidden", isRoom || !(state.mode === "create" && state.blank.elements.length === 0 && state.view === "single"));
+
+  if (isRoom) {
+    renderActiveSingle(offscreenBase, false);
+    const baseStone = state.mode === "create" ? state.blank.baseStone : state.preset.zones.field;
+    window.PatternEngine.renderRoomFloorView(main, offscreenBase, {
+      roomId: state.roomId,
+      layoutMode: state.roomLayout,
+      baseStone,
+      bookmatch: state.bookmatch,
+      finish: state.finish,
+    });
+    return;
+  }
+
+  if (state.view === "repeat") {
+    renderActiveSingle(offscreenBase, false);
+    const ctx = main.getContext("2d");
+    const S = main.width;
+    const tile = S / 3;
+    ctx.clearRect(0, 0, S, S);
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        ctx.drawImage(offscreenBase, c * tile, r * tile, tile, tile);
+      }
+    }
+  } else {
+    renderActiveSingle(main, state.view === "single");
+  }
+}
+
+function t(key) {
+  return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.add("hidden"), 2400);
+}
+
+function pushHistory() {
+  state.history.push(
+    JSON.stringify({
+      blank: { baseStone: state.blank.baseStone, elements: state.blank.elements },
+      preset: {
+        archId: state.preset.archId,
+        params: { ...state.preset.params },
+        zones: { ...state.preset.zones },
+        borderStyle: state.preset.borderStyle,
+      },
+    })
+  );
+  if (state.history.length > 35) state.history.shift();
+}
+
+function undo() {
+  if (!state.history.length) return;
+  const snap = JSON.parse(state.history.pop());
+  state.blank.baseStone = snap.blank.baseStone;
+  state.blank.elements = snap.blank.elements;
+  state.blank.selectedElementId = null;
+  state.preset.archId = snap.preset.archId;
+  state.preset.params = snap.preset.params;
+  state.preset.zones = snap.preset.zones;
+  state.preset.borderStyle = snap.preset.borderStyle;
+  syncAllUI();
+  showToast(state.lang === "zh" ? "已撤销" : "Undone");
+}
+
+function getUniqueActiveStones() {
+  let ids = [];
+  if (state.mode === "create") {
+    ids.push(state.blank.baseStone);
+    state.blank.elements.forEach((e) => ids.push(e.stoneId));
+  } else {
+    ids = Object.values(state.preset.zones);
+  }
+  return [...new Set(ids)].map((id) => window.StoneEngine.getStoneById(id));
+}
+
+function computePatternId() {
+  const pre = state.mode === "create" ? "DIY" : state.preset.archId.slice(0, 3).toUpperCase();
+  const sig =
+    state.mode === "create"
+      ? state.blank.baseStone + JSON.stringify(state.blank.elements)
+      : state.preset.archId + JSON.stringify(state.preset.zones) + state.preset.params.rays;
+  let h = 0;
+  for (let i = 0; i < sig.length; i++) h = (h * 31 + sig.charCodeAt(i)) % 9973;
+  return `PA-${pre}-${String(Math.abs(h)).padStart(4, "0")}`;
+}
+
+/* =========================================================
+   UI BUILDERS
+   ========================================================= */
+
+function renderElementPalette() {
+  const grid = document.getElementById("elementPalette");
+  grid.innerHTML = "";
+
+  window.PatternEngine.CREATE_ELEMENTS.forEach((def) => {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "element-tile";
+    tile.innerHTML = `${def.svg}<span>${state.lang === "zh" ? def.zh : def.name}</span>`;
+
+    // Click to drop straight into top-left quadrant (instant fun!)
+    tile.addEventListener("click", () => {
+      pushHistory();
+      const offset = (state.blank.elements.length % 4) * 0.055;
+      const el = {
+        id: `el_${nextElId++}`,
+        kind: "shape",
+        shape: def.id,
+        x: Math.min(0.42, 0.14 + offset),
+        y: Math.min(0.42, 0.14 + offset),
+        size: def.id === "strip" ? 0.16 : 0.13,
+        rot: 0,
+        stoneId: def.id === "strip" ? "brushed-brass" : state.selectedStoneId,
+      };
+      state.blank.elements.push(el);
+      state.blank.selectedElementId = el.id;
+      setCreateTool("move");
+      syncAllUI();
+    });
+
+    // Drag & Drop from left rail right onto ANY corner of the blank canvas!
+    tile.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      const sx = e.clientX, sy = e.clientY;
+      let dragging = false;
+      const ghost = document.getElementById("elDragGhost");
+      const canvas = document.getElementById("mainCanvas");
+      const frame = document.getElementById("slabFrame");
+
+      const onMove = (ev) => {
+        if (!dragging && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6) {
+          dragging = true;
+          ghost.innerHTML = def.svg;
+          ghost.classList.remove("hidden");
+        }
+        if (!dragging) return;
+        ghost.style.left = `${ev.clientX}px`;
+        ghost.style.top = `${ev.clientY}px`;
+        const rect = canvas.getBoundingClientRect();
+        const inside = ev.clientX >= rect.left && ev.clientX <= rect.right && ev.clientY >= rect.top && ev.clientY <= rect.bottom;
+        frame.classList.toggle("drag-target", inside);
+      };
+
+      const onUp = (ev) => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        if (!dragging) return;
+        ghost.classList.add("hidden");
+        frame.classList.remove("drag-target");
+        const rect = canvas.getBoundingClientRect();
+        const inside = ev.clientX >= rect.left && ev.clientX <= rect.right && ev.clientY >= rect.top && ev.clientY <= rect.bottom;
+        if (inside) {
+          let nx = (ev.clientX - rect.left) / rect.width;
+          let ny = (ev.clientY - rect.top) / rect.height;
+          // Fold into 1/4 quadrant so mirroring stays crystal clean
+          if (nx > 0.5) nx = 1 - nx;
+          if (ny > 0.5) ny = 1 - ny;
+          // Gentle corner/edge snap for seamless 3x3 tiling!
+          if (nx < 0.06) nx = 0.0;
+          if (ny < 0.06) ny = 0.0;
+          if (Math.abs(nx - 0.5) < 0.04) nx = 0.5;
+          if (Math.abs(ny - 0.5) < 0.04) ny = 0.5;
+
+          pushHistory();
+          const el = {
+            id: `el_${nextElId++}`,
+            kind: "shape",
+            shape: def.id,
+            x: nx,
+            y: ny,
+            size: def.id === "strip" ? 0.16 : 0.13,
+            rot: 0,
+            stoneId: def.id === "strip" ? "brushed-brass" : state.selectedStoneId,
+          };
+          state.blank.elements.push(el);
+          state.blank.selectedElementId = el.id;
+          setCreateTool("move");
+          syncAllUI();
+        }
+      };
+
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    });
+
+    grid.appendChild(tile);
+  });
+}
+
+function renderSelectedElPanel() {
+  const panel = document.getElementById("selectedElPanel");
+  const el = state.blank.elements.find((x) => x.id === state.blank.selectedElementId);
+  if (state.mode !== "create" || !el) {
+    panel.classList.add("hidden");
+    return;
+  }
+  panel.classList.remove("hidden");
+  const sizePct = Math.round((el.kind === "curve" ? (el.width || 0.022) * 400 : (el.size || 0.13) * 100));
+  document.getElementById("elSizeSlider").value = Math.min(32, Math.max(4, sizePct));
+  document.getElementById("elSizeVal").textContent = `${sizePct}%`;
+  const rotRow = document.getElementById("elRotRow");
+  rotRow.classList.toggle("hidden", el.kind === "curve");
+  document.getElementById("elRotSlider").value = el.rot || 0;
+  document.getElementById("elRotVal").textContent = `${el.rot || 0}°`;
+}
+
+function renderArchGrid() {
+  const el = document.getElementById("archGrid");
+  el.innerHTML = "";
+  window.PatternEngine.ARCHITECTURES.forEach((arch) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `motif-card ${state.preset.archId === arch.id ? "active" : ""}`;
+    const c = document.createElement("canvas");
+    c.width = 140;
+    c.height = 140;
+    window.PatternEngine.renderSculptedPattern(c, {
+      archId: arch.id,
+      params: state.preset.params,
+      borderStyle: "none",
+      zones: state.preset.zones,
+      bookmatch: false,
+      finish: "honed",
+      seamLevel: 1,
+    });
+    const sp = document.createElement("span");
+    sp.textContent = state.lang === "zh" ? arch.zh : arch.name;
+    btn.appendChild(c);
+    btn.appendChild(sp);
+    btn.addEventListener("click", () => {
+      pushHistory();
+      state.preset.archId = arch.id;
+      syncAllUI();
+    });
+    el.appendChild(btn);
+  });
+}
+
+function renderActiveLayers() {
+  const el = document.getElementById("activeLayersList");
+  el.innerHTML = "";
+
+  if (state.mode === "create") {
+    // Base slab row
+    const baseStone = window.StoneEngine.getStoneById(state.blank.baseStone);
+    const baseBtn = document.createElement("button");
+    baseBtn.type = "button";
+    baseBtn.className = `layer-row ${state.blank.selectedElementId === null ? "active" : ""}`;
+    baseBtn.innerHTML = `
+      <span class="layer-dot" style="background-image:url('${baseStone.src}')"></span>
+      <div class="layer-info">
+        <span class="layer-role">${state.lang === "zh" ? "整板底石" : "Base Marble Slab"}</span>
+        <span class="layer-stone">${state.lang === "zh" ? baseStone.zh : baseStone.name}</span>
+      </div>
+    `;
+    baseBtn.addEventListener("click", () => {
+      state.blank.selectedElementId = null;
+      state.selectedStoneId = state.blank.baseStone;
+      syncAllUI();
+    });
+    el.appendChild(baseBtn);
+
+    // Placed element layers
+    state.blank.elements.forEach((item, idx) => {
+      const stone = window.StoneEngine.getStoneById(item.stoneId);
+      const def = window.PatternEngine.CREATE_ELEMENTS.find((d) => d.id === item.shape);
+      const label =
+        item.kind === "curve"
+          ? state.lang === "zh"
+            ? `手绘弧线 #${idx + 1}`
+            : `Drawn Arc #${idx + 1}`
+          : state.lang === "zh"
+          ? `${def?.zh || "元素"} #${idx + 1}`
+          : `${def?.name || "Piece"} #${idx + 1}`;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `layer-row ${state.blank.selectedElementId === item.id ? "active" : ""}`;
+      btn.innerHTML = `
+        <span class="layer-dot" style="background-image:url('${stone.src}')"></span>
+        <div class="layer-info">
+          <span class="layer-role">${label}</span>
+          <span class="layer-stone">${state.lang === "zh" ? stone.zh : stone.name}</span>
+        </div>
+      `;
+      btn.addEventListener("click", () => {
+        state.blank.selectedElementId = item.id;
+        state.selectedStoneId = item.stoneId;
+        syncAllUI();
+      });
+      el.appendChild(btn);
+    });
+    return;
+  }
+
+  // Presets mode layers
+  const arch = window.PatternEngine.ARCHITECTURES.find((a) => a.id === state.preset.archId) || window.PatternEngine.ARCHITECTURES[0];
+  arch.zones.forEach((z) => {
+    const stone = window.StoneEngine.getStoneById(state.preset.zones[z.key]);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `layer-row ${state.preset.activeZoneKey === z.key ? "active" : ""}`;
+    btn.innerHTML = `
+      <span class="layer-dot" style="background-image:url('${stone.src}')"></span>
+      <div class="layer-info">
+        <span class="layer-role">${state.lang === "zh" ? z.zh : z.name}</span>
+        <span class="layer-stone">${state.lang === "zh" ? stone.zh : stone.name}</span>
+      </div>
+    `;
+    btn.addEventListener("mouseenter", () => { state.preset.hoverZoneKey = z.key; scheduleRender(); });
+    btn.addEventListener("mouseleave", () => { state.preset.hoverZoneKey = null; scheduleRender(); });
+    btn.addEventListener("click", () => {
+      state.preset.activeZoneKey = z.key;
+      state.selectedStoneId = stone.id;
+      syncAllUI();
+    });
+    el.appendChild(btn);
+  });
+}
+
+function renderQuickMoods() {
+  const el = document.getElementById("moodList");
+  el.innerHTML = "";
+  QUICK_MOODS.forEach((mood) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "mood-btn";
+    const dots = Object.values(mood.zones)
+      .slice(0, 4)
+      .map((id) => `<i style="background:${window.StoneEngine.getStoneById(id).swatchColor}"></i>`)
+      .join("");
+    btn.innerHTML = `<span>${state.lang === "zh" ? mood.zh : mood.name}</span><span class="mood-dots">${dots}</span>`;
+    btn.addEventListener("click", () => {
+      pushHistory();
+      if (state.mode === "create") {
+        state.blank.baseStone = mood.zones.field;
+        const pal = [mood.zones.primary, mood.zones.outer, mood.zones.accent, mood.zones.secondary];
+        state.blank.elements.forEach((e, i) => (e.stoneId = pal[i % pal.length]));
+        state.selectedStoneId = mood.zones.primary;
+      } else {
+        state.preset.zones = { ...mood.zones };
+        state.selectedStoneId = state.preset.zones[state.preset.activeZoneKey];
+      }
+      syncAllUI();
+    });
+    el.appendChild(btn);
+  });
+}
+
+function renderStoneDock() {
+  const dock = document.getElementById("stoneDock");
+  dock.innerHTML = "";
+
+  window.StoneEngine.STONES.forEach((stone) => {
+    const puck = document.createElement("button");
+    puck.type = "button";
+    puck.className = `stone-puck ${state.selectedStoneId === stone.id ? "selected" : ""}`;
+    puck.style.backgroundImage = `url('${stone.src}')`;
+    puck.setAttribute("data-label", state.lang === "zh" ? stone.zh : stone.name);
+
+    // Click: set active marble (in Draw Arc mode, sets brush color for next arc without overwriting previous arc)
+    puck.addEventListener("click", () => {
+      state.selectedStoneId = stone.id;
+      if (state.mode === "create") {
+        if (state.createTool !== "curve") {
+          pushHistory();
+          const sel = state.blank.elements.find((x) => x.id === state.blank.selectedElementId);
+          if (sel) sel.stoneId = stone.id;
+          else state.blank.baseStone = stone.id;
+        }
+      } else {
+        pushHistory();
+        state.preset.zones[state.preset.activeZoneKey] = stone.id;
+      }
+      syncAllUI();
+    });
+
+    // Tactile Drag & Drop right onto ANY piece or background slab!
+    puck.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      const sx = e.clientX, sy = e.clientY;
+      let dragging = false;
+      const ghost = document.getElementById("dragGhost");
+      const frame = document.getElementById("slabFrame");
+      const canvas = document.getElementById("mainCanvas");
+
+      const onMove = (ev) => {
+        if (!dragging && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6) {
+          dragging = true;
+          ghost.style.backgroundImage = `url('${stone.src}')`;
+          ghost.classList.remove("hidden");
+        }
+        if (!dragging) return;
+        ghost.style.left = `${ev.clientX}px`;
+        ghost.style.top = `${ev.clientY}px`;
+        const rect = canvas.getBoundingClientRect();
+        const inside = ev.clientX >= rect.left && ev.clientX <= rect.right && ev.clientY >= rect.top && ev.clientY <= rect.bottom;
+        frame.classList.toggle("drag-target", inside);
+      };
+
+      const onUp = (ev) => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        if (!dragging) return;
+        ghost.classList.add("hidden");
+        frame.classList.remove("drag-target");
+        const rect = canvas.getBoundingClientRect();
+        const inside = ev.clientX >= rect.left && ev.clientX <= rect.right && ev.clientY >= rect.top && ev.clientY <= rect.bottom;
+        if (inside) {
+          const nx = (ev.clientX - rect.left) / rect.width;
+          const ny = (ev.clientY - rect.top) / rect.height;
+          pushHistory();
+          state.selectedStoneId = stone.id;
+          if (state.mode === "create") {
+            const hit = window.PatternEngine.hitTestBlankElement(state.blank.elements, nx, ny);
+            if (hit) {
+              hit.stoneId = stone.id;
+              state.blank.selectedElementId = hit.id;
+            } else {
+              state.blank.baseStone = stone.id;
+              state.blank.selectedElementId = null;
+            }
+          } else {
+            const hit = window.PatternEngine.hitTestRegion(canvas, state.preset.currentRegions, nx * canvas.width, ny * canvas.height);
+            state.preset.activeZoneKey = hit;
+            state.preset.zones[hit] = stone.id;
+          }
+          syncAllUI();
+        }
+      };
+
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    });
+
+    dock.appendChild(puck);
+  });
+}
+
+function setCreateTool(tool) {
+  state.createTool = tool;
+  document.querySelectorAll("#createToolGroup .mini-pill").forEach((b) => {
+    b.classList.toggle("active", b.dataset.ctool === tool);
+  });
+  document.getElementById("mainCanvas").style.cursor = tool === "curve" && state.mode === "create" ? "crosshair" : "pointer";
+}
+
+function autoSketchBlank() {
+  pushHistory();
+  const mood = QUICK_MOODS[Math.floor(Math.random() * QUICK_MOODS.length)];
+  state.blank.baseStone = mood.zones.field;
+  // Architectural seamless corner-anchored composition that tiles cleanly in 3x3!
+  state.blank.elements = [
+    { id: `el_${nextElId++}`, kind: "shape", shape: "arc", x: 0.0, y: 0.0, size: 0.2, rot: 0, stoneId: mood.zones.outer },
+    { id: `el_${nextElId++}`, kind: "shape", shape: "petal", x: 0.32, y: 0.32, size: 0.13, rot: -45, stoneId: mood.zones.primary },
+    { id: `el_${nextElId++}`, kind: "shape", shape: "diamond", x: 0.5, y: 0.22, size: 0.08, rot: 0, stoneId: mood.zones.accent },
+    { id: `el_${nextElId++}`, kind: "shape", shape: "circle", x: 0.5, y: 0.5, size: 0.09, rot: 0, stoneId: mood.zones.accent },
+  ];
+  state.blank.selectedElementId = state.blank.elements[1].id;
+  syncAllUI();
+}
+
+function surpriseRemix() {
+  if (state.mode === "create") {
+    autoSketchBlank();
+    return;
+  }
+  pushHistory();
+  const archs = window.PatternEngine.ARCHITECTURES;
+  state.preset.archId = archs[Math.floor(Math.random() * archs.length)].id;
+  state.preset.params.rays = [4, 6, 8, 10, 12, 16][Math.floor(Math.random() * 6)];
+  state.preset.params.curve = +Math.random().toFixed(2);
+  state.preset.params.scale = +(0.78 + Math.random() * 0.22).toFixed(2);
+  const mood = QUICK_MOODS[Math.floor(Math.random() * QUICK_MOODS.length)];
+  state.preset.zones = { ...mood.zones };
+  state.selectedStoneId = state.preset.zones[state.preset.activeZoneKey];
+  syncAllUI();
+}
+
+function syncPresetSliders() {
+  document.getElementById("raysSlider").value = state.preset.params.rays;
+  document.getElementById("raysVal").textContent = state.preset.params.rays;
+  const cPct = Math.round(state.preset.params.curve * 100);
+  document.getElementById("curveSlider").value = cPct;
+  document.getElementById("curveVal").textContent = `${cPct}%`;
+  const sPct = Math.round(state.preset.params.scale * 100);
+  document.getElementById("scaleSlider").value = sPct;
+  document.getElementById("scaleVal").textContent = `${sPct}%`;
+  document.querySelectorAll("#borderGroup .mini-pill").forEach((b) => {
+    b.classList.toggle("active", b.dataset.border === state.preset.borderStyle);
+  });
+}
+
+function syncAllUI() {
+  syncPresetSliders();
+  renderSelectedElPanel();
+  renderActiveLayers();
+  renderStoneDock();
+  if (state.mode === "presets") renderArchGrid();
+  scheduleRender();
+}
+
+function applyI18n() {
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = t(el.getAttribute("data-i18n"));
+  });
+  document.getElementById("liveHint").textContent = t(state.mode === "create" ? "hintCreate" : "hintPresets");
+  document.getElementById("langToggle").textContent = state.lang === "en" ? "中" : "EN";
+  renderElementPalette();
+  renderQuickMoods();
+  syncAllUI();
+}
+
+function downloadCanvas(canvas, name) {
+  const a = document.createElement("a");
+  a.download = name;
+  a.href = canvas.toDataURL("image/png");
+  a.click();
+}
+
+/* =========================================================
+   CANVAS INTERACTIONS (DRAG ELEMENTS, DRAW 4× CURVES, CLICK PRESETS)
+   ========================================================= */
+
+function bindCanvasInteractions() {
+  const canvas = document.getElementById("mainCanvas");
+  let activeDragEl = null;
+  let drawingCurve = null;
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (state.view !== "single" || e.button !== 0) return;
+    const rect = canvas.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width;
+    const ny = (e.clientY - rect.top) / rect.height;
+
+    if (state.mode === "create") {
+      if (state.createTool === "curve") {
+        // Start drawing a pure mathematical Bezier waterjet inlay arc (auto-snaps to symmetry axes!)
+        pushHistory();
+        let qx = nx > 0.5 ? 1 - nx : nx;
+        let qy = ny > 0.5 ? 1 - ny : ny;
+        if (qx < 0.035) qx = 0;
+        if (qy < 0.035) qy = 0;
+        if (Math.abs(qx - 0.5) < 0.035) qx = 0.5;
+        if (Math.abs(qy - 0.5) < 0.035) qy = 0.5;
+        drawingCurve = {
+          id: `el_${nextElId++}`,
+          kind: "curve",
+          points: [{ x: qx, y: qy }],
+          arc: null,
+          width: 0.026,
+          stoneId: state.selectedStoneId,
+        };
+        state.blank.elements.push(drawingCurve);
+        state.blank.selectedElementId = drawingCurve.id;
+        canvas.setPointerCapture(e.pointerId);
+        scheduleRender();
+        return;
+      }
+
+      // Select & drag placed element
+      const hit = window.PatternEngine.hitTestBlankElement(state.blank.elements, nx, ny);
+      if (hit) {
+        pushHistory();
+        state.blank.selectedElementId = hit.id;
+        state.selectedStoneId = hit.stoneId;
+        if (hit.kind === "shape") {
+          activeDragEl = hit;
+          canvas.setPointerCapture(e.pointerId);
+        }
+        syncAllUI();
+      } else {
+        state.blank.selectedElementId = null;
+        syncAllUI();
+      }
+      return;
+    }
+
+    // Mode 2 (Presets): Direct 0ms Path2D click-to-paint
+    const hit = window.PatternEngine.hitTestRegion(canvas, state.preset.currentRegions, nx * canvas.width, ny * canvas.height);
+    pushHistory();
+    state.preset.activeZoneKey = hit;
+    state.preset.zones[hit] = state.selectedStoneId;
+    syncAllUI();
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (state.view !== "single") return;
+    const rect = canvas.getBoundingClientRect();
+    const nx = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    const ny = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+
+    if (drawingCurve) {
+      let qx = nx > 0.5 ? 1 - nx : nx;
+      let qy = ny > 0.5 ? 1 - ny : ny;
+      if (qx < 0.035) qx = 0;
+      if (qy < 0.035) qy = 0;
+      if (Math.abs(qx - 0.5) < 0.035) qx = 0.5;
+      if (Math.abs(qy - 0.5) < 0.035) qy = 0.5;
+      const last = drawingCurve.points[drawingCurve.points.length - 1];
+      if (Math.hypot(qx - last.x, qy - last.y) > 0.01) {
+        drawingCurve.points.push({ x: qx, y: qy });
+        drawingCurve.arc = window.PatternEngine.fitArchitecturalArc(drawingCurve.points);
+        scheduleRender();
+      }
+      return;
+    }
+
+    if (activeDragEl) {
+      let qx = nx > 0.5 ? 1 - nx : nx;
+      let qy = ny > 0.5 ? 1 - ny : ny;
+      // Gentle magnetic snap to corners & center axes for flawless 3x3 tiling
+      if (qx < 0.03) qx = 0;
+      if (qy < 0.03) qy = 0;
+      if (Math.abs(qx - 0.5) < 0.03) qx = 0.5;
+      if (Math.abs(qy - 0.5) < 0.03) qy = 0.5;
+      activeDragEl.x = qx;
+      activeDragEl.y = qy;
+      scheduleRender();
+      return;
+    }
+
+    // Hover feedback
+    if (state.mode === "create") {
+      const hit = window.PatternEngine.hitTestBlankElement(state.blank.elements, nx, ny);
+      const hid = hit ? hit.id : null;
+      if (state.blank.hoverElementId !== hid) {
+        state.blank.hoverElementId = hid;
+        scheduleRender();
+      }
+    } else {
+      const hit = window.PatternEngine.hitTestRegion(canvas, state.preset.currentRegions, nx * canvas.width, ny * canvas.height);
+      if (state.preset.hoverZoneKey !== hit) {
+        state.preset.hoverZoneKey = hit;
+        scheduleRender();
+      }
+    }
+  });
+
+  const endGesture = () => {
+    if (drawingCurve) {
+      drawingCurve.arc = window.PatternEngine.fitArchitecturalArc(drawingCurve.points);
+      if (!drawingCurve.arc) {
+        state.blank.elements.pop();
+      }
+      drawingCurve = null;
+      syncAllUI();
+    }
+    if (activeDragEl) {
+      activeDragEl = null;
+      scheduleRender();
+    }
+  };
+
+  canvas.addEventListener("pointerup", endGesture);
+  canvas.addEventListener("pointercancel", endGesture);
+  canvas.addEventListener("pointerleave", () => {
+    if (state.mode === "create" && state.blank.hoverElementId) {
+      state.blank.hoverElementId = null;
+      scheduleRender();
+    } else if (state.mode === "presets" && state.preset.hoverZoneKey) {
+      state.preset.hoverZoneKey = null;
+      scheduleRender();
+    }
+  });
+}
+
+function bindEvents() {
+  bindCanvasInteractions();
+
+  // Mode Switch (Blank Canvas vs 10 Presets)
+  document.querySelectorAll("[data-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.mode = btn.dataset.mode;
+      document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.mode));
+      document.getElementById("createLeftRail").classList.toggle("hidden", state.mode !== "create");
+      document.getElementById("presetsLeftRail").classList.toggle("hidden", state.mode !== "presets");
+      document.getElementById("liveHint").textContent = t(state.mode === "create" ? "hintCreate" : "hintPresets");
+      setCreateTool(state.createTool);
+      syncAllUI();
+    });
+  });
+
+  // Create Tool Group (Place/Move vs Draw Arc)
+  document.querySelectorAll("#createToolGroup .mini-pill").forEach((btn) => {
+    btn.addEventListener("click", () => setCreateTool(btn.dataset.ctool));
+  });
+
+  // Selected Element Size, Rotation, Delete
+  document.getElementById("elSizeSlider").addEventListener("input", (e) => {
+    const el = state.blank.elements.find((x) => x.id === state.blank.selectedElementId);
+    if (!el) return;
+    const v = Number(e.target.value);
+    document.getElementById("elSizeVal").textContent = `${v}%`;
+    if (el.kind === "curve") el.width = v / 400;
+    else el.size = v / 100;
+    scheduleRender();
+  });
+
+  document.getElementById("elRotSlider").addEventListener("input", (e) => {
+    const el = state.blank.elements.find((x) => x.id === state.blank.selectedElementId);
+    if (!el) return;
+    el.rot = Number(e.target.value);
+    document.getElementById("elRotVal").textContent = `${el.rot}°`;
+    scheduleRender();
+  });
+
+  document.getElementById("deleteElBtn").addEventListener("click", () => {
+    if (!state.blank.selectedElementId) return;
+    pushHistory();
+    state.blank.elements = state.blank.elements.filter((x) => x.id !== state.blank.selectedElementId);
+    state.blank.selectedElementId = null;
+    syncAllUI();
+  });
+
+  document.getElementById("starterBtn").addEventListener("click", autoSketchBlank);
+  document.getElementById("clearCanvasBtn").addEventListener("click", () => {
+    pushHistory();
+    state.blank.elements = [];
+    state.blank.selectedElementId = null;
+    syncAllUI();
+  });
+
+  // Preset Sliders
+  document.getElementById("raysSlider").addEventListener("input", (e) => {
+    state.preset.params.rays = Number(e.target.value);
+    document.getElementById("raysVal").textContent = state.preset.params.rays;
+    scheduleRender();
+  });
+  document.getElementById("curveSlider").addEventListener("input", (e) => {
+    const pct = Number(e.target.value);
+    state.preset.params.curve = pct / 100;
+    document.getElementById("curveVal").textContent = `${pct}%`;
+    scheduleRender();
+  });
+  document.getElementById("scaleSlider").addEventListener("input", (e) => {
+    const pct = Number(e.target.value);
+    state.preset.params.scale = pct / 100;
+    document.getElementById("scaleVal").textContent = `${pct}%`;
+    scheduleRender();
+  });
+
+  document.querySelectorAll("#borderGroup .mini-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      pushHistory();
+      state.preset.borderStyle = btn.dataset.border;
+      syncAllUI();
+    });
+  });
+
+  // Veining, Finish, Seam
+  document.querySelectorAll("#veiningGroup .mini-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.bookmatch = btn.dataset.bm === "true";
+      document.querySelectorAll("#veiningGroup .mini-pill").forEach((b) => b.classList.toggle("active", b.dataset.bm === String(state.bookmatch)));
+      scheduleRender();
+    });
+  });
+  document.querySelectorAll("#finishGroup .mini-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.finish = btn.dataset.finish;
+      document.querySelectorAll("#finishGroup .mini-pill").forEach((b) => b.classList.toggle("active", b.dataset.finish === state.finish));
+      scheduleRender();
+    });
+  });
+  const seamLabels = ["None", "Fine", "Crisp", "Bold"];
+  document.getElementById("seamSlider").addEventListener("input", (e) => {
+    state.seamLevel = Number(e.target.value);
+    document.getElementById("seamVal").textContent = seamLabels[state.seamLevel];
+    scheduleRender();
+  });
+
+  // Live Room Space & Layout Switcher + Save Render
+  document.querySelectorAll("[data-room]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.roomId = btn.dataset.room;
+      document.querySelectorAll("[data-room]").forEach((b) => b.classList.toggle("active", b.dataset.room === state.roomId));
+      scheduleRender();
+    });
+  });
+  document.querySelectorAll("[data-layout]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.roomLayout = btn.dataset.layout;
+      document.querySelectorAll("[data-layout]").forEach((b) => b.classList.toggle("active", b.dataset.layout === state.roomLayout));
+      scheduleRender();
+    });
+  });
+  document.getElementById("dlRoomBtn").addEventListener("click", () => {
+    downloadCanvas(document.getElementById("mainCanvas"), `PIETRA_${computePatternId()}_${state.roomId}.png`);
+    showToast(state.lang === "zh" ? "已保存实景地面渲染图" : "Saved live floor render PNG");
+  });
+
+  // View Switcher (Canvas / 3x3 Tile / In-Room / 3D Light)
+  document.querySelectorAll("#viewSegment .seg-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.view = btn.dataset.view;
+      document.querySelectorAll("#viewSegment .seg-tab").forEach((b) => b.classList.toggle("active", b.dataset.view === state.view));
+      const frame = document.getElementById("slabFrame");
+      frame.classList.toggle("tilt-active", state.view === "tilt");
+      if (state.view !== "tilt") frame.style.transform = "";
+      scheduleRender();
+    });
+  });
+
+  const stage = document.getElementById("canvasStage");
+  const frame = document.getElementById("slabFrame");
+  const spec = document.getElementById("slabSpecular");
+  stage.addEventListener("pointermove", (e) => {
+    if (state.view !== "tilt") return;
+    const rect = frame.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    frame.style.transform = `rotateX(${Math.max(-14, Math.min(14, -ny * 24))}deg) rotateY(${Math.max(-14, Math.min(14, nx * 24))}deg) scale(1.02)`;
+    spec.style.background = `radial-gradient(circle at ${(nx + 0.5) * 100}% ${(ny + 0.5) * 100}%, rgba(255,252,244,0.34) 0%, rgba(255,255,255,0) 58%)`;
+  });
+  stage.addEventListener("pointerleave", () => {
+    if (state.view === "tilt") frame.style.transform = "rotateX(0deg) rotateY(0deg)";
+  });
+
+  document.getElementById("themeToggle").addEventListener("click", () => document.body.classList.toggle("theme-light"));
+  document.getElementById("langToggle").addEventListener("click", () => {
+    state.lang = state.lang === "en" ? "zh" : "en";
+    applyI18n();
+  });
+  document.getElementById("undoBtn").addEventListener("click", undo);
+  document.getElementById("shuffleBtn").addEventListener("click", surpriseRemix);
+
+  window.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    if (e.code === "Space") { e.preventDefault(); surpriseRemix(); }
+    else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); }
+    else if ((e.key === "Backspace" || e.key === "Delete") && state.mode === "create" && state.blank.selectedElementId) {
+      pushHistory();
+      state.blank.elements = state.blank.elements.filter((x) => x.id !== state.blank.selectedElementId);
+      state.blank.selectedElementId = null;
+      syncAllUI();
+    }
+  });
+
+  // Export Modal
+  document.getElementById("exportBtn").addEventListener("click", () => {
+    const mini = document.createElement("canvas");
+    mini.width = 256; mini.height = 256;
+    renderActiveSingle(mini, false);
+    const { normalCanvas, roughCanvas } = window.PatternEngine.generatePbrMaps(mini);
+    document.getElementById("prevDiffuse").getContext("2d").drawImage(mini, 0, 0, 180, 180);
+    document.getElementById("prevNormal").getContext("2d").drawImage(normalCanvas, 0, 0, 180, 180);
+    document.getElementById("prevRough").getContext("2d").drawImage(roughCanvas, 0, 0, 180, 180);
+    document.getElementById("exportModal").classList.remove("hidden");
+  });
+
+  document.getElementById("dlDiffuseBtn").addEventListener("click", () => {
+    const hi = document.createElement("canvas");
+    hi.width = 1600; hi.height = 1600;
+    renderActiveSingle(hi, false);
+    const pid = computePatternId();
+    downloadCanvas(hi, `${pid}_RealMarble_Seamless.png`);
+    showToast(`Exported ${pid}_RealMarble_Seamless.png`);
+  });
+
+  document.getElementById("pbrUnlockForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const hi = document.createElement("canvas");
+    hi.width = 1024; hi.height = 1024;
+    renderActiveSingle(hi, false);
+    const { normalCanvas, roughCanvas } = window.PatternEngine.generatePbrMaps(hi);
+    const pid = computePatternId();
+    downloadCanvas(hi, `${pid}_Diffuse.png`);
+    setTimeout(() => downloadCanvas(normalCanvas, `${pid}_Normal.png`), 250);
+    setTimeout(() => downloadCanvas(roughCanvas, `${pid}_Roughness.png`), 500);
+    document.getElementById("exportModal").classList.add("hidden");
+    showToast(`Downloading 3-map PBR Pack (${pid})`);
+  });
+
+  // Make it real Drawer
+  document.getElementById("makeRealBtn").addEventListener("click", () => {
+    renderActiveSingle(document.getElementById("drawerPreviewCanvas"), false);
+    document.getElementById("drawerPatternId").textContent = computePatternId();
+    const list = document.getElementById("drawerStoneList");
+    list.innerHTML = "";
+    getUniqueActiveStones().forEach((s) => {
+      const tag = document.createElement("span");
+      tag.className = "drawer-stone-tag";
+      tag.textContent = state.lang === "zh" ? s.zh : s.name;
+      list.appendChild(tag);
+    });
+    document.getElementById("realDrawer").classList.remove("hidden");
+  });
+
+  document.querySelectorAll(".choice-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      document.querySelectorAll(".choice-card").forEach((c) => c.classList.remove("active"));
+      card.classList.add("active");
+      const val = card.querySelector("input").value;
+      const btn = document.getElementById("realSubmitBtn");
+      if (val === "swatch") btn.textContent = state.lang === "zh" ? "继续 — $49 石材小样盒" : "Continue — $49 Sample Box";
+      else if (val === "tile") btn.textContent = state.lang === "zh" ? "继续 — $190 定制实体样板" : "Continue — $190 Custom Sample Tile";
+      else btn.textContent = state.lang === "zh" ? "提交申请深化 CAD 与报价" : "Request Shop CAD & Quote";
+    });
+  });
+
+  document.getElementById("realForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    document.getElementById("realDrawer").classList.add("hidden");
+    showToast(`Saved ${computePatternId()} — our stone atelier will follow up shortly.`);
+  });
+
+  document.querySelectorAll("[data-close]").forEach((btn) => {
+    btn.addEventListener("click", () => document.getElementById(btn.dataset.close).classList.add("hidden"));
+  });
+  document.querySelectorAll(".modal-overlay, .drawer-overlay").forEach((ov) => {
+    ov.addEventListener("click", (e) => {
+      if (e.target === ov) ov.classList.add("hidden");
+    });
+  });
+}
+
+async function init() {
+  bindEvents();
+  renderElementPalette();
+  renderQuickMoods();
+  await Promise.all([
+    window.StoneEngine.preloadAllStones(),
+    window.PatternEngine.preloadRoomPlates(),
+  ]);
+  renderStoneDock();
+  renderArchGrid();
+  syncAllUI();
+}
+
+document.addEventListener("DOMContentLoaded", init);
