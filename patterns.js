@@ -935,6 +935,8 @@ const ROOM_PLATES = {
     topY: 0.576,
     topLeftX: 0.248,
     topRightX: 0.746,
+    // Physical camera depth in room-width units (~1.42 for 28-32mm architectural lens -> 1:1 true square tiles!)
+    depthFactor: 1.42,
     // Exact calibrated floor mask polygon (follows left/right baseboards & sofa contact line)
     polygon: [
       [0.0, 0.692],
@@ -957,6 +959,7 @@ const ROOM_PLATES = {
     topY: 0.620,
     topLeftX: 0.240,
     topRightX: 0.765,
+    depthFactor: 1.48,
     polygon: [
       [0.0, 0.736],
       [0.055, 0.710],
@@ -978,6 +981,52 @@ const ROOM_PLATES = {
 };
 
 const loadedPlates = new Map();
+const normalizedLightmaps = new Map();
+
+/**
+ * Extracts a normalized photographic shadow/sunlight lightmap from the blank matte floor:
+ * normalizes average floor brightness to ~0.98 so white Carrara marble stays crisp & bright
+ * while preserving 100% of the real window mullion sunbeams, wall AO, and furniture shadows!
+ */
+function buildNormalizedLightmap(img, plate) {
+  const S = 900;
+  const c = document.createElement("canvas");
+  c.width = S;
+  c.height = S;
+  const ctx = c.getContext("2d");
+  ctx.drawImage(img, 0, 0, S, S);
+
+  const imgData = ctx.getImageData(0, 0, S, S);
+  const d = imgData.data;
+
+  // Sample average luminance of the unobstructed mid-floor zone
+  let sum = 0, cnt = 0;
+  const yStart = Math.floor((plate.topY + 0.08) * S);
+  const yEnd = Math.floor(0.92 * S);
+  for (let y = yStart; y < yEnd; y += 4) {
+    for (let x = Math.floor(0.25 * S); x < Math.floor(0.75 * S); x += 4) {
+      const i = (y * S + x) * 4;
+      sum += d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+      cnt++;
+    }
+  }
+  const avg = cnt ? sum / cnt : 195;
+  // Gain factor brings neutral floor up to ~248 (pure bright white) while keeping shadows dark & sunbeams glowing
+  const gain = 248 / Math.max(120, avg);
+
+  for (let i = 0; i < d.length; i += 4) {
+    // Desaturate slightly toward neutral architectural lighting so base marble color stays true
+    const l = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+    const r = (d[i] * 0.4 + l * 0.6) * gain;
+    const g = (d[i + 1] * 0.4 + l * 0.6) * gain;
+    const b = (d[i + 2] * 0.4 + l * 0.6) * gain;
+    d[i] = Math.min(255, Math.max(0, r));
+    d[i + 1] = Math.min(255, Math.max(0, g));
+    d[i + 2] = Math.min(255, Math.max(0, b));
+  }
+  ctx.putImageData(imgData, 0, 0);
+  return c;
+}
 
 function preloadRoomPlates() {
   return Promise.all(
@@ -987,6 +1036,7 @@ function preloadRoomPlates() {
           const img = new Image();
           img.onload = () => {
             loadedPlates.set(plate.id, img);
+            normalizedLightmaps.set(plate.id, buildNormalizedLightmap(img, plate));
             resolve(plate.id);
           };
           img.onerror = () => resolve(plate.id);
@@ -997,81 +1047,85 @@ function preloadRoomPlates() {
 }
 
 /**
- * Builds a realistic top-down architectural floor plan (1024x1024) from the user's pattern:
- * - 'framed': Rational architectural layout (2x2 or 1x1 bespoke inlay centerpiece framed by slender brushed brass border,
- *             surrounded by serene large-format base marble slabs with fine architectural joints).
- * - 'full': Seamless 4x4 full-floor repeat.
+ * Builds a true-scale top-down architectural floor plan (1200x1200, representing 1 room-width x 1 room-width).
+ * Layouts:
+ * - 'centerpiece': 1 refined architectural medallion/inlay (~44% of room width) framed by slender brass line + serene large-format slabs.
+ * - 'carpet': 2x2 framed marble inlay carpet (~58% of room width) with brass frame + large-format slabs.
+ * - 'full': Crisp architectural tile grid (6x6 refined scale) across the entire floor.
  */
-function buildArchitecturalFloorPlan(singleTileCanvas, baseStoneId, layoutMode = "framed", bookmatch = false) {
-  const S = 1024;
+function buildArchitecturalFloorPlan(singleTileCanvas, baseStoneId, layoutMode = "centerpiece", bookmatch = false, scaleMul = 1.0) {
+  const S = 1200;
   const plan = document.createElement("canvas");
   plan.width = S;
   plan.height = S;
   const ctx = plan.getContext("2d");
 
   if (layoutMode === "full") {
-    const cell = S / 4;
-    for (let r = 0; r < 4; r++) {
-      for (let c = 0; c < 4; c++) {
+    const count = Math.max(3, Math.min(9, Math.round(6 / scaleMul)));
+    const cell = S / count;
+    for (let r = 0; r < count; r++) {
+      for (let c = 0; c < count; c++) {
         ctx.drawImage(singleTileCanvas, c * cell, r * cell, cell, cell);
       }
     }
     return plan;
   }
 
-  // 'framed' architectural marble rug layout:
-  // 1. Large-format base marble slabs across the full room
+  // 1. Clean large-format base marble slabs across the whole room (6x6 slabs)
   ctx.fillStyle = window.StoneEngine.getContinuousFill(ctx, baseStoneId || "bianco-carrara", S, bookmatch);
   ctx.fillRect(0, 0, S, S);
 
-  // Subtle large-format marble slab grid joints (4x4 slabs)
-  ctx.strokeStyle = "rgba(40, 34, 28, 0.16)";
-  ctx.lineWidth = 1.5;
-  const slab = S / 4;
-  for (let i = 1; i < 4; i++) {
+  ctx.strokeStyle = "rgba(40, 34, 28, 0.14)";
+  ctx.lineWidth = 1.2;
+  const slab = S / 6;
+  for (let i = 1; i < 6; i++) {
     ctx.beginPath();
     ctx.moveTo(i * slab, 0); ctx.lineTo(i * slab, S);
     ctx.moveTo(0, i * slab); ctx.lineTo(S, i * slab);
     ctx.stroke();
   }
 
-  // 2. Centered bespoke marble inlay carpet (2x2 of the user's exact pattern)
-  const padX = S * 0.20;
-  const padY = S * 0.18;
-  const rugW = S - padX * 2;
-  const rugH = S - padY * 2;
+  // 2. Proportionally restrained architectural inlay centerpiece or 2x2 carpet
+  const baseFrac = layoutMode === "carpet" ? 0.56 : 0.44;
+  const rugSize = Math.min(S * 0.78, Math.max(S * 0.24, S * baseFrac * scaleMul));
+  const rx = (S - rugSize) / 2;
+  // Slightly closer to the center-front of the room for balanced architectural composition
+  const ry = (S - rugSize) * 0.48;
 
-  // Outer slender brushed brass inlay border
   const brass = window.StoneEngine.getContinuousFill(ctx, "brushed-brass", S, false);
+
+  // Subtle outer brushed brass inlay perimeter strip
+  const borderGap = Math.round(rugSize * 0.032);
   ctx.strokeStyle = brass;
-  ctx.lineWidth = 7;
-  ctx.strokeRect(padX - 18, padY - 18, rugW + 36, rugH + 36);
+  ctx.lineWidth = Math.max(3, S * 0.0045);
+  ctx.strokeRect(rx - borderGap, ry - borderGap, rugSize + borderGap * 2, rugSize + borderGap * 2);
 
-  ctx.strokeStyle = "rgba(25, 20, 15, 0.35)";
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(padX - 22, padY - 22, rugW + 44, rugH + 44);
-  ctx.strokeRect(padX - 14, padY - 14, rugW + 28, rugH + 28);
+  ctx.strokeStyle = "rgba(25, 20, 15, 0.24)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(rx - borderGap - 3, ry - borderGap - 3, rugSize + (borderGap + 3) * 2, rugSize + (borderGap + 3) * 2);
 
-  // Inner 2x2 composition of user's exact live pattern
-  const halfW = rugW / 2;
-  const halfH = rugH / 2;
-  for (let r = 0; r < 2; r++) {
-    for (let c = 0; c < 2; c++) {
-      ctx.drawImage(singleTileCanvas, padX + c * halfW, padY + r * halfH, halfW, halfH);
+  if (layoutMode === "carpet") {
+    const half = rugSize / 2;
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 2; c++) {
+        ctx.drawImage(singleTileCanvas, rx + c * half, ry + r * half, half, half);
+      }
     }
+  } else {
+    ctx.drawImage(singleTileCanvas, rx, ry, rugSize, rugSize);
   }
 
-  // Crisp inner brass hairline framing the pattern
+  // Fine inner brass hairline
   ctx.strokeStyle = brass;
-  ctx.lineWidth = 4;
-  ctx.strokeRect(padX, padY, rugW, rugH);
+  ctx.lineWidth = Math.max(2, S * 0.0028);
+  ctx.strokeRect(rx, ry, rugSize, rugSize);
 
   return plan;
 }
 
 /**
- * True 1-point perspective projection of the architectural floor plan onto the real photographed room plate,
- * preserving the original photograph's genuine window sunlight, mullion shadows, and ambient occlusion.
+ * True 1-point perspective projection preserving exact 1:1 square architectural proportions
+ * + normalized photographic sunlight & shadow transfer (no grey muddiness!).
  */
 function renderRoomFloorView(canvas, singleTileCanvas, options = {}) {
   const ctx = canvas.getContext("2d");
@@ -1080,6 +1134,7 @@ function renderRoomFloorView(canvas, singleTileCanvas, options = {}) {
   const plateId = options.roomId || "salon";
   const plate = ROOM_PLATES[plateId] || ROOM_PLATES.salon;
   const bgImg = loadedPlates.get(plate.id);
+  const lightmap = normalizedLightmaps.get(plate.id);
 
   ctx.clearRect(0, 0, W, H);
   if (!bgImg) {
@@ -1088,18 +1143,19 @@ function renderRoomFloorView(canvas, singleTileCanvas, options = {}) {
     return;
   }
 
-  // 1. Draw full-resolution real architectural photograph
+  // 1. Draw real architectural photograph
   ctx.drawImage(bgImg, 0, 0, W, H);
 
-  // 2. Build top-down architectural floor plan from user's exact live pattern
+  // 2. Build true-scale top-down architectural floor plan
   const floorPlan = buildArchitecturalFloorPlan(
     singleTileCanvas,
     options.baseStone || "bianco-carrara",
-    options.layoutMode || "framed",
-    options.bookmatch || false
+    options.layoutMode || "centerpiece",
+    options.bookmatch || false,
+    options.roomScale || 1.0
   );
 
-  // 3. Render true perspective-warped marble floor into an offscreen buffer
+  // 3. Physically accurate 1-point perspective projection (zero horizontal stretch!)
   const warpCanvas = document.createElement("canvas");
   warpCanvas.width = W;
   warpCanvas.height = H;
@@ -1110,30 +1166,46 @@ function renderRoomFloorView(canvas, singleTileCanvas, options = {}) {
   const topSpan = (plate.topRightX - plate.topLeftX) * W;
   const centerX = ((plate.topLeftX + plate.topRightX) / 2) * W;
   const dTop = topY - vpY;
-  const dBot = H - vpY;
+  const depthFactor = plate.depthFactor || 1.45;
 
-  // True 1/Z depth mapping from back wall (v = 0) to camera foreground (v = 1)
-  const invZTop = 1 / dTop;
-  const invZBot = 1 / dBot;
   const slices = Math.ceil(H - topY);
-
   for (let i = 0; i < slices; i++) {
     const y = topY + i;
     const d = y - vpY;
     if (d <= 1) continue;
 
-    // Exact 3D perspective depth coordinate v in [0..1]
-    const v = (1 / d - invZTop) / (invZBot - invZTop);
-    const srcY = Math.min(floorPlan.height - 2, Math.max(0, v * (floorPlan.height - 2)));
+    // Exact 3D world distance from back wall measured in room-widths:
+    // zNorm = 1 at back wall, decreases toward camera -> worldV increases linearly with real physical meters!
+    const zNorm = dTop / d;
+    const worldV = depthFactor * (1 - zNorm);
 
-    // Exact perspective horizontal span scaling proportional to (y - vpY) / (topY - vpY)
+    // Tile seamlessly if room depth exceeds 1 room-width in the near foreground
+    let vFrac = worldV % 1;
+    if (vFrac < 0) vFrac += 1;
+    // For framed centerpiece/carpet, extend outer base marble slabs naturally beyond [0..1] (no stretched single row!)
+    let srcY;
+    if (options.layoutMode !== "full" && (worldV < 0 || worldV >= 1)) {
+      // Sample cleanly from the outer pure-slab band (top 16% of floorPlan) in repeating strips
+      const bandH = Math.floor(floorPlan.height * 0.16);
+      srcY = Math.floor(((worldV * floorPlan.height) % bandH + bandH) % bandH);
+    } else {
+      srcY = Math.min(floorPlan.height - 2, Math.max(0, vFrac * (floorPlan.height - 2)));
+    }
+
     const spanW = topSpan * (d / dTop);
     const drawX = centerX - spanW / 2;
 
-    wctx.drawImage(floorPlan, 0, srcY, floorPlan.width, 2, drawX, y, spanW, 1.5);
+    // If spanW < W at the far sides near foreground, tile horizontally seamlessly
+    if (options.layoutMode === "full") {
+      wctx.drawImage(floorPlan, 0, srcY, floorPlan.width, 2, drawX - spanW, y, spanW, 1.5);
+      wctx.drawImage(floorPlan, 0, srcY, floorPlan.width, 2, drawX, y, spanW, 1.5);
+      wctx.drawImage(floorPlan, 0, srcY, floorPlan.width, 2, drawX + spanW, y, spanW, 1.5);
+    } else {
+      wctx.drawImage(floorPlan, 0, srcY, floorPlan.width, 2, drawX, y, spanW, 1.5);
+    }
   }
 
-  // 4. Composite warped marble floor strictly inside calibrated floor polygon
+  // 4. Composite inside calibrated floor polygon
   ctx.save();
   ctx.beginPath();
   plate.polygon.forEach(([px, py], idx) => {
@@ -1143,30 +1215,29 @@ function renderRoomFloorView(canvas, singleTileCanvas, options = {}) {
   ctx.closePath();
   ctx.clip();
 
-  // Draw the perspective-warped real marble pattern
   ctx.drawImage(warpCanvas, 0, 0);
 
-  // 5. Real Photograph Lighting Transfer:
-  // Multiply the original photo's floor shading (window mullion shadows, sofa/console AO, wall falloff)
-  ctx.save();
-  ctx.globalCompositeOperation = "multiply";
-  ctx.globalAlpha = 0.88;
-  ctx.drawImage(bgImg, 0, 0, W, H);
-  ctx.restore();
+  // 5. Normalized Photographic Lighting Transfer (crisp true marble colors + authentic room shadows & sunbeams!)
+  if (lightmap) {
+    ctx.save();
+    ctx.globalCompositeOperation = "multiply";
+    ctx.globalAlpha = 0.85;
+    ctx.drawImage(lightmap, 0, 0, W, H);
+    ctx.restore();
+  }
 
-  // Add subtle natural sunlit highlight bloom from the real window patches
+  // Subtle sunlit specular bloom
   ctx.save();
   ctx.globalCompositeOperation = "screen";
-  ctx.globalAlpha = options.finish === "polished" ? 0.24 : 0.12;
+  ctx.globalAlpha = options.finish === "polished" ? 0.22 : 0.10;
   ctx.drawImage(bgImg, 0, 0, W, H);
   ctx.restore();
 
-  // Extra crisp mirror reflection sheen when Polished surface is selected
   if (options.finish === "polished") {
     const refl = ctx.createLinearGradient(0, topY, 0, H);
-    refl.addColorStop(0, "rgba(255, 252, 246, 0.16)");
-    refl.addColorStop(0.45, "rgba(255, 252, 246, 0.04)");
-    refl.addColorStop(1, "rgba(0, 0, 0, 0.05)");
+    refl.addColorStop(0, "rgba(255, 252, 246, 0.14)");
+    refl.addColorStop(0.45, "rgba(255, 252, 246, 0.03)");
+    refl.addColorStop(1, "rgba(0, 0, 0, 0.04)");
     ctx.fillStyle = refl;
     ctx.fillRect(0, topY, W, H - topY);
   }
