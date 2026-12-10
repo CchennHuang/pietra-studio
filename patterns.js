@@ -928,6 +928,20 @@ function generatePbrMaps(diffuseCanvas) {
  */
 
 const ROOM_PLATES = {
+  loft: {
+    id: "loft",
+    type: "homography",
+    aspect: 16 / 9,
+    src: "./assets/loft_bg.jpg",
+    fgSrc: "./assets/loft_fg.png",
+    // Exact calibrated 4 outer corners of the living room marble rug in 1024x576 normalized coords
+    quad: [
+      [365 / 1024, 342 / 576], // TL (Back-center behind sofa)
+      [775 / 1024, 376 / 576], // TR (Right corner near column)
+      [596 / 1024, 600 / 576], // BR (Bottom-front corner)
+      [6 / 1024, 422 / 576],   // BL (Left corner near window)
+    ],
+  },
   salon: {
     id: "salon",
     src: "./assets/plate_salon.jpg",
@@ -981,7 +995,195 @@ const ROOM_PLATES = {
 };
 
 const loadedPlates = new Map();
+const loadedFgPlates = new Map();
 const normalizedLightmaps = new Map();
+
+/**
+ * Solves exact 3x3 inverse projective homography matrix H_inv mapping
+ * destination screen pixel (x, y) -> source texture (u, v) in [0..1].
+ */
+function solveInverseHomography(dstQuad) {
+  // Map unit square (0,0),(1,0),(1,1),(0,1) -> dstQuad (x0,y0)..(x3,y3)
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = dstQuad;
+  const src = [[0, 0], [1, 0], [1, 1], [0, 1]];
+  const dst = [[x0, y0], [x1, y1], [x2, y2], [x3, y3]];
+
+  // Solve 8x8 linear system A * h = b for inverse homography (dst -> src)
+  const A = [];
+  const b = [];
+  for (let i = 0; i < 4; i++) {
+    const [X, Y] = dst[i];
+    const [u, v] = src[i];
+    A.push([X, Y, 1, 0, 0, 0, -u * X, -u * Y]);
+    b.push(u);
+    A.push([0, 0, 0, X, Y, 1, -v * X, -v * Y]);
+    b.push(v);
+  }
+
+  // Gaussian elimination with partial pivoting
+  const n = 8;
+  for (let i = 0; i < n; i++) {
+    let maxRow = i;
+    for (let k = i + 1; k < n; k++) {
+      if (Math.abs(A[k][i]) > Math.abs(A[maxRow][i])) maxRow = k;
+    }
+    [A[i], A[maxRow]] = [A[maxRow], A[i]];
+    [b[i], b[maxRow]] = [b[maxRow], b[i]];
+    const piv = A[i][i] || 1e-12;
+    for (let j = i; j < n; j++) A[i][j] /= piv;
+    b[i] /= piv;
+    for (let k = 0; k < n; k++) {
+      if (k === i) continue;
+      const f = A[k][i];
+      for (let j = i; j < n; j++) A[k][j] -= f * A[i][j];
+      b[k] -= f * b[i];
+    }
+  }
+  return [b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], 1];
+}
+
+/**
+ * Builds the exact SoHo Loft architectural marble rug composition (e.g. 5x5 tiles + dark stone border + brushed brass trim)
+ * matching real 600x600mm architectural stone rug proportions.
+ */
+function buildLoftRugTexture(singleTileCanvas, layoutMode = "carpet", accentStone = "nero-marquina") {
+  const S = 1024;
+  const c = document.createElement("canvas");
+  c.width = S;
+  c.height = S;
+  const ctx = c.getContext("2d");
+
+  const brass = window.StoneEngine.getContinuousFill(ctx, "brushed-brass", S, false);
+  const darkBorder = window.StoneEngine.getContinuousFill(ctx, accentStone || "nero-marquina", S, false);
+
+  // Outer brass hairline + dark architectural border band (exact SoHo Loft rug framing!)
+  ctx.fillStyle = brass;
+  ctx.fillRect(0, 0, S, S);
+  ctx.fillStyle = darkBorder;
+  ctx.fillRect(6, 6, S - 12, S - 12);
+  ctx.fillStyle = brass;
+  ctx.fillRect(34, 34, S - 68, S - 68);
+
+  // Inner architectural tile grid
+  const pad = 40;
+  const inner = S - pad * 2;
+  const gridN = layoutMode === "centerpiece" ? 3 : layoutMode === "full" ? 6 : 5;
+  const cell = inner / gridN;
+  for (let r = 0; r < gridN; r++) {
+    for (let col = 0; col < gridN; col++) {
+      ctx.drawImage(singleTileCanvas, pad + col * cell, pad + r * cell, cell, cell);
+    }
+  }
+
+  // Subtle architectural tile grout grid over the rug
+  ctx.strokeStyle = "rgba(25, 22, 18, 0.24)";
+  ctx.lineWidth = 1.5;
+  for (let i = 1; i < gridN; i++) {
+    ctx.beginPath();
+    ctx.moveTo(pad + i * cell, pad); ctx.lineTo(pad + i * cell, S - pad);
+    ctx.moveTo(pad, pad + i * cell); ctx.lineTo(S - pad, pad + i * cell);
+    ctx.stroke();
+  }
+  return c;
+}
+
+/**
+ * Renders the 16:9 SoHo Loft with exact 2-point perspective projective homography
+ * + realistic window daylight sheen + grounded furniture contact shadows + crisp foreground furniture overlay!
+ */
+function renderLoftHomographyView(canvas, singleTileCanvas, plate, options = {}) {
+  const W = 1024;
+  const H = 576;
+  if (canvas.width !== W || canvas.height !== H) {
+    canvas.width = W;
+    canvas.height = H;
+  }
+  const ctx = canvas.getContext("2d");
+  const bgImg = loadedPlates.get("loft");
+  const fgImg = loadedFgPlates.get("loft");
+
+  ctx.clearRect(0, 0, W, H);
+  if (!bgImg) return;
+
+  // 1. Draw full 16:9 SoHo Loft background photograph
+  ctx.drawImage(bgImg, 0, 0, W, H);
+
+  // 2. Build the 5x5 (or 3x3 / 6x6) architectural marble rug with dark border & brass trim
+  const rugTex = buildLoftRugTexture(singleTileCanvas, options.layoutMode || "carpet", "nero-marquina");
+  const tS = rugTex.width;
+  const texData = rugTex.getContext("2d").getImageData(0, 0, tS, tS).data;
+
+  // 3. Project rugTex into the exact 4-corner 2-point perspective quad via inverse homography
+  const dstQuad = plate.quad.map(([qx, qy]) => [qx * W, qy * H]);
+  const Hinv = solveInverseHomography(dstQuad);
+
+  const minX = Math.max(0, Math.floor(Math.min(...dstQuad.map((p) => p[0]))));
+  const maxX = Math.min(W - 1, Math.ceil(Math.max(...dstQuad.map((p) => p[0]))));
+  const minY = Math.max(0, Math.floor(Math.min(...dstQuad.map((p) => p[1]))));
+  const maxY = Math.min(H - 1, Math.ceil(Math.max(...dstQuad.map((p) => p[1]))));
+
+  const outImg = ctx.getImageData(minX, minY, maxX - minX + 1, maxY - minY + 1);
+  const od = outImg.data;
+  const bw = outImg.width;
+  const isPolished = options.finish === "polished";
+
+  for (let y = minY; y <= maxY; y++) {
+    for (let x = minX; x <= maxX; x++) {
+      const denom = Hinv[6] * x + Hinv[7] * y + 1;
+      if (Math.abs(denom) < 1e-6) continue;
+      const u = (Hinv[0] * x + Hinv[1] * y + Hinv[2]) / denom;
+      const v = (Hinv[3] * x + Hinv[4] * y + Hinv[5]) / denom;
+      if (u < 0 || u >= 1 || v < 0 || v >= 1) continue;
+
+      const tx = Math.min(tS - 1, (u * tS) | 0);
+      const ty = Math.min(tS - 1, (v * tS) | 0);
+      const ti = (ty * tS + tx) * 4;
+      const oi = ((y - minY) * bw + (x - minX)) * 4;
+
+      // Subtle natural left-window daylight wash across the loft floor (brighter left-center, softer right)
+      const light = 0.94 + 0.12 * (1 - u * 0.65) + (isPolished ? 0.05 * Math.sin(u * Math.PI) : 0);
+      od[oi] = Math.min(255, (texData[ti] * light) | 0);
+      od[oi + 1] = Math.min(255, (texData[ti + 1] * light) | 0);
+      od[oi + 2] = Math.min(255, (texData[ti + 2] * light) | 0);
+      od[oi + 3] = 255;
+    }
+  }
+  ctx.putImageData(outImg, minX, minY);
+
+  // 4. Soft natural window specular sheen across the marble rug
+  ctx.save();
+  ctx.beginPath();
+  dstQuad.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+  ctx.closePath();
+  ctx.clip();
+
+  const windowSheen = ctx.createLinearGradient(0, 360, W * 0.78, 560);
+  windowSheen.addColorStop(0, isPolished ? "rgba(255,252,245,0.22)" : "rgba(255,252,245,0.10)");
+  windowSheen.addColorStop(0.5, isPolished ? "rgba(255,252,245,0.10)" : "rgba(255,252,245,0.03)");
+  windowSheen.addColorStop(1, "rgba(20,18,16,0.08)");
+  ctx.fillStyle = windowSheen;
+  ctx.fillRect(0, 330, W, 250);
+
+  // 5. Realistic soft Ambient Occlusion contact shadows directly under the sofa, coffee table & armchairs
+  ctx.save();
+  ctx.filter = "blur(9px)";
+  ctx.fillStyle = "rgba(18, 16, 14, 0.34)";
+  // Under cream/grey sectional sofa
+  ctx.beginPath(); ctx.ellipse(575, 405, 92, 16, 0.08, 0, Math.PI * 2); ctx.fill();
+  // Under black marble coffee table
+  ctx.beginPath(); ctx.ellipse(395, 402, 74, 15, 0.1, 0, Math.PI * 2); ctx.fill();
+  // Under front armchair
+  ctx.beginPath(); ctx.ellipse(275, 466, 62, 16, -0.1, 0, Math.PI * 2); ctx.fill();
+  // Under left armchair + side table
+  ctx.beginPath(); ctx.ellipse(142, 428, 54, 13, 0.05, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  ctx.restore();
+
+  // 6. Composite real foreground furniture cutout (armchairs, brass frames, coffee table, sofa, iron column) cleanly ON TOP!
+  if (fgImg) {
+    ctx.drawImage(fgImg, 0, 0, W, H);
+  }
+}
 
 /**
  * Extracts a normalized photographic shadow/sunlight lightmap from the blank matte floor:
@@ -1029,21 +1231,37 @@ function buildNormalizedLightmap(img, plate) {
 }
 
 function preloadRoomPlates() {
-  return Promise.all(
-    Object.values(ROOM_PLATES).map(
-      (plate) =>
-        new Promise((resolve) => {
-          const img = new Image();
-          img.onload = () => {
-            loadedPlates.set(plate.id, img);
+  const tasks = [];
+  Object.values(ROOM_PLATES).forEach((plate) => {
+    tasks.push(
+      new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          loadedPlates.set(plate.id, img);
+          if (plate.type !== "homography") {
             normalizedLightmaps.set(plate.id, buildNormalizedLightmap(img, plate));
-            resolve(plate.id);
+          }
+          resolve(plate.id);
+        };
+        img.onerror = () => resolve(plate.id);
+        img.src = plate.src;
+      })
+    );
+    if (plate.fgSrc) {
+      tasks.push(
+        new Promise((resolve) => {
+          const fg = new Image();
+          fg.onload = () => {
+            loadedFgPlates.set(plate.id, fg);
+            resolve(plate.id + "_fg");
           };
-          img.onerror = () => resolve(plate.id);
-          img.src = plate.src;
+          fg.onerror = () => resolve(plate.id + "_fg");
+          fg.src = plate.fgSrc;
         })
-    )
-  );
+      );
+    }
+  });
+  return Promise.all(tasks);
 }
 
 /**
@@ -1128,11 +1346,19 @@ function buildArchitecturalFloorPlan(singleTileCanvas, baseStoneId, layoutMode =
  * + normalized photographic sunlight & shadow transfer (no grey muddiness!).
  */
 function renderRoomFloorView(canvas, singleTileCanvas, options = {}) {
+  const plateId = options.roomId || "loft";
+  const plate = ROOM_PLATES[plateId] || ROOM_PLATES.loft;
+  if (plate.type === "homography") {
+    renderLoftHomographyView(canvas, singleTileCanvas, plate, options);
+    return;
+  }
+  if (canvas.width !== 900 || canvas.height !== 900) {
+    canvas.width = 900;
+    canvas.height = 900;
+  }
   const ctx = canvas.getContext("2d");
   const W = canvas.width;
   const H = canvas.height;
-  const plateId = options.roomId || "salon";
-  const plate = ROOM_PLATES[plateId] || ROOM_PLATES.salon;
   const bgImg = loadedPlates.get(plate.id);
   const lightmap = normalizedLightmaps.get(plate.id);
 

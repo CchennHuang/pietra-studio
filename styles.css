@@ -576,6 +576,11 @@ button {
   width: min(64vh, 58vw, 660px);
 }
 
+.slab-frame.room-landscape {
+  width: min(64vw, 880px);
+  aspect-ratio: 16 / 9;
+}
+
 .room-stage {
   position: absolute;
   inset: 0;

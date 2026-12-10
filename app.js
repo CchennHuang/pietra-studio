@@ -12,11 +12,12 @@ const I18N = {
     viewRepeat: "3×3 Tile",
     viewRoom: "Render in Space",
     viewTilt: "3D Light",
+    roomLoft: "SoHo Loft",
     roomFoyer: "Milanese Foyer",
     roomSalon: "Parisian Salon",
-    layoutCenter: "1×1 Medallion",
-    layoutCarpet: "2×2 Carpet",
-    layoutFull: "All-Over",
+    layoutCenter: "Large",
+    layoutCarpet: "Classic 5×5",
+    layoutFull: "Fine 6×6",
     btnDlRoom: "Save",
     btnExport: "Export Texture",
     btnMakeReal: "Make it real",
@@ -75,11 +76,12 @@ const I18N = {
     viewRepeat: "3×3 通铺",
     viewRoom: "生成实景效果",
     viewTilt: "3D 光影",
+    roomLoft: "SoHo 挑高客厅",
     roomFoyer: "米兰玄关",
     roomSalon: "巴黎客厅",
-    layoutCenter: "单幅主景",
-    layoutCarpet: "2×2 拼花区",
-    layoutFull: "精致通铺",
+    layoutCenter: "大格主景",
+    layoutCarpet: "经典 5×5",
+    layoutFull: "精致 6×6",
     btnDlRoom: "保存",
     btnExport: "导出贴图",
     btnMakeReal: "做成实物",
@@ -167,8 +169,8 @@ const state = {
   finish: "honed",
   seamLevel: 1,
   selectedStoneId: "verde-alpi",
-  roomId: "foyer",
-  roomLayout: "centerpiece",
+  roomId: "loft",
+  roomLayout: "carpet",
 
   // Mode 1: Blank Canvas state (starts genuinely blank!)
   blank: {
@@ -249,9 +251,11 @@ function drawMain() {
   const roomHud = document.getElementById("roomHud");
   const frame = document.getElementById("slabFrame");
   const isRoom = state.view === "room";
+  const isLoft = isRoom && state.roomId === "loft";
 
   roomHud.classList.toggle("hidden", !isRoom);
-  frame.classList.toggle("room-wide", isRoom);
+  frame.classList.toggle("room-wide", isRoom && !isLoft);
+  frame.classList.toggle("room-landscape", isLoft);
   cue.classList.toggle("hidden", isRoom || !(state.mode === "create" && state.blank.elements.length === 0 && state.view === "single"));
 
   if (isRoom) {
@@ -265,6 +269,12 @@ function drawMain() {
       finish: state.finish,
     });
     return;
+  }
+
+  // Restore 900x900 square canvas when leaving 16:9 SoHo Loft room view
+  if (main.width !== 900 || main.height !== 900) {
+    main.width = 900;
+    main.height = 900;
   }
 
   if (state.view === "repeat") {

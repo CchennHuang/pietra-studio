@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=44" />
+  <link rel="stylesheet" href="./styles.css?v=45" />
 </head>
 <body class="theme-dark">
   <!-- Minimal Floating Top Bar -->
@@ -159,13 +159,14 @@
           <!-- Live Room Floor HUD (Overlaid on real perspective-composited #mainCanvas) -->
           <div class="room-hud hidden" id="roomHud">
             <div class="room-pills">
-              <button type="button" class="room-pill active" data-room="foyer" data-i18n="roomFoyer">Milanese Foyer</button>
+              <button type="button" class="room-pill active" data-room="loft" data-i18n="roomLoft">SoHo Loft</button>
+              <button type="button" class="room-pill" data-room="foyer" data-i18n="roomFoyer">Milanese Foyer</button>
               <button type="button" class="room-pill" data-room="salon" data-i18n="roomSalon">Parisian Salon</button>
             </div>
             <div class="room-pills">
-              <button type="button" class="room-pill active" data-layout="centerpiece" data-i18n="layoutCenter">1×1 Medallion</button>
-              <button type="button" class="room-pill" data-layout="carpet" data-i18n="layoutCarpet">2×2 Carpet</button>
-              <button type="button" class="room-pill" data-layout="full" data-i18n="layoutFull">All-Over</button>
+              <button type="button" class="room-pill" data-layout="centerpiece" data-i18n="layoutCenter">Large</button>
+              <button type="button" class="room-pill active" data-layout="carpet" data-i18n="layoutCarpet">Classic 5×5</button>
+              <button type="button" class="room-pill" data-layout="full" data-i18n="layoutFull">Fine 6×6</button>
             </div>
             <button type="button" class="room-action-btn" id="dlRoomBtn" data-i18n="btnDlRoom">Save</button>
           </div>
@@ -296,8 +297,8 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./textures.js?v=44"></script>
-  <script src="./patterns.js?v=44"></script>
-  <script src="./app.js?v=44"></script>
+  <script src="./textures.js?v=45"></script>
+  <script src="./patterns.js?v=45"></script>
+  <script src="./app.js?v=45"></script>
 </body>
 </html>
