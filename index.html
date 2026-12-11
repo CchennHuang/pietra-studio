@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=46" />
+  <link rel="stylesheet" href="./styles.css?v=47" />
 </head>
 <body class="theme-dark">
   <!-- Minimal Floating Top Bar -->
@@ -67,11 +67,26 @@
 
         <div class="rail-divider"></div>
 
+        <div class="rail-section">
+          <div class="rail-label" data-i18n="lblSnap">ALIGNMENT &amp; SNAP</div>
+          <div class="sym-grid two-col-grid">
+            <button type="button" class="mini-pill active" id="toggleEdgeSnap" data-i18n="snapEdge">Corner / Edge</button>
+            <button type="button" class="mini-pill active" id="toggleDiagSnap" data-i18n="snapDiag">45° Diagonal</button>
+          </div>
+        </div>
+
+        <div class="rail-divider"></div>
+
         <!-- Selected Element Inspector (appears when an element is selected) -->
         <div id="selectedElPanel" class="rail-section hidden">
           <div class="rail-label-row">
             <span class="rail-label" data-i18n="lblSelectedEl">SELECTED PIECE</span>
             <button type="button" class="danger-link" id="deleteElBtn" data-i18n="btnDelete">Delete</button>
+          </div>
+          <div class="sym-grid" id="quickAlignGroup">
+            <button type="button" class="mini-pill" data-align="corner" data-i18n="alignCorner">Corner</button>
+            <button type="button" class="mini-pill" data-align="diag" data-i18n="alignDiag">Diagonal</button>
+            <button type="button" class="mini-pill" data-align="center" data-i18n="alignCenter">Center</button>
           </div>
           <div class="sculpt-control">
             <div class="rail-label-row">
@@ -223,8 +238,18 @@
       </div>
     </aside>
 
-    <!-- Bottom Floating Dock: 11 Real Photographed Marbles + Realistic Brushed Brass -->
+    <!-- Bottom Floating Dock: 20 Market-Available Natural Marbles + 2 Architectural Metals with Color Filter -->
     <div class="stone-dock-wrap">
+      <div class="stone-cat-bar" id="stoneCatBar">
+        <button type="button" class="cat-pill active" data-cat="all" data-i18n="catAll">All (22)</button>
+        <button type="button" class="cat-pill" data-cat="white" data-i18n="catWhite">White</button>
+        <button type="button" class="cat-pill" data-cat="beige" data-i18n="catBeige">Beige</button>
+        <button type="button" class="cat-pill" data-cat="grey" data-i18n="catGrey">Grey</button>
+        <button type="button" class="cat-pill" data-cat="dark" data-i18n="catDark">Dark</button>
+        <button type="button" class="cat-pill" data-cat="green" data-i18n="catGreen">Green</button>
+        <button type="button" class="cat-pill" data-cat="color" data-i18n="catColor">Exotic</button>
+        <button type="button" class="cat-pill" data-cat="metal" data-i18n="catMetal">Metal</button>
+      </div>
       <div class="stone-dock" id="stoneDock"></div>
     </div>
   </main>
@@ -296,8 +321,8 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./textures.js?v=46"></script>
-  <script src="./patterns.js?v=46"></script>
-  <script src="./app.js?v=46"></script>
+  <script src="./textures.js?v=47"></script>
+  <script src="./patterns.js?v=47"></script>
+  <script src="./app.js?v=47"></script>
 </body>
 </html>

@@ -24,8 +24,22 @@ const I18N = {
     ctoolMove: "↖ Place / Move",
     ctoolCurve: "〰 Draw Arc",
     lblElements: "DRAG ELEMENTS",
+    lblSnap: "ALIGNMENT & SNAP",
+    snapEdge: "Corner / Edge",
+    snapDiag: "45° Diagonal",
     lblSelectedEl: "SELECTED PIECE",
     btnDelete: "Delete",
+    alignCorner: "Corner",
+    alignDiag: "Diagonal",
+    alignCenter: "Center",
+    catAll: "All (22)",
+    catWhite: "White",
+    catBeige: "Beige",
+    catGrey: "Grey",
+    catDark: "Dark",
+    catGreen: "Green",
+    catColor: "Exotic",
+    catMetal: "Metal",
     lblElSize: "Size / Stroke",
     lblElRot: "Rotation",
     btnStarter: "✦ Auto Sketch",
@@ -87,8 +101,22 @@ const I18N = {
     ctoolMove: "↖ 拖放 / 移动",
     ctoolCurve: "〰 自由画弧线",
     lblElements: "拖拽几何元素",
+    lblSnap: "对齐与磁吸",
+    snapEdge: "角 / 边吸附",
+    snapDiag: "45° 对角线",
     lblSelectedEl: "选中元素微调",
     btnDelete: "删除",
+    alignCorner: "贴角",
+    alignDiag: "对角居中",
+    alignCenter: "居中",
+    catAll: "全部 (22)",
+    catWhite: "白色系",
+    catBeige: "米黄/洞石",
+    catGrey: "高级灰",
+    catDark: "深黑/啡",
+    catGreen: "绿色系",
+    catColor: "彩色奢石",
+    catMetal: "金属嵌条",
     lblElSize: "大小 / 线宽",
     lblElRot: "旋转角度",
     btnStarter: "✦ 一键起稿",
@@ -140,21 +168,119 @@ const QUICK_MOODS = [
     zones: { field: "bianco-carrara", outer: "nero-marquina", primary: "verde-alpi", secondary: "crema-marfil", accent: "brushed-brass" },
   },
   {
-    name: "Roman Warmth",
+    name: "Roman Travertine",
     zh: "罗马暖洞",
-    zones: { field: "roman-travertine", outer: "warm-emperador", primary: "crema-marfil", secondary: "silver-onyx", accent: "brushed-brass" },
+    zones: { field: "roman-travertine", outer: "warm-emperador", primary: "botticino", secondary: "light-emperador", accent: "brushed-bronze" },
   },
   {
-    name: "Venetian Blue",
-    zh: "威尼斯青金",
-    zones: { field: "bianco-carrara", outer: "pietra-grey", primary: "cipollino-wave", secondary: "blue-celeste", accent: "brushed-brass" },
+    name: "Palazzo Viola",
+    zh: "宝格丽紫韵",
+    zones: { field: "calacatta-gold", outer: "rosso-levanto", primary: "calacatta-viola", secondary: "crema-marfil", accent: "brushed-brass" },
   },
   {
-    name: "Noir Brass",
-    zh: "极简黑金",
-    zones: { field: "bianco-carrara", outer: "nero-assoluto", primary: "nero-marquina", secondary: "pietra-grey", accent: "brushed-brass" },
+    name: "SoHo Noir",
+    zh: "纽约黑金",
+    zones: { field: "thassos-white", outer: "nero-assoluto", primary: "nero-marquina", secondary: "pietra-grey", accent: "brushed-brass" },
+  },
+  {
+    name: "Venetian Rosso",
+    zh: "威尼斯酒红",
+    zones: { field: "crema-marfil", outer: "rosso-levanto", primary: "prada-green", secondary: "giallo-siena", accent: "brushed-brass" },
+  },
+  {
+    name: "Nordic Cloud",
+    zh: "北欧冷灰",
+    zones: { field: "volakas-white", outer: "pietra-grey", primary: "blue-celeste", secondary: "silver-onyx", accent: "brushed-bronze" },
+  },
+  {
+    name: "Parisian Jade",
+    zh: "巴黎翡翠",
+    zones: { field: "bianco-carrara", outer: "prada-green", primary: "ming-green", secondary: "verde-alpi", accent: "brushed-brass" },
+  },
+  {
+    name: "Desert Gold",
+    zh: "中东鎏金",
+    zones: { field: "botticino", outer: "warm-emperador", primary: "giallo-siena", secondary: "light-emperador", accent: "brushed-brass" },
   },
 ];
+
+// 10 genuinely distinct architectural 4-way symmetric Auto Sketch compositions
+const AUTO_SKETCHES = [
+  // 1. Palazzo Medallion (Corner Quarter Arcs + Diagonal Petals + Brass Diamonds + Center Dot)
+  (z) => [
+    { kind: "shape", shape: "arc", x: 0.0, y: 0.0, size: 0.14, rot: 0, stoneId: z.outer },
+    { kind: "shape", shape: "petal", x: 0.31, y: 0.31, size: 0.13, rot: -45, stoneId: z.primary },
+    { kind: "shape", shape: "diamond", x: 0.5, y: 0.21, size: 0.08, rot: 0, stoneId: z.accent },
+    { kind: "shape", shape: "circle", x: 0.5, y: 0.5, size: 0.09, rot: 0, stoneId: z.accent },
+  ],
+  // 2. Milanese Archway (Edge Arches + Corner Wedges + Brass Ring)
+  (z) => [
+    { kind: "shape", shape: "triangle", x: 0.0, y: 0.0, size: 0.14, rot: 0, stoneId: z.outer },
+    { kind: "shape", shape: "arch", x: 0.5, y: 0.16, size: 0.13, rot: 180, stoneId: z.primary },
+    { kind: "shape", shape: "arch", x: 0.16, y: 0.5, size: 0.13, rot: 90, stoneId: z.secondary },
+    { kind: "shape", shape: "ring", x: 0.5, y: 0.5, size: 0.14, rot: 0, stoneId: z.accent },
+  ],
+  // 3. Venetian Octagon & Scroll (Corner Arc + Pointed Arch Curve + Brass Scroll Blades)
+  (z) => [
+    { kind: "shape", shape: "arc", x: 0.0, y: 0.0, size: 0.11, rot: 0, stoneId: z.secondary },
+    { kind: "curve", arc: { p0: { x: 0.5, y: 0.1 }, ctrl: { x: 0.16, y: 0.16 }, p1: { x: 0.1, y: 0.5 } }, width: 0.026, stoneId: z.primary },
+    { kind: "curve", arc: { p0: { x: 0.13, y: 0.13 }, ctrl: { x: 0.31, y: 0.18 }, p1: { x: 0.35, y: 0.35 } }, width: 0.022, stoneId: z.accent },
+    { kind: "shape", shape: "diamond", x: 0.5, y: 0.5, size: 0.11, rot: 0, stoneId: z.outer },
+  ],
+  // 4. Florentine Scroll Rosette (Interlaced Curved Ribbons + Center Petal Star)
+  (z) => [
+    { kind: "curve", arc: { p0: { x: 0.0, y: 0.28 }, ctrl: { x: 0.24, y: 0.24 }, p1: { x: 0.28, y: 0.0 } }, width: 0.028, stoneId: z.outer },
+    { kind: "shape", shape: "petal", x: 0.5, y: 0.30, size: 0.12, rot: 0, stoneId: z.primary },
+    { kind: "shape", shape: "petal", x: 0.30, y: 0.5, size: 0.12, rot: 90, stoneId: z.primary },
+    { kind: "shape", shape: "petal", x: 0.35, y: 0.35, size: 0.10, rot: -45, stoneId: z.secondary },
+    { kind: "shape", shape: "circle", x: 0.5, y: 0.5, size: 0.08, rot: 0, stoneId: z.accent },
+  ],
+  // 5. Art Deco Sunburst (Double Concentric Corner Arcs + Diagonal Brass Bars)
+  (z) => [
+    { kind: "shape", shape: "arc", x: 0.0, y: 0.0, size: 0.20, rot: 0, stoneId: z.primary },
+    { kind: "shape", shape: "arc", x: 0.0, y: 0.0, size: 0.12, rot: 0, stoneId: z.accent },
+    { kind: "shape", shape: "strip", x: 0.34, y: 0.34, size: 0.15, rot: 45, stoneId: z.outer },
+    { kind: "shape", shape: "diamond", x: 0.5, y: 0.5, size: 0.13, rot: 0, stoneId: z.secondary },
+  ],
+  // 6. Moorish Lattice (Edge Circles + Diagonal Diamonds + Center Ring)
+  (z) => [
+    { kind: "shape", shape: "circle", x: 0.0, y: 0.0, size: 0.16, rot: 0, stoneId: z.outer },
+    { kind: "shape", shape: "diamond", x: 0.26, y: 0.26, size: 0.14, rot: 0, stoneId: z.primary },
+    { kind: "shape", shape: "diamond", x: 0.26, y: 0.26, size: 0.07, rot: 0, stoneId: z.accent },
+    { kind: "shape", shape: "ring", x: 0.5, y: 0.5, size: 0.15, rot: 0, stoneId: z.secondary },
+  ],
+  // 7. Savoy Coffered Frame (Architectural Perimeter Bars + Corner Diamonds + Center Jewel)
+  (z) => [
+    { kind: "shape", shape: "strip", x: 0.25, y: 0.09, size: 0.18, rot: 0, stoneId: z.outer },
+    { kind: "shape", shape: "strip", x: 0.09, y: 0.25, size: 0.18, rot: 90, stoneId: z.outer },
+    { kind: "shape", shape: "diamond", x: 0.09, y: 0.09, size: 0.07, rot: 0, stoneId: z.accent },
+    { kind: "shape", shape: "diamond", x: 0.5, y: 0.5, size: 0.20, rot: 0, stoneId: z.primary },
+    { kind: "shape", shape: "diamond", x: 0.5, y: 0.5, size: 0.10, rot: 0, stoneId: z.accent },
+  ],
+  // 8. Botanical Cloister (Graceful S-Curve Vines + Leaf Petals + Corner Wedges)
+  (z) => [
+    { kind: "shape", shape: "triangle", x: 0.0, y: 0.0, size: 0.12, rot: 0, stoneId: z.outer },
+    { kind: "curve", arc: { p0: { x: 0.12, y: 0.12 }, ctrl: { x: 0.38, y: 0.12 }, p1: { x: 0.44, y: 0.36 } }, width: 0.022, stoneId: z.primary },
+    { kind: "curve", arc: { p0: { x: 0.12, y: 0.12 }, ctrl: { x: 0.12, y: 0.38 }, p1: { x: 0.36, y: 0.44 } }, width: 0.022, stoneId: z.primary },
+    { kind: "shape", shape: "petal", x: 0.25, y: 0.25, size: 0.09, rot: -45, stoneId: z.accent },
+    { kind: "shape", shape: "circle", x: 0.5, y: 0.5, size: 0.07, rot: 0, stoneId: z.secondary },
+  ],
+  // 9. Neo-Classical Cross (Axis Bars + Corner Rings + Center Brass Cabochon)
+  (z) => [
+    { kind: "shape", shape: "ring", x: 0.18, y: 0.18, size: 0.12, rot: 0, stoneId: z.secondary },
+    { kind: "shape", shape: "strip", x: 0.5, y: 0.24, size: 0.16, rot: 90, stoneId: z.primary },
+    { kind: "shape", shape: "strip", x: 0.24, y: 0.5, size: 0.16, rot: 0, stoneId: z.primary },
+    { kind: "shape", shape: "diamond", x: 0.5, y: 0.5, size: 0.14, rot: 0, stoneId: z.outer },
+    { kind: "shape", shape: "circle", x: 0.5, y: 0.5, size: 0.06, rot: 0, stoneId: z.accent },
+  ],
+  // 10. Minimalist Monolith (Bold Corner Arcs + Single Sweeping Brass Arc)
+  (z) => [
+    { kind: "shape", shape: "arc", x: 0.0, y: 0.0, size: 0.19, rot: 0, stoneId: z.outer },
+    { kind: "curve", arc: { p0: { x: 0.0, y: 0.35 }, ctrl: { x: 0.30, y: 0.30 }, p1: { x: 0.35, y: 0.0 } }, width: 0.018, stoneId: z.accent },
+    { kind: "shape", shape: "ring", x: 0.5, y: 0.5, size: 0.12, rot: 0, stoneId: z.primary },
+  ],
+];
+let autoSketchCursor = 0;
 
 let nextElId = 1;
 
@@ -167,6 +293,10 @@ const state = {
   finish: "honed",
   seamLevel: 1,
   selectedStoneId: "verde-alpi",
+  stoneCategory: "all",
+  edgeSnap: true,
+  diagSnap: true,
+  snapBadge: null,
   roomId: "loft",
   roomLayout: "carpet",
 
@@ -223,8 +353,9 @@ function renderActiveSingle(canvas, showGuides = true) {
         bookmatch: state.bookmatch,
         finish: state.finish,
         seamLevel: state.seamLevel,
+        diagSnap: state.diagSnap,
       },
-      { showGuides, hoverElementId: state.blank.hoverElementId }
+      { showGuides, hoverElementId: state.blank.hoverElementId, snapBadge: state.snapBadge }
     );
   } else {
     state.preset.currentRegions = window.PatternEngine.renderSculptedPattern(
@@ -367,16 +498,18 @@ function renderElementPalette() {
     tile.className = "element-tile";
     tile.innerHTML = `${def.svg}<span>${state.lang === "zh" ? def.zh : def.name}</span>`;
 
-    // Click to drop straight into top-left quadrant (instant fun!)
+    // Click to place smartly (corner-anchored shapes snap cleanly to corner (0,0)!)
     tile.addEventListener("click", () => {
       pushHistory();
-      const offset = (state.blank.elements.length % 4) * 0.055;
+      const isCorner = !!def.cornerAnchored;
+      const offset = (state.blank.elements.length % 4) * 0.06;
+      const pos = isCorner ? 0.0 : Math.min(0.42, 0.2 + offset);
       const el = {
         id: `el_${nextElId++}`,
         kind: "shape",
         shape: def.id,
-        x: Math.min(0.42, 0.14 + offset),
-        y: Math.min(0.42, 0.14 + offset),
+        x: pos,
+        y: pos,
         size: def.id === "strip" ? 0.16 : 0.13,
         rot: 0,
         stoneId: def.id === "strip" ? "brushed-brass" : state.selectedStoneId,
@@ -421,14 +554,12 @@ function renderElementPalette() {
         if (inside) {
           let nx = (ev.clientX - rect.left) / rect.width;
           let ny = (ev.clientY - rect.top) / rect.height;
-          // Fold into 1/4 quadrant so mirroring stays crystal clean
+          // Fold into 1/4 quadrant and apply user-controlled snap settings
           if (nx > 0.5) nx = 1 - nx;
           if (ny > 0.5) ny = 1 - ny;
-          // Gentle corner/edge snap for seamless 3x3 tiling!
-          if (nx < 0.06) nx = 0.0;
-          if (ny < 0.06) ny = 0.0;
-          if (Math.abs(nx - 0.5) < 0.04) nx = 0.5;
-          if (Math.abs(ny - 0.5) < 0.04) ny = 0.5;
+          const snapped = applySmartSnap(nx, ny, !!def.cornerAnchored);
+          nx = snapped.x;
+          ny = snapped.y;
 
           pushHistory();
           const el = {
@@ -619,7 +750,7 @@ function renderStoneDock() {
   const dock = document.getElementById("stoneDock");
   dock.innerHTML = "";
 
-  window.StoneEngine.STONES.forEach((stone) => {
+  window.StoneEngine.STONES.filter((s) => state.stoneCategory === "all" || s.category === state.stoneCategory).forEach((stone) => {
     const puck = document.createElement("button");
     puck.type = "button";
     puck.className = `stone-puck ${state.selectedStoneId === stone.id ? "selected" : ""}`;
@@ -713,18 +844,41 @@ function setCreateTool(tool) {
   document.getElementById("mainCanvas").style.cursor = tool === "curve" && state.mode === "create" ? "crosshair" : "pointer";
 }
 
+function applySmartSnap(x, y, isCornerAnchored = false) {
+  let sx = x, sy = y, snapped = false;
+  if (state.edgeSnap) {
+    const cornerThresh = isCornerAnchored ? 0.09 : 0.045;
+    if (sx < cornerThresh && sy < cornerThresh) {
+      return { x: 0, y: 0, snapped: true };
+    }
+    if (sx < 0.035) { sx = 0; snapped = true; }
+    if (sy < 0.035) { sy = 0; snapped = true; }
+    if (Math.abs(sx - 0.5) < 0.035) { sx = 0.5; snapped = true; }
+    if (Math.abs(sy - 0.5) < 0.035) { sy = 0.5; snapped = true; }
+  }
+  if (state.diagSnap && Math.abs(sx - sy) < 0.035) {
+    const avg = (sx + sy) / 2;
+    sx = avg;
+    sy = avg;
+    snapped = true;
+  }
+  return { x: sx, y: sy, snapped };
+}
+
 function autoSketchBlank() {
   pushHistory();
-  const mood = QUICK_MOODS[Math.floor(Math.random() * QUICK_MOODS.length)];
+  const mood = QUICK_MOODS[autoSketchCursor % QUICK_MOODS.length];
+  const sketchFn = AUTO_SKETCHES[autoSketchCursor % AUTO_SKETCHES.length];
+  autoSketchCursor++;
+
   state.blank.baseStone = mood.zones.field;
-  // Architectural seamless corner-anchored composition that tiles cleanly in 3x3!
-  state.blank.elements = [
-    { id: `el_${nextElId++}`, kind: "shape", shape: "arc", x: 0.0, y: 0.0, size: 0.2, rot: 0, stoneId: mood.zones.outer },
-    { id: `el_${nextElId++}`, kind: "shape", shape: "petal", x: 0.32, y: 0.32, size: 0.13, rot: -45, stoneId: mood.zones.primary },
-    { id: `el_${nextElId++}`, kind: "shape", shape: "diamond", x: 0.5, y: 0.22, size: 0.08, rot: 0, stoneId: mood.zones.accent },
-    { id: `el_${nextElId++}`, kind: "shape", shape: "circle", x: 0.5, y: 0.5, size: 0.09, rot: 0, stoneId: mood.zones.accent },
-  ];
-  state.blank.selectedElementId = state.blank.elements[1].id;
+  const rawEls = sketchFn(mood.zones);
+  state.blank.elements = rawEls.map((item) => ({
+    id: `el_${nextElId++}`,
+    ...item,
+  }));
+  state.blank.selectedElementId = state.blank.elements[0]?.id || null;
+  state.selectedStoneId = mood.zones.primary;
   syncAllUI();
 }
 
@@ -877,13 +1031,11 @@ function bindCanvasInteractions() {
     if (activeDragEl) {
       let qx = nx > 0.5 ? 1 - nx : nx;
       let qy = ny > 0.5 ? 1 - ny : ny;
-      // Gentle magnetic snap to corners & center axes for flawless 3x3 tiling
-      if (qx < 0.03) qx = 0;
-      if (qy < 0.03) qy = 0;
-      if (Math.abs(qx - 0.5) < 0.03) qx = 0.5;
-      if (Math.abs(qy - 0.5) < 0.03) qy = 0.5;
-      activeDragEl.x = qx;
-      activeDragEl.y = qy;
+      const def = window.PatternEngine.CREATE_ELEMENTS.find((d) => d.id === activeDragEl.shape);
+      const res = applySmartSnap(qx, qy, !!(def && def.cornerAnchored));
+      activeDragEl.x = res.x;
+      activeDragEl.y = res.y;
+      state.snapBadge = res.snapped ? { x: res.x, y: res.y } : null;
       scheduleRender();
       return;
     }
@@ -916,6 +1068,7 @@ function bindCanvasInteractions() {
     }
     if (activeDragEl) {
       activeDragEl = null;
+      state.snapBadge = null;
       scheduleRender();
     }
   };
@@ -952,6 +1105,36 @@ function bindEvents() {
   // Create Tool Group (Place/Move vs Draw Arc)
   document.querySelectorAll("#createToolGroup .mini-pill").forEach((btn) => {
     btn.addEventListener("click", () => setCreateTool(btn.dataset.ctool));
+  });
+
+  // Snap & Alignment Toggles + Quick 1-Click Align Buttons + Stone Color Filter
+  document.getElementById("toggleEdgeSnap").addEventListener("click", (e) => {
+    state.edgeSnap = !state.edgeSnap;
+    e.currentTarget.classList.toggle("active", state.edgeSnap);
+  });
+  document.getElementById("toggleDiagSnap").addEventListener("click", (e) => {
+    state.diagSnap = !state.diagSnap;
+    e.currentTarget.classList.toggle("active", state.diagSnap);
+    scheduleRender();
+  });
+  document.querySelectorAll("#quickAlignGroup [data-align]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const el = state.blank.elements.find((x) => x.id === state.blank.selectedElementId);
+      if (!el || el.kind === "curve") return;
+      pushHistory();
+      const mode = btn.dataset.align;
+      if (mode === "corner") { el.x = 0; el.y = 0; el.rot = 0; }
+      else if (mode === "diag") { const avg = (el.x + el.y) / 2; el.x = avg; el.y = avg; }
+      else if (mode === "center") { el.x = 0.5; el.y = 0.5; }
+      syncAllUI();
+    });
+  });
+  document.querySelectorAll("#stoneCatBar .cat-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.stoneCategory = btn.dataset.cat;
+      document.querySelectorAll("#stoneCatBar .cat-pill").forEach((b) => b.classList.toggle("active", b.dataset.cat === state.stoneCategory));
+      renderStoneDock();
+    });
   });
 
   // Selected Element Size, Rotation, Delete

@@ -14,12 +14,14 @@ const CREATE_ELEMENTS = [
     id: "arc",
     name: "Quarter Arc",
     zh: "1/4 圆弧",
+    cornerAnchored: true,
     svg: `<svg viewBox="0 0 36 36"><path d="M4 4 H32 A28 28 0 0 1 4 32 Z" fill="currentColor"/></svg>`,
     buildPath(r) {
+      // Right-angle apex anchored directly at (0, 0) so snapping to corner (0,0) forms a PERFECT circle in 3x3 Tile!
       const p = new Path2D();
-      p.moveTo(-r, -r);
-      p.lineTo(r, -r);
-      p.arc(-r, -r, r * 2, 0, Math.PI / 2);
+      p.moveTo(0, 0);
+      p.lineTo(r * 1.45, 0);
+      p.arc(0, 0, r * 1.45, 0, Math.PI / 2);
       p.closePath();
       return p;
     },
@@ -97,12 +99,14 @@ const CREATE_ELEMENTS = [
     id: "triangle",
     name: "Corner Wedge",
     zh: "角部三角",
+    cornerAnchored: true,
     svg: `<svg viewBox="0 0 36 36"><polygon points="4,4 32,4 4,32" fill="currentColor"/></svg>`,
     buildPath(r) {
+      // Right-angle apex anchored directly at (0, 0) so 4 corners meet into a clean diamond in 3x3 Tile!
       const p = new Path2D();
-      p.moveTo(-r, -r);
-      p.lineTo(r, -r);
-      p.lineTo(-r, r);
+      p.moveTo(0, 0);
+      p.lineTo(r * 1.45, 0);
+      p.lineTo(0, r * 1.45);
       p.closePath();
       return p;
     },
@@ -306,7 +310,7 @@ function renderBlankComposer(canvas, cfg, options = {}) {
     });
   });
 
-  // 3. Optional subtle 1/4 quadrant symmetry guide (ONLY in single edit view, never in 3x3 tile or export!)
+  // 3. Optional subtle 1/4 quadrant symmetry guide + optional 45° Diagonal Alignment Guide
   if (showGuides) {
     ctx.save();
     ctx.strokeStyle = "rgba(214, 178, 114, 0.32)";
@@ -316,6 +320,28 @@ function renderBlankComposer(canvas, cfg, options = {}) {
     ctx.moveTo(S / 2, 0); ctx.lineTo(S / 2, S);
     ctx.moveTo(0, S / 2); ctx.lineTo(S, S / 2);
     ctx.stroke();
+
+    // Optional 45° diagonal alignment guide inside creation quadrant (when user enables Diagonal Snap)
+    if (cfg.diagSnap) {
+      ctx.strokeStyle = "rgba(214, 178, 114, 0.42)";
+      ctx.lineWidth = 1.1;
+      ctx.setLineDash([4, 5]);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(S / 2, S / 2);
+      ctx.stroke();
+    }
+
+    // Active snap feedback indicator (shows exact corner/diagonal lock while dragging)
+    if (options.snapBadge) {
+      const { x, y } = options.snapBadge;
+      ctx.setLineDash([]);
+      ctx.strokeStyle = "rgba(235, 198, 128, 0.92)";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(x * S, y * S, 9, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
     // Subtle highlight frame around top-left 1/4 creation quadrant
     ctx.setLineDash([]);
@@ -359,9 +385,16 @@ function hitTestBlankElement(elements, normX, normY) {
         }
       }
     } else {
+      const def = CREATE_ELEMENTS.find((d) => d.id === el.shape);
       const ex = el.x > 0.5 ? 1 - el.x : el.x;
       const ey = el.y > 0.5 ? 1 - el.y : el.y;
-      if (Math.hypot(ex - qx, ey - qy) <= Math.max(0.05, (el.size || 0.12) * 1.05)) {
+      if (def && def.cornerAnchored) {
+        // Quarter Arc / Corner Wedge spans positively from (ex, ey) into (ex + r, ey + r)
+        const r = (el.size || 0.13) * 1.45;
+        if (qx >= ex - 0.03 && qx <= ex + r && qy >= ey - 0.03 && qy <= ey + r && Math.hypot(qx - ex, qy - ey) <= r * 1.05) {
+          return el;
+        }
+      } else if (Math.hypot(ex - qx, ey - qy) <= Math.max(0.05, (el.size || 0.12) * 1.05)) {
         return el;
       }
     }
