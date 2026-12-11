@@ -12,8 +12,8 @@ const STONES = [
   { id: "calacatta-viola", name: "Calacatta Cloud", zh: "云朵鱼肚白", origin: "Italy", category: "white", swatchColor: "#cdcac7", src: "./assets/stones/real-calacatta-viola.jpg" },
 
   // CREAM & BEIGE FAMILY (4 unique real scans)
-  { id: "calacatta-gold", name: "Warm Calacatta", zh: "暖调鱼肚白", origin: "Italy", category: "beige", swatchColor: "#bbb6b0", src: "./assets/stones/real-calacatta-gold.jpg" },
-  { id: "crema-marfil", name: "Crema Marfil", zh: "西班牙米黄", origin: "Spain", category: "beige", swatchColor: "#b1a295", src: "./assets/stones/verde-alpi.jpg" },
+  { id: "calacatta-gold", name: "Calacatta Gold", zh: "鱼肚金", origin: "Italy", category: "white", swatchColor: "#ede8de", src: "./assets/stones/real-calacatta-gold.jpg" },
+  { id: "crema-marfil", name: "Crema Marfil", zh: "西班牙米黄", origin: "Spain", category: "beige", swatchColor: "#d9c7b2", src: "./assets/stones/real-crema-marfil.jpg" },
   { id: "roman-travertine", name: "Roman Travertine", zh: "罗马洞石", origin: "Italy", category: "beige", swatchColor: "#a59881", src: "./assets/stones/roman-travertine.jpg" },
   { id: "botticino", name: "Botticino Classico", zh: "经典旧米黄", origin: "Italy", category: "beige", swatchColor: "#907b6a", src: "./assets/stones/real-botticino.jpg" },
 
@@ -27,14 +27,14 @@ const STONES = [
   { id: "nero-marquina", name: "Nero Marquina", zh: "黑白根", origin: "Spain / China", category: "dark", swatchColor: "#242224", src: "./assets/stones/dark-emperador.jpg" },
   { id: "nero-assoluto", name: "Nero Assoluto", zh: "极夜黑石", origin: "Italy / India", category: "dark", swatchColor: "#191919", src: "./assets/stones/carrara-white.jpg" },
 
-  // GREEN FAMILY (3 100% distinct real photographed green stone scans!)
-  { id: "ming-green", name: "Ming Green", zh: "丹东浅绿", origin: "Natural Travertine", category: "green", swatchColor: "#a1a96f", src: "./assets/stones/real-ming-green.jpg" },
-  { id: "verde-alpi", name: "Verde Alpi", zh: "阿尔卑斯绿", origin: "Italy", category: "green", swatchColor: "#7a7f75", src: "./assets/stones/real-verde-alpi.jpg" },
-  { id: "prada-green", name: "Prada Green", zh: "普拉达深绿", origin: "Italy / India", category: "green", swatchColor: "#1a2824", src: "./assets/stones/real-prada-green.jpg" },
+  // GREEN FAMILY (3 100% distinct real photographed green marble slabs!)
+  { id: "ming-green", name: "Ming Green", zh: "丹东浅绿", origin: "Natural Marble", category: "green", swatchColor: "#9eb369", src: "./assets/stones/real-ming-green.jpg" },
+  { id: "verde-alpi", name: "Verde Alpi", zh: "阿尔卑斯绿", origin: "Aosta, Italy", category: "green", swatchColor: "#4f685a", src: "./assets/stones/real-verde-alpi.jpg" },
+  { id: "prada-green", name: "Prada Green", zh: "普拉达深绿", origin: "Aosta, Italy", category: "green", swatchColor: "#2d3f35", src: "./assets/stones/real-prada-green.jpg" },
 
   // EXOTIC COLOR FAMILY (5 unique real scans)
-  { id: "rosso-levanto", name: "Rosso Onyx", zh: "红玉玛瑙", origin: "Italy / Iran", category: "color", swatchColor: "#917469", src: "./assets/stones/real-rosso-levanto.jpg" },
-  { id: "giallo-siena", name: "Honey Giallo", zh: "锡耶纳金玉", origin: "Italy", category: "color", swatchColor: "#c69767", src: "./assets/stones/real-giallo-siena.jpg" },
+  { id: "rosso-levanto", name: "Rosso Levanto", zh: "紫罗红", origin: "Liguria, Italy", category: "color", swatchColor: "#5e2c2a", src: "./assets/stones/real-rosso-levanto.jpg" },
+  { id: "giallo-siena", name: "Giallo Siena", zh: "锡耶纳金", origin: "Tuscany, Italy", category: "color", swatchColor: "#c98b3a", src: "./assets/stones/real-giallo-siena.jpg" },
   { id: "blue-celeste", name: "Blue Celeste", zh: "天际蓝玉", origin: "Argentina", category: "color", swatchColor: "#afb6c9", src: "./assets/stones/crema-marfil.jpg" },
   { id: "cipollino-wave", name: "Cipollino Blue", zh: "青金波纹", origin: "Italy", category: "color", swatchColor: "#757b7a", src: "./assets/stones/emerald-onyx.jpg" },
   { id: "blue-marquina", name: "Blue Savanna", zh: "深海蓝灰", origin: "Italy", category: "color", swatchColor: "#575d63", src: "./assets/stones/real-blue-marquina.jpg" },
