@@ -29,7 +29,7 @@ const STONES = [
 
   // GREEN FAMILY (3 100% distinct real photographed green stone scans!)
   { id: "ming-green", name: "Ming Green", zh: "丹东浅绿", origin: "Natural Travertine", category: "green", swatchColor: "#a1a96f", src: "./assets/stones/real-ming-green.jpg" },
-  { id: "verde-alpi", name: "Verde Alpi", zh: "阿尔卑斯绿", origin: "Italy", category: "green", swatchColor: "#6c7265", src: "./assets/stones/luxury-vein.jpg" },
+  { id: "verde-alpi", name: "Verde Alpi", zh: "阿尔卑斯绿", origin: "Italy", category: "green", swatchColor: "#7a7f75", src: "./assets/stones/real-verde-alpi.jpg" },
   { id: "prada-green", name: "Prada Green", zh: "普拉达深绿", origin: "Italy / India", category: "green", swatchColor: "#1a2824", src: "./assets/stones/real-prada-green.jpg" },
 
   // EXOTIC COLOR FAMILY (5 unique real scans)
