@@ -204,80 +204,72 @@ const QUICK_MOODS = [
   },
 ];
 
-// 10 genuinely distinct architectural 4-way symmetric Auto Sketch compositions
+// 8 Museum-Grade Architectural 4-Way Symmetric Auto Sketch Compositions
+// Modeled on real iconic luxury floors (Ritz Paris Cabochon, Villa Necchi Portaluppi,
+// New Ravenna Trellis, Artistic Tile Interlace, Kelly Wearstler Graphic, Venetian Palazzo).
+// Strictly follows the 2-stone + 1-metal architectural restraint rule.
 const AUTO_SKETCHES = [
-  // 1. Palazzo Medallion (Corner Quarter Arcs + Diagonal Petals + Brass Diamonds + Center Dot)
+  // 1. Parisian Cabochon (Ritz Paris / Haussmann classic octagon & diamond)
+  (z) => [
+    { kind: "shape", shape: "triangle", x: 0.0, y: 0.0, size: 0.15, rot: 0, stoneId: z.outer },
+    { kind: "shape", shape: "strip", x: 0.28, y: 0.04, size: 0.12, rot: 0, stoneId: z.accent },
+    { kind: "shape", shape: "strip", x: 0.04, y: 0.28, size: 0.12, rot: 90, stoneId: z.accent },
+    { kind: "shape", shape: "diamond", x: 0.5, y: 0.5, size: 0.075, rot: 0, stoneId: z.outer },
+  ],
+  // 2. Portaluppi Villa Necchi (Milanese rationalist coffered frame + nested diamond)
+  (z) => [
+    { kind: "shape", shape: "strip", x: 0.27, y: 0.09, size: 0.16, rot: 0, stoneId: z.outer },
+    { kind: "shape", shape: "strip", x: 0.09, y: 0.27, size: 0.16, rot: 90, stoneId: z.outer },
+    { kind: "shape", shape: "diamond", x: 0.09, y: 0.09, size: 0.055, rot: 0, stoneId: z.accent },
+    { kind: "shape", shape: "diamond", x: 0.5, y: 0.5, size: 0.21, rot: 0, stoneId: z.primary },
+    { kind: "shape", shape: "diamond", x: 0.5, y: 0.5, size: 0.11, rot: 0, stoneId: z.field },
+    { kind: "shape", shape: "diamond", x: 0.5, y: 0.5, size: 0.055, rot: 0, stoneId: z.accent },
+  ],
+  // 3. Venetian Trellis (New Ravenna style seamless ogee/circle waterjet lattice)
+  (z) => [
+    { kind: "curve", arc: { p0: { x: 0.0, y: 0.5 }, ctrl: { x: 0.26, y: 0.26 }, p1: { x: 0.5, y: 0.0 } }, width: 0.024, stoneId: z.primary },
+    { kind: "curve", arc: { p0: { x: 0.0, y: 0.38 }, ctrl: { x: 0.20, y: 0.20 }, p1: { x: 0.38, y: 0.0 } }, width: 0.011, stoneId: z.accent },
+    { kind: "shape", shape: "diamond", x: 0.0, y: 0.0, size: 0.085, rot: 0, stoneId: z.outer },
+    { kind: "shape", shape: "diamond", x: 0.5, y: 0.5, size: 0.095, rot: 0, stoneId: z.outer },
+    { kind: "shape", shape: "circle", x: 0.5, y: 0.5, size: 0.042, rot: 0, stoneId: z.accent },
+  ],
+  // 4. Palladio Star & Circle (Classic Italian foyer medallion, perfect circles in 3x3)
   (z) => [
     { kind: "shape", shape: "arc", x: 0.0, y: 0.0, size: 0.14, rot: 0, stoneId: z.outer },
-    { kind: "shape", shape: "petal", x: 0.31, y: 0.31, size: 0.13, rot: -45, stoneId: z.primary },
-    { kind: "shape", shape: "diamond", x: 0.5, y: 0.21, size: 0.08, rot: 0, stoneId: z.accent },
-    { kind: "shape", shape: "circle", x: 0.5, y: 0.5, size: 0.09, rot: 0, stoneId: z.accent },
-  ],
-  // 2. Milanese Archway (Edge Arches + Corner Wedges + Brass Ring)
-  (z) => [
-    { kind: "shape", shape: "triangle", x: 0.0, y: 0.0, size: 0.14, rot: 0, stoneId: z.outer },
-    { kind: "shape", shape: "arch", x: 0.5, y: 0.16, size: 0.13, rot: 180, stoneId: z.primary },
-    { kind: "shape", shape: "arch", x: 0.16, y: 0.5, size: 0.13, rot: 90, stoneId: z.secondary },
-    { kind: "shape", shape: "ring", x: 0.5, y: 0.5, size: 0.14, rot: 0, stoneId: z.accent },
-  ],
-  // 3. Venetian Octagon & Scroll (Corner Arc + Pointed Arch Curve + Brass Scroll Blades)
-  (z) => [
-    { kind: "shape", shape: "arc", x: 0.0, y: 0.0, size: 0.11, rot: 0, stoneId: z.secondary },
-    { kind: "curve", arc: { p0: { x: 0.5, y: 0.1 }, ctrl: { x: 0.16, y: 0.16 }, p1: { x: 0.1, y: 0.5 } }, width: 0.026, stoneId: z.primary },
-    { kind: "curve", arc: { p0: { x: 0.13, y: 0.13 }, ctrl: { x: 0.31, y: 0.18 }, p1: { x: 0.35, y: 0.35 } }, width: 0.022, stoneId: z.accent },
-    { kind: "shape", shape: "diamond", x: 0.5, y: 0.5, size: 0.11, rot: 0, stoneId: z.outer },
-  ],
-  // 4. Florentine Scroll Rosette (Interlaced Curved Ribbons + Center Petal Star)
-  (z) => [
-    { kind: "curve", arc: { p0: { x: 0.0, y: 0.28 }, ctrl: { x: 0.24, y: 0.24 }, p1: { x: 0.28, y: 0.0 } }, width: 0.028, stoneId: z.outer },
-    { kind: "shape", shape: "petal", x: 0.5, y: 0.30, size: 0.12, rot: 0, stoneId: z.primary },
-    { kind: "shape", shape: "petal", x: 0.30, y: 0.5, size: 0.12, rot: 90, stoneId: z.primary },
-    { kind: "shape", shape: "petal", x: 0.35, y: 0.35, size: 0.10, rot: -45, stoneId: z.secondary },
+    { kind: "shape", shape: "petal", x: 0.34, y: 0.34, size: 0.125, rot: -45, stoneId: z.primary },
+    { kind: "shape", shape: "diamond", x: 0.5, y: 0.22, size: 0.065, rot: 0, stoneId: z.accent },
     { kind: "shape", shape: "circle", x: 0.5, y: 0.5, size: 0.08, rot: 0, stoneId: z.accent },
   ],
-  // 5. Art Deco Sunburst (Double Concentric Corner Arcs + Diagonal Brass Bars)
+  // 5. Artistic Tile Interlace (Clean interlocking quarter-circle marble rings)
   (z) => [
-    { kind: "shape", shape: "arc", x: 0.0, y: 0.0, size: 0.20, rot: 0, stoneId: z.primary },
-    { kind: "shape", shape: "arc", x: 0.0, y: 0.0, size: 0.12, rot: 0, stoneId: z.accent },
-    { kind: "shape", shape: "strip", x: 0.34, y: 0.34, size: 0.15, rot: 45, stoneId: z.outer },
-    { kind: "shape", shape: "diamond", x: 0.5, y: 0.5, size: 0.13, rot: 0, stoneId: z.secondary },
+    { kind: "curve", arc: { p0: { x: 0.0, y: 0.34 }, ctrl: { x: 0.24, y: 0.24 }, p1: { x: 0.34, y: 0.0 } }, width: 0.032, stoneId: z.outer },
+    { kind: "curve", arc: { p0: { x: 0.5, y: 0.16 }, ctrl: { x: 0.26, y: 0.26 }, p1: { x: 0.16, y: 0.5 } }, width: 0.032, stoneId: z.primary },
+    { kind: "shape", shape: "ring", x: 0.5, y: 0.5, size: 0.11, rot: 0, stoneId: z.accent },
   ],
-  // 6. Moorish Lattice (Edge Circles + Diagonal Diamonds + Center Ring)
+  // 6. Savoy Hotel Double-Frame (Ultra-restrained luxury lobby border + fine brass line)
   (z) => [
-    { kind: "shape", shape: "circle", x: 0.0, y: 0.0, size: 0.16, rot: 0, stoneId: z.outer },
-    { kind: "shape", shape: "diamond", x: 0.26, y: 0.26, size: 0.14, rot: 0, stoneId: z.primary },
-    { kind: "shape", shape: "diamond", x: 0.26, y: 0.26, size: 0.07, rot: 0, stoneId: z.accent },
-    { kind: "shape", shape: "ring", x: 0.5, y: 0.5, size: 0.15, rot: 0, stoneId: z.secondary },
+    { kind: "shape", shape: "strip", x: 0.26, y: 0.075, size: 0.17, rot: 0, stoneId: z.outer },
+    { kind: "shape", shape: "strip", x: 0.075, y: 0.26, size: 0.17, rot: 90, stoneId: z.outer },
+    { kind: "shape", shape: "strip", x: 0.27, y: 0.145, size: 0.14, rot: 0, stoneId: z.accent },
+    { kind: "shape", shape: "strip", x: 0.145, y: 0.27, size: 0.14, rot: 90, stoneId: z.accent },
+    { kind: "shape", shape: "circle", x: 0.075, y: 0.075, size: 0.045, rot: 0, stoneId: z.accent },
+    { kind: "shape", shape: "diamond", x: 0.5, y: 0.5, size: 0.13, rot: 0, stoneId: z.primary },
   ],
-  // 7. Savoy Coffered Frame (Architectural Perimeter Bars + Corner Diamonds + Center Jewel)
+  // 7. Kelly Wearstler Graphic (Bold architectural diagonals + crisp brass ring)
   (z) => [
-    { kind: "shape", shape: "strip", x: 0.25, y: 0.09, size: 0.18, rot: 0, stoneId: z.outer },
-    { kind: "shape", shape: "strip", x: 0.09, y: 0.25, size: 0.18, rot: 90, stoneId: z.outer },
-    { kind: "shape", shape: "diamond", x: 0.09, y: 0.09, size: 0.07, rot: 0, stoneId: z.accent },
-    { kind: "shape", shape: "diamond", x: 0.5, y: 0.5, size: 0.20, rot: 0, stoneId: z.primary },
-    { kind: "shape", shape: "diamond", x: 0.5, y: 0.5, size: 0.10, rot: 0, stoneId: z.accent },
+    { kind: "shape", shape: "triangle", x: 0.0, y: 0.0, size: 0.16, rot: 0, stoneId: z.outer },
+    { kind: "shape", shape: "strip", x: 0.24, y: 0.24, size: 0.15, rot: 45, stoneId: z.primary },
+    { kind: "shape", shape: "ring", x: 0.5, y: 0.5, size: 0.17, rot: 0, stoneId: z.outer },
+    { kind: "shape", shape: "circle", x: 0.5, y: 0.5, size: 0.07, rot: 0, stoneId: z.accent },
   ],
-  // 8. Botanical Cloister (Graceful S-Curve Vines + Leaf Petals + Corner Wedges)
+  // 8. Florentine Quatrefoil (Architectural arched cloister motif)
   (z) => [
-    { kind: "shape", shape: "triangle", x: 0.0, y: 0.0, size: 0.12, rot: 0, stoneId: z.outer },
-    { kind: "curve", arc: { p0: { x: 0.12, y: 0.12 }, ctrl: { x: 0.38, y: 0.12 }, p1: { x: 0.44, y: 0.36 } }, width: 0.022, stoneId: z.primary },
-    { kind: "curve", arc: { p0: { x: 0.12, y: 0.12 }, ctrl: { x: 0.12, y: 0.38 }, p1: { x: 0.36, y: 0.44 } }, width: 0.022, stoneId: z.primary },
-    { kind: "shape", shape: "petal", x: 0.25, y: 0.25, size: 0.09, rot: -45, stoneId: z.accent },
-    { kind: "shape", shape: "circle", x: 0.5, y: 0.5, size: 0.07, rot: 0, stoneId: z.secondary },
-  ],
-  // 9. Neo-Classical Cross (Axis Bars + Corner Rings + Center Brass Cabochon)
-  (z) => [
-    { kind: "shape", shape: "ring", x: 0.18, y: 0.18, size: 0.12, rot: 0, stoneId: z.secondary },
-    { kind: "shape", shape: "strip", x: 0.5, y: 0.24, size: 0.16, rot: 90, stoneId: z.primary },
-    { kind: "shape", shape: "strip", x: 0.24, y: 0.5, size: 0.16, rot: 0, stoneId: z.primary },
-    { kind: "shape", shape: "diamond", x: 0.5, y: 0.5, size: 0.14, rot: 0, stoneId: z.outer },
-    { kind: "shape", shape: "circle", x: 0.5, y: 0.5, size: 0.06, rot: 0, stoneId: z.accent },
-  ],
-  // 10. Minimalist Monolith (Bold Corner Arcs + Single Sweeping Brass Arc)
-  (z) => [
-    { kind: "shape", shape: "arc", x: 0.0, y: 0.0, size: 0.19, rot: 0, stoneId: z.outer },
-    { kind: "curve", arc: { p0: { x: 0.0, y: 0.35 }, ctrl: { x: 0.30, y: 0.30 }, p1: { x: 0.35, y: 0.0 } }, width: 0.018, stoneId: z.accent },
-    { kind: "shape", shape: "ring", x: 0.5, y: 0.5, size: 0.12, rot: 0, stoneId: z.primary },
+    { kind: "shape", shape: "arc", x: 0.0, y: 0.0, size: 0.12, rot: 0, stoneId: z.primary },
+    { kind: "curve", arc: { p0: { x: 0.5, y: 0.14 }, ctrl: { x: 0.14, y: 0.14 }, p1: { x: 0.14, y: 0.5 } }, width: 0.022, stoneId: z.outer },
+    { kind: "shape", shape: "diamond", x: 0.5, y: 0.14, size: 0.055, rot: 0, stoneId: z.accent },
+    { kind: "shape", shape: "diamond", x: 0.14, y: 0.5, size: 0.055, rot: 0, stoneId: z.accent },
+    { kind: "shape", shape: "diamond", x: 0.5, y: 0.5, size: 0.12, rot: 0, stoneId: z.primary },
+    { kind: "shape", shape: "circle", x: 0.5, y: 0.5, size: 0.048, rot: 0, stoneId: z.accent },
   ],
 ];
 let autoSketchCursor = 0;
