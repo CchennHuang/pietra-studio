@@ -240,11 +240,13 @@ const AUTO_SKETCHES = [
     { kind: "shape", shape: "diamond", x: 0.5, y: 0.22, size: 0.065, rot: 0, stoneId: z.accent },
     { kind: "shape", shape: "circle", x: 0.5, y: 0.5, size: 0.08, rot: 0, stoneId: z.accent },
   ],
-  // 5. Artistic Tile Interlace (Clean interlocking quarter-circle marble rings)
+  // 5. Milanese Octagon & Cross (Crisp corner wedges + architectural stone cross + brass center)
   (z) => [
-    { kind: "curve", arc: { p0: { x: 0.0, y: 0.34 }, ctrl: { x: 0.24, y: 0.24 }, p1: { x: 0.34, y: 0.0 } }, width: 0.032, stoneId: z.outer },
-    { kind: "curve", arc: { p0: { x: 0.5, y: 0.16 }, ctrl: { x: 0.26, y: 0.26 }, p1: { x: 0.16, y: 0.5 } }, width: 0.032, stoneId: z.primary },
-    { kind: "shape", shape: "ring", x: 0.5, y: 0.5, size: 0.11, rot: 0, stoneId: z.accent },
+    { kind: "shape", shape: "triangle", x: 0.0, y: 0.0, size: 0.16, rot: 0, stoneId: z.outer },
+    { kind: "shape", shape: "strip", x: 0.5, y: 0.34, size: 0.12, rot: 90, stoneId: z.primary },
+    { kind: "shape", shape: "strip", x: 0.34, y: 0.5, size: 0.12, rot: 0, stoneId: z.primary },
+    { kind: "shape", shape: "diamond", x: 0.5, y: 0.5, size: 0.085, rot: 0, stoneId: z.outer },
+    { kind: "shape", shape: "diamond", x: 0.5, y: 0.5, size: 0.042, rot: 0, stoneId: z.accent },
   ],
   // 6. Savoy Hotel Double-Frame (Ultra-restrained luxury lobby border + fine brass line)
   (z) => [
