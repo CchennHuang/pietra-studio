@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=47" />
+  <link rel="stylesheet" href="./styles.css?v=54" />
 </head>
 <body class="theme-dark">
   <!-- Minimal Floating Top Bar -->
@@ -170,18 +170,37 @@
           <div class="blank-cue" id="blankCue">
             <span data-i18n="blankCueText">Drag a geometric piece into one corner — or switch to Draw Arc — to mirror 4× automatically</span>
           </div>
-          <!-- Live Room Floor HUD (Only 2 Curated 16:9 Architectural Spaces: SoHo Loft & Grand Foyer) -->
-          <div class="room-hud hidden" id="roomHud">
-            <div class="room-pills">
-              <button type="button" class="room-pill active" data-room="loft" data-i18n="roomLoft">SoHo Loft</button>
-              <button type="button" class="room-pill" data-room="estate" data-i18n="roomEstate">Grand Foyer</button>
+          <!-- Adaptive AI Space Visualizer (In-Room View) -->
+          <div class="ai-room-stage hidden" id="aiRoomStage">
+            <img id="aiRoomImg" src="./assets/demo_salon.jpg" alt="AI Architectural Stone Space Visualization" />
+            <div class="ai-room-top-badge">
+              <div class="ai-pattern-chip">
+                <canvas id="aiPatternMini" width="72" height="72"></canvas>
+                <div>
+                  <span class="ai-chip-kicker" id="aiStatusLabel" data-i18n="aiBadgeDemo">ADAPTIVE AI SPACE</span>
+                  <span class="ai-chip-stones" id="aiStoneSummary">Bianco Carrara · Verde Alpi · Brushed Brass</span>
+                </div>
+              </div>
+              <button type="button" class="ai-icon-btn" id="aiApiSettingsBtn" title="Configure Gemini API / Proxy">⚙ API</button>
             </div>
-            <div class="room-pills">
-              <button type="button" class="room-pill" data-layout="centerpiece" data-i18n="layoutCenter">Large</button>
-              <button type="button" class="room-pill active" data-layout="carpet" data-i18n="layoutCarpet">Classic</button>
-              <button type="button" class="room-pill" data-layout="full" data-i18n="layoutFull">Fine</button>
+
+            <div class="ai-loading-mask hidden" id="aiLoadingMask">
+              <div class="ai-spinner"></div>
+              <p data-i18n="aiGenerating">Designing bespoke architectural space around your marble pattern…</p>
             </div>
-            <button type="button" class="room-action-btn" id="dlRoomBtn" data-i18n="btnDlRoom">Save</button>
+
+            <div class="room-hud" id="roomHud">
+              <div class="room-pills">
+                <button type="button" class="room-pill active" data-space="salon" data-i18n="spSalon">Living Salon</button>
+                <button type="button" class="room-pill" data-space="foyer" data-i18n="spFoyer">Grand Foyer</button>
+                <button type="button" class="room-pill" data-space="bath" data-i18n="spBath">Primary Bath</button>
+                <button type="button" class="room-pill" data-space="lobby" data-i18n="spLobby">Boutique Lobby</button>
+              </div>
+              <div class="room-actions-right">
+                <button type="button" class="room-gen-btn" id="aiGenerateBtn" data-i18n="btnGenSpace">✦ Generate Space</button>
+                <button type="button" class="room-action-btn" id="dlRoomBtn" data-i18n="btnDlRoom">Save</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -318,10 +337,30 @@
     </div>
   </div>
 
+  <!-- Minimal Modal: Live AI Space API Settings (Gemini API Key or Cloudflare Worker Proxy) -->
+  <div id="apiModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-glass">
+      <button type="button" class="modal-x" data-close="apiModal">×</button>
+      <p class="modal-kicker" data-i18n="apiKicker">LIVE AI SPACE RENDERING</p>
+      <h2 data-i18n="apiTitle">Connect Gemini Image / Proxy</h2>
+      <p class="modal-sub" data-i18n="apiSub">
+        Enter a Gemini API Key (saved only in your browser) or your Cloudflare Worker proxy URL to generate live, adaptive architectural spaces from any pattern you create.
+      </p>
+      <form id="apiConfigForm" class="drawer-form">
+        <input type="password" id="geminiKeyInput" placeholder="Gemini API Key (AIza...) — stored locally in browser" />
+        <input type="url" id="proxyUrlInput" placeholder="Or Cloudflare Worker Proxy URL (optional, e.g. https://pietra-ai.workers.dev/render)" />
+        <div class="export-actions-stack">
+          <button type="submit" class="btn-primary-glow btn-full" data-i18n="btnSaveApi">Save &amp; Generate Now</button>
+          <button type="button" class="btn-glass btn-full" id="copyPromptBtn" data-i18n="btnCopyPrompt">Copy Architectural Prompt for Flow / Midjourney</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./textures.js?v=53"></script>
-  <script src="./patterns.js?v=53"></script>
-  <script src="./app.js?v=53"></script>
+  <script src="./textures.js?v=54"></script>
+  <script src="./patterns.js?v=54"></script>
+  <script src="./app.js?v=54"></script>
 </body>
 </html>

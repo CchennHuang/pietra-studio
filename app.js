@@ -11,12 +11,19 @@ const I18N = {
     viewSingle: "Canvas",
     viewRepeat: "3×3 Tile",
     viewRoom: "In-Room",
-    roomLoft: "SoHo Loft",
-    roomEstate: "Grand Foyer",
-    layoutCenter: "Large",
-    layoutCarpet: "Classic",
-    layoutFull: "Fine",
+    spSalon: "Living Salon",
+    spFoyer: "Grand Foyer",
+    spBath: "Primary Bath",
+    spLobby: "Boutique Lobby",
+    btnGenSpace: "✦ Generate Space",
     btnDlRoom: "Save",
+    aiBadgeDemo: "ADAPTIVE AI SPACE",
+    aiGenerating: "Designing bespoke architectural space around your marble pattern…",
+    apiKicker: "LIVE AI SPACE RENDERING",
+    apiTitle: "Connect Gemini Image / Proxy",
+    apiSub: "Enter a Gemini API Key (saved only in your browser) or your Cloudflare Worker proxy URL to generate live, adaptive architectural spaces from any pattern you create.",
+    btnSaveApi: "Save & Generate Now",
+    btnCopyPrompt: "Copy Architectural Prompt for Flow / Midjourney",
     btnExport: "Export Texture",
     btnMakeReal: "Make it real",
     lblCreateTools: "CREATE TOOL",
@@ -87,12 +94,19 @@ const I18N = {
     viewSingle: "单幅画布",
     viewRepeat: "3×3 通铺",
     viewRoom: "实景效果",
-    roomLoft: "SoHo 挑高客厅",
-    roomEstate: "庄园挑高玄关",
-    layoutCenter: "大格尺度",
-    layoutCarpet: "经典尺度",
-    layoutFull: "精致小格",
+    spSalon: "豪宅客厅",
+    spFoyer: "挑高玄关",
+    spBath: "顶奢卫浴",
+    spLobby: "商业大堂",
+    btnGenSpace: "✦ 生成专属实景",
     btnDlRoom: "保存",
+    aiBadgeDemo: "AI 自适应实景空间",
+    aiGenerating: "正在根据你的大理石图案与色系智能设计实景空间…",
+    apiKicker: "实时 AI 实景大片引擎",
+    apiTitle: "接入 Gemini 生图 API / 代理",
+    apiSub: "填入 Gemini API Key（仅存于本地浏览器）或你的 Cloudflare Worker 代理地址，即可把画布里设计的任意图案实时生成杂志级实景大片。",
+    btnSaveApi: "保存并立即生成实景",
+    btnCopyPrompt: "复制建筑提示词（可直接粘贴至 Flow / Midjourney）",
     btnExport: "导出贴图",
     btnMakeReal: "做成实物",
     lblCreateTools: "创作工具",
@@ -289,8 +303,8 @@ const state = {
   edgeSnap: true,
   diagSnap: true,
   snapBadge: null,
-  roomId: "loft",
-  roomLayout: "carpet",
+  spaceType: "salon", // 'salon' | 'foyer' | 'bath' | 'lobby'
+  generatedRoomDataUrl: null,
 
   // Mode 1: Blank Canvas state (starts genuinely blank!)
   blank: {
@@ -369,29 +383,29 @@ function renderActiveSingle(canvas, showGuides = true) {
 function drawMain() {
   const main = document.getElementById("mainCanvas");
   const cue = document.getElementById("blankCue");
-  const roomHud = document.getElementById("roomHud");
+  const aiStage = document.getElementById("aiRoomStage");
   const frame = document.getElementById("slabFrame");
   const isRoom = state.view === "room";
 
-  roomHud.classList.toggle("hidden", !isRoom);
+  aiStage.classList.toggle("hidden", !isRoom);
   frame.classList.remove("room-wide");
   frame.classList.toggle("room-landscape", isRoom);
   cue.classList.toggle("hidden", isRoom || !(state.mode === "create" && state.blank.elements.length === 0 && state.view === "single"));
 
   if (isRoom) {
+    // Keep live pattern thumbnail & material list synced inside AI Space chip
     renderActiveSingle(offscreenBase, false);
-    const baseStone = state.mode === "create" ? state.blank.baseStone : state.preset.zones.field;
-    window.PatternEngine.renderRoomFloorView(main, offscreenBase, {
-      roomId: state.roomId,
-      layoutMode: state.roomLayout,
-      baseStone,
-      bookmatch: state.bookmatch,
-      finish: state.finish,
-    });
+    const mini = document.getElementById("aiPatternMini");
+    if (mini) mini.getContext("2d").drawImage(offscreenBase, 0, 0, mini.width, mini.height);
+    const stonesTxt = getUniqueActiveStones()
+      .slice(0, 4)
+      .map((s) => (state.lang === "zh" ? s.zh : s.name))
+      .join(" · ");
+    const sumEl = document.getElementById("aiStoneSummary");
+    if (sumEl) sumEl.textContent = stonesTxt;
     return;
   }
 
-  // Restore 900x900 square canvas when leaving 16:9 SoHo Loft room view
   if (main.width !== 900 || main.height !== 900) {
     main.width = 900;
     main.height = 900;
@@ -1213,24 +1227,130 @@ function bindEvents() {
     scheduleRender();
   });
 
-  // Live Room Space & Layout Switcher + Save Render
-  document.querySelectorAll("[data-room]").forEach((btn) => {
+  // Adaptive AI Space Visualizer (4 Space Directions + Live Gemini Image API / Proxy)
+  const SPACE_DESCRIPTIONS = {
+    salon: "a sunlit luxury Milanese / New York living salon with refined architectural millwork, sculptural seating, and tall windows",
+    foyer: "a grand high-ceilinged European residence entryway foyer with arched doorways, plaster moldings, and natural daylight",
+    bath: "an ultra-luxury spa-like primary bathroom with a sculptural freestanding stone tub, warm natural light, and serene architectural minimalism",
+    lobby: "a prestigious boutique hotel or luxury flagship gallery lobby with monumental proportions and warm architectural lighting",
+  };
+  const DEMO_BY_SPACE = {
+    salon: "./assets/demo_salon.jpg",
+    foyer: "./assets/demo_foyer.jpg",
+    bath: "./assets/demo_foyer.jpg",
+    lobby: "./assets/demo_salon.jpg",
+  };
+
+  function buildAdaptiveSpacePrompt() {
+    const stones = getUniqueActiveStones().map((s) => s.name).join(", ");
+    const spaceDesc = SPACE_DESCRIPTIONS[state.spaceType] || SPACE_DESCRIPTIONS.salon;
+    const finishDesc = state.finish === "polished" ? "satin-polished natural marble with soft window reflections" : "honed matte natural marble with velvety daylight sheen";
+    return `You are a world-class Milanese interior architect. Use the exact bespoke natural stone inlay pattern shown in the reference image (crafted from ${stones}, ${finishDesc}) to design a breathtaking, ultra-photorealistic 16:9 interior photograph of ${spaceDesc}. Do NOT blindly cover every inch if restraint looks better—intelligently design the overall marble floor composition (such as a framed stone inlay carpet with subtle brushed brass trim surrounded by large-format matching base marble slabs, or a grand focal medallion, or a balanced architectural tile grid—whichever makes this exact pattern look most desirable and high-value). Harmonize the surrounding walls, furniture palette, and natural window lighting with the marble's natural tones so a client immediately wants to commission this floor. Shot on medium-format camera, Architectural Digest editorial photography, ultra-realistic.`;
+  }
+
+  async function runLiveAiSpaceRender() {
+    const apiKey = (localStorage.getItem("pietra_gemini_key") || "").trim();
+    const proxyUrl = (localStorage.getItem("pietra_proxy_url") || "").trim();
+    if (!apiKey && !proxyUrl) {
+      document.getElementById("geminiKeyInput").value = "";
+      document.getElementById("proxyUrlInput").value = "";
+      document.getElementById("apiModal").classList.remove("hidden");
+      return;
+    }
+
+    const mask = document.getElementById("aiLoadingMask");
+    mask.classList.remove("hidden");
+    try {
+      renderActiveSingle(offscreenBase, false);
+      const b64 = offscreenBase.toDataURL("image/jpeg", 0.9).split(",")[1];
+      const prompt = buildAdaptiveSpacePrompt();
+      let imgDataUrl = null;
+
+      if (proxyUrl) {
+        const resp = await fetch(proxyUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt, imageBase64: b64, spaceType: state.spaceType }),
+        });
+        const data = await resp.json();
+        if (data.imageDataUrl) imgDataUrl = data.imageDataUrl;
+        else throw new Error(data.error || "Proxy did not return imageDataUrl");
+      } else {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }],
+            generationConfig: { responseModalities: ["IMAGE", "TEXT"] },
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        const imgPart = parts.find((p) => p.inlineData || p.inline_data);
+        const raw = imgPart?.inlineData || imgPart?.inline_data;
+        if (!raw?.data) throw new Error("Model did not return an image. Check API key / model access.");
+        imgDataUrl = `data:${raw.mimeType || raw.mime_type || "image/png"};base64,${raw.data}`;
+      }
+
+      state.generatedRoomDataUrl = imgDataUrl;
+      document.getElementById("aiRoomImg").src = imgDataUrl;
+      document.getElementById("aiStatusLabel").textContent = state.lang === "zh" ? "AI 实时生成实景" : "LIVE AI SPACE RENDER";
+      showToast(state.lang === "zh" ? "专属实景大片已生成！" : "Bespoke architectural space rendered!");
+    } catch (err) {
+      showToast(`AI Render error: ${err.message}`);
+    } finally {
+      mask.classList.add("hidden");
+    }
+  }
+
+  document.querySelectorAll("[data-space]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      state.roomId = btn.dataset.room;
-      document.querySelectorAll("[data-room]").forEach((b) => b.classList.toggle("active", b.dataset.room === state.roomId));
-      scheduleRender();
+      state.spaceType = btn.dataset.space;
+      document.querySelectorAll("[data-space]").forEach((b) => b.classList.toggle("active", b.dataset.space === state.spaceType));
+      if (!state.generatedRoomDataUrl) {
+        document.getElementById("aiRoomImg").src = DEMO_BY_SPACE[state.spaceType];
+      }
     });
   });
-  document.querySelectorAll("[data-layout]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.roomLayout = btn.dataset.layout;
-      document.querySelectorAll("[data-layout]").forEach((b) => b.classList.toggle("active", b.dataset.layout === state.roomLayout));
-      scheduleRender();
-    });
+
+  document.getElementById("aiGenerateBtn").addEventListener("click", runLiveAiSpaceRender);
+  document.getElementById("aiApiSettingsBtn").addEventListener("click", () => {
+    document.getElementById("geminiKeyInput").value = localStorage.getItem("pietra_gemini_key") || "";
+    document.getElementById("proxyUrlInput").value = localStorage.getItem("pietra_proxy_url") || "";
+    document.getElementById("apiModal").classList.remove("hidden");
   });
+
+  document.getElementById("apiConfigForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const k = document.getElementById("geminiKeyInput").value.trim();
+    const p = document.getElementById("proxyUrlInput").value.trim();
+    if (k) localStorage.setItem("pietra_gemini_key", k);
+    else localStorage.removeItem("pietra_gemini_key");
+    if (p) localStorage.setItem("pietra_proxy_url", p);
+    else localStorage.removeItem("pietra_proxy_url");
+    document.getElementById("apiModal").classList.add("hidden");
+    if (k || p) runLiveAiSpaceRender();
+    else showToast(state.lang === "zh" ? "请先填入 API Key 或代理地址" : "Enter an API Key or Proxy URL first.");
+  });
+
+  document.getElementById("copyPromptBtn").addEventListener("click", async () => {
+    const prompt = buildAdaptiveSpacePrompt();
+    try {
+      await navigator.clipboard.writeText(prompt);
+      showToast(state.lang === "zh" ? "已复制建筑实景提示词，可直接粘贴到 Flow / Midjourney！" : "Copied architectural prompt to clipboard!");
+    } catch {
+      showToast("Prompt ready in console.");
+    }
+  });
+
   document.getElementById("dlRoomBtn").addEventListener("click", () => {
-    downloadCanvas(document.getElementById("mainCanvas"), `PIETRA_${computePatternId()}_${state.roomId}.png`);
-    showToast(state.lang === "zh" ? "已保存实景地面渲染图" : "Saved live floor render PNG");
+    const a = document.createElement("a");
+    a.href = state.generatedRoomDataUrl || document.getElementById("aiRoomImg").src;
+    a.download = `PIETRA_${computePatternId()}_${state.spaceType}.jpg`;
+    a.click();
+    showToast(state.lang === "zh" ? "已保存实景空间效果图" : "Saved architectural space render");
   });
 
   // View Switcher (Canvas / 3x3 Tile / In-Room)
@@ -1344,10 +1464,7 @@ async function init() {
   bindEvents();
   renderElementPalette();
   renderQuickMoods();
-  await Promise.all([
-    window.StoneEngine.preloadAllStones(),
-    window.PatternEngine.preloadRoomPlates(),
-  ]);
+  await window.StoneEngine.preloadAllStones();
   renderStoneDock();
   renderArchGrid();
   syncAllUI();
