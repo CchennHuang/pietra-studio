@@ -10,8 +10,7 @@ const I18N = {
     modePresets: "10 Presets",
     viewSingle: "Canvas",
     viewRepeat: "3×3 Tile",
-    viewRoom: "Render in Space",
-    viewTilt: "3D Light",
+    viewRoom: "In-Room",
     roomLoft: "SoHo Loft",
     roomEstate: "Grand Foyer",
     layoutCenter: "Large",
@@ -87,8 +86,7 @@ const I18N = {
     modePresets: "10 套经典母版",
     viewSingle: "单幅画布",
     viewRepeat: "3×3 通铺",
-    viewRoom: "生成实景效果",
-    viewTilt: "3D 光影",
+    viewRoom: "实景效果",
     roomLoft: "SoHo 挑高客厅",
     roomEstate: "庄园挑高玄关",
     layoutCenter: "大格尺度",
@@ -1235,31 +1233,13 @@ function bindEvents() {
     showToast(state.lang === "zh" ? "已保存实景地面渲染图" : "Saved live floor render PNG");
   });
 
-  // View Switcher (Canvas / 3x3 Tile / In-Room / 3D Light)
+  // View Switcher (Canvas / 3x3 Tile / In-Room)
   document.querySelectorAll("#viewSegment .seg-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.view = btn.dataset.view;
       document.querySelectorAll("#viewSegment .seg-tab").forEach((b) => b.classList.toggle("active", b.dataset.view === state.view));
-      const frame = document.getElementById("slabFrame");
-      frame.classList.toggle("tilt-active", state.view === "tilt");
-      if (state.view !== "tilt") frame.style.transform = "";
       scheduleRender();
     });
-  });
-
-  const stage = document.getElementById("canvasStage");
-  const frame = document.getElementById("slabFrame");
-  const spec = document.getElementById("slabSpecular");
-  stage.addEventListener("pointermove", (e) => {
-    if (state.view !== "tilt") return;
-    const rect = frame.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    frame.style.transform = `rotateX(${Math.max(-14, Math.min(14, -ny * 24))}deg) rotateY(${Math.max(-14, Math.min(14, nx * 24))}deg) scale(1.02)`;
-    spec.style.background = `radial-gradient(circle at ${(nx + 0.5) * 100}% ${(ny + 0.5) * 100}%, rgba(255,252,244,0.34) 0%, rgba(255,255,255,0) 58%)`;
-  });
-  stage.addEventListener("pointerleave", () => {
-    if (state.view === "tilt") frame.style.transform = "rotateX(0deg) rotateY(0deg)";
   });
 
   document.getElementById("themeToggle").addEventListener("click", () => document.body.classList.toggle("theme-light"));
