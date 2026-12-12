@@ -15,15 +15,10 @@ const I18N = {
     spFoyer: "Grand Foyer",
     spBath: "Primary Bath",
     spLobby: "Boutique Lobby",
-    btnGenSpace: "✦ Generate Space",
-    btnDlRoom: "Save",
-    aiBadgeDemo: "ADAPTIVE AI SPACE",
-    aiGenerating: "Designing bespoke architectural space around your marble pattern…",
-    apiKicker: "LIVE AI SPACE RENDERING",
-    apiTitle: "Connect Gemini Image / Proxy",
-    apiSub: "Enter a Gemini API Key (saved only in your browser) or your Cloudflare Worker proxy URL to generate live, adaptive architectural spaces from any pattern you create.",
-    btnSaveApi: "Save & Generate Now",
-    btnCopyPrompt: "Copy Architectural Prompt for Flow / Midjourney",
+    btnDlPattern: "1. Download Pattern",
+    btnCopyFlowPrompt: "2. Copy Prompt for Flow",
+    aiBadgeDemo: "FLOW / AI SPACE PROMPT",
+    aiExampleTag: "Example · Upload pattern + paste prompt in Flow",
     btnExport: "Export Texture",
     btnMakeReal: "Make it real",
     lblCreateTools: "CREATE TOOL",
@@ -98,15 +93,10 @@ const I18N = {
     spFoyer: "挑高玄关",
     spBath: "顶奢卫浴",
     spLobby: "商业大堂",
-    btnGenSpace: "✦ 生成专属实景",
-    btnDlRoom: "保存",
-    aiBadgeDemo: "AI 自适应实景空间",
-    aiGenerating: "正在根据你的大理石图案与色系智能设计实景空间…",
-    apiKicker: "实时 AI 实景大片引擎",
-    apiTitle: "接入 Gemini 生图 API / 代理",
-    apiSub: "填入 Gemini API Key（仅存于本地浏览器）或你的 Cloudflare Worker 代理地址，即可把画布里设计的任意图案实时生成杂志级实景大片。",
-    btnSaveApi: "保存并立即生成实景",
-    btnCopyPrompt: "复制建筑提示词（可直接粘贴至 Flow / Midjourney）",
+    btnDlPattern: "1. 下载当前图案",
+    btnCopyFlowPrompt: "2. 复制提示词去 Flow 生成",
+    aiBadgeDemo: "FLOW / AI 实景提示词",
+    aiExampleTag: "参考效果 · 下载图案并粘贴提示词到 Flow / 生图软件",
     btnExport: "导出贴图",
     btnMakeReal: "做成实物",
     lblCreateTools: "创作工具",
@@ -403,6 +393,10 @@ function drawMain() {
       .join(" · ");
     const sumEl = document.getElementById("aiStoneSummary");
     if (sumEl) sumEl.textContent = stonesTxt;
+    const prevEl = document.getElementById("aiPromptPreview");
+    if (prevEl && typeof window._buildFlowPrompt === "function") {
+      prevEl.textContent = window._buildFlowPrompt();
+    }
     return;
   }
 
@@ -1227,7 +1221,7 @@ function bindEvents() {
     scheduleRender();
   });
 
-  // Adaptive AI Space Visualizer (4 Space Directions + Live Gemini Image API / Proxy)
+  // Flow / AI Space Prompt Studio (Zero-Friction 2-Step: Download Pattern PNG + Copy Tailored Prompt)
   const SPACE_DESCRIPTIONS = {
     salon: "a sunlit luxury Milanese / New York living salon with refined architectural millwork, sculptural seating, and tall windows",
     foyer: "a grand high-ceilinged European residence entryway foyer with arched doorways, plaster moldings, and natural daylight",
@@ -1247,110 +1241,42 @@ function bindEvents() {
     const finishDesc = state.finish === "polished" ? "satin-polished natural marble with soft window reflections" : "honed matte natural marble with velvety daylight sheen";
     return `You are a world-class Milanese interior architect. Use the exact bespoke natural stone inlay pattern shown in the reference image (crafted from ${stones}, ${finishDesc}) to design a breathtaking, ultra-photorealistic 16:9 interior photograph of ${spaceDesc}. Do NOT blindly cover every inch if restraint looks better—intelligently design the overall marble floor composition (such as a framed stone inlay carpet with subtle brushed brass trim surrounded by large-format matching base marble slabs, or a grand focal medallion, or a balanced architectural tile grid—whichever makes this exact pattern look most desirable and high-value). Harmonize the surrounding walls, furniture palette, and natural window lighting with the marble's natural tones so a client immediately wants to commission this floor. Shot on medium-format camera, Architectural Digest editorial photography, ultra-realistic.`;
   }
-
-  async function runLiveAiSpaceRender() {
-    const apiKey = (localStorage.getItem("pietra_gemini_key") || "").trim();
-    const proxyUrl = (localStorage.getItem("pietra_proxy_url") || "").trim();
-    if (!apiKey && !proxyUrl) {
-      document.getElementById("geminiKeyInput").value = "";
-      document.getElementById("proxyUrlInput").value = "";
-      document.getElementById("apiModal").classList.remove("hidden");
-      return;
-    }
-
-    const mask = document.getElementById("aiLoadingMask");
-    mask.classList.remove("hidden");
-    try {
-      renderActiveSingle(offscreenBase, false);
-      const b64 = offscreenBase.toDataURL("image/jpeg", 0.9).split(",")[1];
-      const prompt = buildAdaptiveSpacePrompt();
-      let imgDataUrl = null;
-
-      if (proxyUrl) {
-        const resp = await fetch(proxyUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt, imageBase64: b64, spaceType: state.spaceType }),
-        });
-        const data = await resp.json();
-        if (data.imageDataUrl) imgDataUrl = data.imageDataUrl;
-        else throw new Error(data.error || "Proxy did not return imageDataUrl");
-      } else {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const resp = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }],
-            generationConfig: { responseModalities: ["IMAGE", "TEXT"] },
-          }),
-        });
-        const data = await resp.json();
-        if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
-        const parts = data?.candidates?.[0]?.content?.parts || [];
-        const imgPart = parts.find((p) => p.inlineData || p.inline_data);
-        const raw = imgPart?.inlineData || imgPart?.inline_data;
-        if (!raw?.data) throw new Error("Model did not return an image. Check API key / model access.");
-        imgDataUrl = `data:${raw.mimeType || raw.mime_type || "image/png"};base64,${raw.data}`;
-      }
-
-      state.generatedRoomDataUrl = imgDataUrl;
-      document.getElementById("aiRoomImg").src = imgDataUrl;
-      document.getElementById("aiStatusLabel").textContent = state.lang === "zh" ? "AI 实时生成实景" : "LIVE AI SPACE RENDER";
-      showToast(state.lang === "zh" ? "专属实景大片已生成！" : "Bespoke architectural space rendered!");
-    } catch (err) {
-      showToast(`AI Render error: ${err.message}`);
-    } finally {
-      mask.classList.add("hidden");
-    }
-  }
+  window._buildFlowPrompt = buildAdaptiveSpacePrompt;
 
   document.querySelectorAll("[data-space]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.spaceType = btn.dataset.space;
       document.querySelectorAll("[data-space]").forEach((b) => b.classList.toggle("active", b.dataset.space === state.spaceType));
-      if (!state.generatedRoomDataUrl) {
-        document.getElementById("aiRoomImg").src = DEMO_BY_SPACE[state.spaceType];
-      }
+      document.getElementById("aiRoomImg").src = DEMO_BY_SPACE[state.spaceType];
+      const prevEl = document.getElementById("aiPromptPreview");
+      if (prevEl) prevEl.textContent = buildAdaptiveSpacePrompt();
     });
   });
 
-  document.getElementById("aiGenerateBtn").addEventListener("click", runLiveAiSpaceRender);
-  document.getElementById("aiApiSettingsBtn").addEventListener("click", () => {
-    document.getElementById("geminiKeyInput").value = localStorage.getItem("pietra_gemini_key") || "";
-    document.getElementById("proxyUrlInput").value = localStorage.getItem("pietra_proxy_url") || "";
-    document.getElementById("apiModal").classList.remove("hidden");
+  document.getElementById("dlPatternForFlowBtn").addEventListener("click", () => {
+    const hi = document.createElement("canvas");
+    hi.width = 1600;
+    hi.height = 1600;
+    renderActiveSingle(hi, false);
+    const pid = computePatternId();
+    downloadCanvas(hi, `${pid}_Pattern_For_Flow.png`);
+    showToast(state.lang === "zh" ? `已下载 ${pid}_Pattern_For_Flow.png，去 Flow 上传作参考图即可！` : `Downloaded ${pid}_Pattern_For_Flow.png — upload it into Flow!`);
   });
 
-  document.getElementById("apiConfigForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const k = document.getElementById("geminiKeyInput").value.trim();
-    const p = document.getElementById("proxyUrlInput").value.trim();
-    if (k) localStorage.setItem("pietra_gemini_key", k);
-    else localStorage.removeItem("pietra_gemini_key");
-    if (p) localStorage.setItem("pietra_proxy_url", p);
-    else localStorage.removeItem("pietra_proxy_url");
-    document.getElementById("apiModal").classList.add("hidden");
-    if (k || p) runLiveAiSpaceRender();
-    else showToast(state.lang === "zh" ? "请先填入 API Key 或代理地址" : "Enter an API Key or Proxy URL first.");
-  });
-
-  document.getElementById("copyPromptBtn").addEventListener("click", async () => {
+  document.getElementById("copyFlowPromptBtn").addEventListener("click", async () => {
     const prompt = buildAdaptiveSpacePrompt();
     try {
       await navigator.clipboard.writeText(prompt);
-      showToast(state.lang === "zh" ? "已复制建筑实景提示词，可直接粘贴到 Flow / Midjourney！" : "Copied architectural prompt to clipboard!");
+      showToast(state.lang === "zh" ? "已复制专属建筑提示词！直接粘贴到 Flow / Midjourney 生成大片" : "Copied tailored prompt! Paste into Flow / Midjourney with your pattern.");
     } catch {
-      showToast("Prompt ready in console.");
+      const ta = document.createElement("textarea");
+      ta.value = prompt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(state.lang === "zh" ? "已复制专属建筑提示词！" : "Copied tailored architectural prompt!");
     }
-  });
-
-  document.getElementById("dlRoomBtn").addEventListener("click", () => {
-    const a = document.createElement("a");
-    a.href = state.generatedRoomDataUrl || document.getElementById("aiRoomImg").src;
-    a.download = `PIETRA_${computePatternId()}_${state.spaceType}.jpg`;
-    a.click();
-    showToast(state.lang === "zh" ? "已保存实景空间效果图" : "Saved architectural space render");
   });
 
   // View Switcher (Canvas / 3x3 Tile / In-Room)
