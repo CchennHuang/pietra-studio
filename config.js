@@ -10,10 +10,10 @@
 (function () {
   const SITE_CONFIG = {
     brand: {
-      // TODO: Replace placeholder brand name once final name (e.g. Litheno / Tessulo / Marmessa) is locked.
-      name: "ATELIER",
-      shortPrefix: "AT",
-      shortUrl: "atelier.stone",
+      name: "INLAYIST",
+      shortPrefix: "IN",
+      shortUrl: "inlayist.com",
+      logoUrl: "./assets/brand-logo.png?v=64",
       pageTitleEn: "Bespoke Marble Inlay Studio",
       pageTitleZh: "定制天然大理石拼花设计工坊",
       taglineEn: "Design bespoke marble inlay. Export textures. Make it real.",

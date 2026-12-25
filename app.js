@@ -678,6 +678,11 @@ function applyBrandAndPricingCopy() {
   document.title = `${b.name} — ${isZh ? b.pageTitleZh : b.pageTitleEn}`;
   const brandEl = document.getElementById("brandWord");
   if (brandEl) brandEl.textContent = b.name;
+  const logoEl = document.getElementById("brandLogoImg");
+  if (logoEl && b.logoUrl) {
+    logoEl.alt = b.name;
+    if (logoEl.getAttribute("src") !== b.logoUrl) logoEl.src = b.logoUrl;
+  }
 
   const vp = document.getElementById("valuePropLine");
   if (vp) vp.textContent = isZh ? b.taglineZh : b.taglineEn;
