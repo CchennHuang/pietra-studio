@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ATELIER — Bespoke Marble Inlay Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=62" />
+  <link rel="stylesheet" href="./styles.css?v=63" />
 </head>
 <body class="theme-dark">
   <!-- Minimal Floating Top Bar -->
@@ -211,8 +211,13 @@
         </div>
       </div>
 
-      <!-- Mobile-Only Horizontal Preset Strip (390px support) -->
-      <div class="mobile-preset-strip" id="mobilePresetStrip" aria-label="Presets"></div>
+      <!-- Mobile-Only Touch Studio Controls (hidden on desktop, rich native-feel on <=900px) -->
+      <div class="mobile-controls" id="mobileControls" aria-label="Mobile studio controls">
+        <div class="mobile-preset-strip" id="mobilePresetStrip" aria-label="Presets"></div>
+        <div class="mobile-blank-strip hidden" id="mobileBlankStrip" aria-label="Blank canvas elements"></div>
+        <div class="mobile-layer-strip" id="mobileLayerStrip" aria-label="Pattern layers"></div>
+        <div class="mobile-mood-strip" id="mobileMoodStrip" aria-label="Quick moods"></div>
+      </div>
 
       <!-- Contextual Micro-Hint & Instant Actions -->
       <div class="stage-microbar">
@@ -220,6 +225,8 @@
         <div class="micro-actions">
           <button type="button" class="micro-btn" id="undoBtn" title="Undo (Cmd+Z)">↶</button>
           <button type="button" class="micro-btn" id="shuffleBtn" data-i18n="btnSurprise">✦ Surprise Me</button>
+          <button type="button" class="micro-btn mobile-only-btn" id="mobileExportBtn" data-i18n="btnExportShort">Export</button>
+          <button type="button" class="micro-btn mobile-only-btn" id="mobileThemeBtn" title="Switch Light / Dark">◐</button>
         </div>
       </div>
     </section>
@@ -267,15 +274,18 @@
 
     <!-- Bottom Floating Dock: 24 Natural Marbles & Metals with Color Filter -->
     <div class="stone-dock-wrap">
-      <div class="stone-cat-bar" id="stoneCatBar">
-        <button type="button" class="cat-pill active" data-cat="all" data-i18n="catAll">All (24)</button>
-        <button type="button" class="cat-pill" data-cat="white" data-i18n="catWhite">White</button>
-        <button type="button" class="cat-pill" data-cat="beige" data-i18n="catBeige">Beige</button>
-        <button type="button" class="cat-pill" data-cat="grey" data-i18n="catGrey">Grey</button>
-        <button type="button" class="cat-pill" data-cat="dark" data-i18n="catDark">Dark</button>
-        <button type="button" class="cat-pill" data-cat="green" data-i18n="catGreen">Green</button>
-        <button type="button" class="cat-pill" data-cat="color" data-i18n="catColor">Exotic</button>
-        <button type="button" class="cat-pill" data-cat="metal" data-i18n="catMetal">Metal</button>
+      <div class="mobile-stone-active-bar">
+        <span class="mobile-stone-name" id="mobileStoneName">Verde Alpi</span>
+        <div class="stone-cat-bar" id="stoneCatBar">
+          <button type="button" class="cat-pill active" data-cat="all" data-i18n="catAll">All (24)</button>
+          <button type="button" class="cat-pill" data-cat="white" data-i18n="catWhite">White</button>
+          <button type="button" class="cat-pill" data-cat="beige" data-i18n="catBeige">Beige</button>
+          <button type="button" class="cat-pill" data-cat="grey" data-i18n="catGrey">Grey</button>
+          <button type="button" class="cat-pill" data-cat="dark" data-i18n="catDark">Dark</button>
+          <button type="button" class="cat-pill" data-cat="green" data-i18n="catGreen">Green</button>
+          <button type="button" class="cat-pill" data-cat="color" data-i18n="catColor">Exotic</button>
+          <button type="button" class="cat-pill" data-cat="metal" data-i18n="catMetal">Metal</button>
+        </div>
       </div>
       <div class="stone-dock" id="stoneDock"></div>
     </div>
@@ -394,9 +404,9 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./config.js?v=62"></script>
-  <script src="./textures.js?v=62"></script>
-  <script src="./patterns.js?v=62"></script>
-  <script src="./app.js?v=62"></script>
+  <script src="./config.js?v=63"></script>
+  <script src="./textures.js?v=63"></script>
+  <script src="./patterns.js?v=63"></script>
+  <script src="./app.js?v=63"></script>
 </body>
 </html>

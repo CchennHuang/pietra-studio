@@ -613,9 +613,17 @@ body.rails-collapsed .canvas-stage {
   transform-style: preserve-3d;
 }
 
-/* Mobile-Only Preset Strip */
-.mobile-preset-strip {
+/* Mobile-Only Controls (hidden on desktop) */
+.mobile-controls,
+.mobile-only-btn,
+.mobile-stone-name {
   display: none;
+}
+.mobile-stone-active-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
 }
 
 .slab-frame.drag-target {
@@ -1353,13 +1361,14 @@ body.rails-collapsed .canvas-stage {
   .stone-dock { padding: 7px 12px; gap: 7px; }
 }
 
-/* Tablet & Mobile (incl. 390px) */
+/* Tablet & Mobile (incl. 390px iPhone & 430px Pro Max) */
 @media (max-width: 900px) {
   html, body {
     overflow-y: auto;
     overflow-x: hidden;
     height: auto;
     min-height: 100%;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .floating-topbar {
@@ -1367,23 +1376,77 @@ body.rails-collapsed .canvas-stage {
     top: 0;
     left: 0;
     right: 0;
-    padding: 10px 12px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px;
+    padding: 8px 12px 10px;
+    padding-top: max(8px, env(safe-area-inset-top));
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 8px 6px;
     background: var(--glass);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
     border-bottom: 1px solid var(--glass-border);
     pointer-events: auto;
   }
-  .topbar-left, .topbar-center, .topbar-right {
+
+  .topbar-left {
+    grid-column: 1 / 2;
+    grid-row: 1 / 2;
     gap: 6px;
-    flex-wrap: wrap;
+    min-width: 0;
   }
-  .topbar-center { order: 3; width: 100%; justify-content: center; }
-  #toggleRailsBtn { display: none; }
+  .topbar-left .glass-segment {
+    display: none;
+  }
+  .brand-pill {
+    padding: 6px 10px;
+    gap: 7px;
+  }
+  .brand-word { font-size: 11px; letter-spacing: 0.18em; }
+
+  .topbar-right {
+    grid-column: 2 / 3;
+    grid-row: 1 / 2;
+    gap: 5px;
+    justify-content: flex-end;
+  }
+  #toggleRailsBtn,
+  #themeToggle,
+  #exportBtn {
+    display: none;
+  }
+  .topbar-right .icon-pill {
+    width: 30px;
+    height: 30px;
+    font-size: 11px;
+  }
+  .topbar-right .btn-glass {
+    padding: 6px 10px;
+    font-size: 11.5px;
+  }
+  .topbar-right .btn-primary-glow {
+    padding: 6px 12px;
+    font-size: 11.5px;
+  }
+  .make-real-tip { display: none; }
+
+  .topbar-center {
+    grid-column: 1 / 3;
+    grid-row: 2 / 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .topbar-center .glass-segment {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .topbar-center .seg-tab {
+    flex: 1;
+    text-align: center;
+    padding: 6px 8px;
+    font-size: 11.5px;
+  }
 
   .playground-viewport {
     width: 100%;
@@ -1392,7 +1455,7 @@ body.rails-collapsed .canvas-stage {
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    padding-bottom: 112px;
+    padding-bottom: calc(124px + env(safe-area-inset-bottom));
   }
 
   .rail-left, .rail-right { display: none; }
@@ -1400,36 +1463,101 @@ body.rails-collapsed .canvas-stage {
   .canvas-stage {
     max-width: 100%;
     width: 100%;
-    padding: 14px 14px 12px;
+    padding: 12px 14px 8px;
     gap: 10px;
   }
 
-  .stage-value-prop { font-size: 11.5px; padding: 0 6px; }
-  .slab-frame { width: min(92vw, 360px); }
-  .slab-frame.room-landscape { width: 92vw; aspect-ratio: 16 / 10; }
-
-  .purchase-bar {
-    border-radius: 16px;
-    padding: 8px 12px;
-    width: 100%;
-    max-width: 360px;
+  .stage-value-prop {
+    font-size: 11.5px;
+    padding: 0 4px;
+    max-width: 340px;
   }
 
-  .mobile-preset-strip {
+  .slab-frame {
+    width: min(92vw, 370px);
+    border-radius: 12px;
+  }
+  .slab-frame.room-landscape {
+    width: min(92vw, 390px);
+    aspect-ratio: auto;
+    height: auto;
+    overflow: visible;
+    background: transparent;
+    box-shadow: none;
+  }
+  .slab-frame.room-landscape #mainCanvas { display: none; }
+  .slab-frame.room-landscape .ai-room-stage {
+    position: relative;
+    flex-direction: column;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow-slab);
+  }
+  .slab-frame.room-landscape .ai-room-stage img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    height: auto;
+  }
+  .slab-frame.room-landscape .ai-example-tag { display: none; }
+  .slab-frame.room-landscape .ai-prompt-dock {
+    position: relative;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 0;
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 10px 12px;
+  }
+  .slab-frame.room-landscape .room-pills {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .slab-frame.room-landscape .room-actions-right {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .slab-frame.room-landscape .room-action-btn,
+  .slab-frame.room-landscape .room-gen-btn {
+    text-align: center;
+    padding: 8px 6px;
+    font-size: 11px;
+  }
+
+  /* Mobile Touch Studio Controls */
+  .mobile-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    max-width: 390px;
+  }
+
+  .mobile-preset-strip,
+  .mobile-blank-strip,
+  .mobile-layer-strip,
+  .mobile-mood-strip {
     display: flex;
     align-items: center;
     gap: 6px;
     width: 100%;
-    max-width: 360px;
     overflow-x: auto;
-    padding: 2px 2px 4px;
+    -webkit-overflow-scrolling: touch;
+    padding: 1px 2px;
   }
-  .mobile-preset-strip::-webkit-scrollbar { height: 0; }
+  .mobile-preset-strip::-webkit-scrollbar,
+  .mobile-blank-strip::-webkit-scrollbar,
+  .mobile-layer-strip::-webkit-scrollbar,
+  .mobile-mood-strip::-webkit-scrollbar { height: 0; }
+
   .mobile-preset-pill {
     flex-shrink: 0;
-    padding: 6px 11px;
+    padding: 7px 12px;
     border-radius: 99px;
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 500;
     background: var(--glass);
     border: 1px solid var(--glass-border);
@@ -1441,24 +1569,165 @@ body.rails-collapsed .canvas-stage {
     color: var(--accent-ink);
     border-color: transparent;
   }
+  .mobile-preset-pill.accent-pill {
+    border-color: rgba(201, 168, 112, 0.5);
+    color: var(--brass);
+  }
+
+  .mobile-layer-chip {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px 5px 6px;
+    border-radius: 99px;
+    font-size: 11px;
+    color: var(--ink-muted);
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--glass-border);
+    white-space: nowrap;
+  }
+  .mobile-layer-chip i {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-size: cover;
+    background-position: center;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    display: inline-block;
+  }
+  .mobile-layer-chip.active {
+    border-color: var(--brass);
+    color: var(--ink);
+    background: rgba(201, 168, 112, 0.14);
+  }
+
+  .mobile-mood-chip {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    color: var(--ink-muted);
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--glass-border);
+    white-space: nowrap;
+  }
+
+  .mobile-only-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
 
   .stage-microbar {
     width: 100%;
-    max-width: 360px;
+    max-width: 390px;
     padding: 6px 10px;
+    justify-content: center;
+  }
+  .micro-hint-text { display: none; }
+  .micro-actions {
+    border-left: none;
+    padding-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .micro-btn {
+    padding: 6px 11px;
+    font-size: 11.5px;
   }
 
+  /* Bottom Fixed Stone Dock with Active Name Label */
   .stone-dock-wrap {
-    bottom: 8px;
-    max-width: calc(100vw - 16px);
+    bottom: 0;
+    left: 0;
+    right: 0;
+    transform: none;
+    width: 100%;
+    max-width: 100%;
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+    gap: 6px;
+    background: var(--glass);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-top: 1px solid var(--glass-border);
   }
-  .stone-puck { width: 38px; height: 38px; }
+  .mobile-stone-active-bar {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .mobile-stone-name {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--brass);
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding-left: 4px;
+  }
+  .stone-cat-bar {
+    padding: 2px 4px;
+    background: transparent;
+    border: none;
+    backdrop-filter: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .stone-dock {
+    width: 100%;
+    padding: 4px 4px;
+    gap: 9px;
+    border-radius: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .stone-puck {
+    width: 42px;
+    height: 42px;
+  }
+  .stone-puck::after { display: none; }
 
-  .drawer-overlay { padding: 0; }
+  /* Bottom-Sheet Style Modals & Drawer on Mobile */
+  .modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .modal-glass {
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: 22px 22px 0 0;
+    padding: 24px 18px calc(24px + env(safe-area-inset-bottom));
+  }
+  .drawer-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
   .drawer-glass {
     width: 100%;
-    border-radius: 0;
-    padding: 22px 18px;
+    height: 92vh;
+    border-radius: 22px 22px 0 0;
+    padding: 24px 18px calc(24px + env(safe-area-inset-bottom));
+  }
+  .modal-x {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    top: 12px;
+    right: 12px;
+    font-size: 24px;
+  }
+  .inline-email-form input,
+  .drawer-form input {
+    font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
   }
   .export-btn-row { grid-template-columns: 1fr; }
   .inline-email-form { flex-direction: column; }

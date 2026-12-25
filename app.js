@@ -24,6 +24,7 @@ const I18N = {
     aiExampleTag: "Example · Upload pattern + paste prompt in Flow",
     btnShare: "Share",
     btnExport: "Export Texture",
+    btnExportShort: "Export",
     btnMakeReal: "Make it real",
     purchaseLead: "Make this real —",
     lblCreateTools: "CREATE TOOL",
@@ -110,6 +111,7 @@ const I18N = {
     aiExampleTag: "参考效果 · 下载图案并粘贴提示词到 Flow / 生图软件",
     btnShare: "分享链接",
     btnExport: "导出贴图",
+    btnExportShort: "导出",
     btnMakeReal: "做成实物",
     purchaseLead: "做成真实大理石 —",
     lblCreateTools: "创作工具",
@@ -791,26 +793,202 @@ function openRealDrawer(option = "sample", entry = "topbar") {
   track("sample_drawer_opened", { entry, option: state.activeBuyOption, patternId: computePatternId() });
 }
 
-function renderMobilePresetStrip() {
-  const strip = document.getElementById("mobilePresetStrip");
-  if (!strip) return;
-  strip.innerHTML = "";
-  window.PatternEngine.ARCHITECTURES.forEach((arch) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `mobile-preset-pill ${state.mode === "presets" && state.preset.archId === arch.id ? "active" : ""}`;
-    btn.textContent = state.lang === "zh" ? arch.zh : arch.name;
-    btn.addEventListener("click", () => {
-      pushHistory();
-      state.mode = "presets";
-      state.preset.archId = arch.id;
+function renderMobileControls() {
+  const presetStrip = document.getElementById("mobilePresetStrip");
+  const blankStrip = document.getElementById("mobileBlankStrip");
+  const layerStrip = document.getElementById("mobileLayerStrip");
+  const moodStrip = document.getElementById("mobileMoodStrip");
+  const stoneNameEl = document.getElementById("mobileStoneName");
+
+  // Update active stone label for touch devices (no hover)
+  if (stoneNameEl) {
+    const activeStone = window.StoneEngine.getStoneById(state.selectedStoneId);
+    stoneNameEl.textContent = state.lang === "zh" ? activeStone.zh : activeStone.name;
+  }
+
+  if (presetStrip && blankStrip) {
+    presetStrip.classList.toggle("hidden", state.mode !== "presets");
+    blankStrip.classList.toggle("hidden", state.mode !== "create");
+  }
+
+  // 1. Mobile Preset Pills (Mode: Presets)
+  if (presetStrip) {
+    presetStrip.innerHTML = "";
+    const toBlank = document.createElement("button");
+    toBlank.type = "button";
+    toBlank.className = "mobile-preset-pill accent-pill";
+    toBlank.textContent = state.lang === "zh" ? "＋ 空白自绘" : "+ Blank Canvas";
+    toBlank.addEventListener("click", () => {
+      state.mode = "create";
       syncModeChrome();
       syncAllUI();
-      triggerPurchasePulseOnce("preset_selected");
-      track("preset_selected", { presetId: arch.id, source: "mobile_strip" });
     });
-    strip.appendChild(btn);
-  });
+    presetStrip.appendChild(toBlank);
+
+    window.PatternEngine.ARCHITECTURES.forEach((arch) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `mobile-preset-pill ${state.mode === "presets" && state.preset.archId === arch.id ? "active" : ""}`;
+      btn.textContent = state.lang === "zh" ? arch.zh : arch.name;
+      btn.addEventListener("click", () => {
+        pushHistory();
+        state.mode = "presets";
+        state.preset.archId = arch.id;
+        syncModeChrome();
+        syncAllUI();
+        triggerPurchasePulseOnce("preset_selected");
+        track("preset_selected", { presetId: arch.id, source: "mobile_strip" });
+      });
+      presetStrip.appendChild(btn);
+    });
+  }
+
+  // 2. Mobile Blank Canvas Element Pills (Mode: Blank Canvas)
+  if (blankStrip) {
+    blankStrip.innerHTML = "";
+    const toPresets = document.createElement("button");
+    toPresets.type = "button";
+    toPresets.className = "mobile-preset-pill";
+    toPresets.textContent = state.lang === "zh" ? "← 10套母版" : "← Presets";
+    toPresets.addEventListener("click", () => {
+      state.mode = "presets";
+      syncModeChrome();
+      syncAllUI();
+    });
+    blankStrip.appendChild(toPresets);
+
+    const autoBtn = document.createElement("button");
+    autoBtn.type = "button";
+    autoBtn.className = "mobile-preset-pill accent-pill";
+    autoBtn.textContent = state.lang === "zh" ? "✦ 一键起稿" : "✦ Auto Sketch";
+    autoBtn.addEventListener("click", autoSketchBlank);
+    blankStrip.appendChild(autoBtn);
+
+    window.PatternEngine.CREATE_ELEMENTS.forEach((def) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mobile-preset-pill";
+      btn.textContent = `+ ${state.lang === "zh" ? def.zh : def.name}`;
+      btn.addEventListener("click", () => {
+        pushHistory();
+        const isCorner = !!def.cornerAnchored;
+        const offset = (state.blank.elements.length % 4) * 0.06;
+        const pos = isCorner ? 0.0 : Math.min(0.42, 0.2 + offset);
+        const el = {
+          id: `el_${nextElId++}`,
+          kind: "shape",
+          shape: def.id,
+          x: pos,
+          y: pos,
+          size: def.id === "strip" ? 0.16 : 0.13,
+          rot: 0,
+          stoneId: def.id === "strip" ? "brushed-brass" : state.selectedStoneId,
+        };
+        state.blank.elements.push(el);
+        state.blank.selectedElementId = el.id;
+        setCreateTool("move");
+        syncAllUI();
+        triggerPurchasePulseOnce("element_placed");
+      });
+      blankStrip.appendChild(btn);
+    });
+
+    if (state.blank.elements.length > 0) {
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "mobile-preset-pill";
+      clearBtn.textContent = state.lang === "zh" ? "清空" : "Clear";
+      clearBtn.addEventListener("click", () => {
+        pushHistory();
+        state.blank.elements = [];
+        state.blank.selectedElementId = null;
+        syncAllUI();
+      });
+      blankStrip.appendChild(clearBtn);
+    }
+  }
+
+  // 3. Mobile Active Layers Strip (shows which zone/element the bottom stone dock will recolor)
+  if (layerStrip) {
+    layerStrip.innerHTML = "";
+    if (state.mode === "presets") {
+      const arch = window.PatternEngine.ARCHITECTURES.find((a) => a.id === state.preset.archId) || window.PatternEngine.ARCHITECTURES[0];
+      arch.zones.forEach((z) => {
+        const stone = window.StoneEngine.getStoneById(state.preset.zones[z.key]);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `mobile-layer-chip ${state.preset.activeZoneKey === z.key ? "active" : ""}`;
+        btn.innerHTML = `<i style="background-image:url('${stone.src}')"></i><span>${state.lang === "zh" ? z.zh : z.name}</span>`;
+        btn.addEventListener("click", () => {
+          state.preset.activeZoneKey = z.key;
+          state.selectedStoneId = stone.id;
+          syncAllUI(true);
+        });
+        layerStrip.appendChild(btn);
+      });
+    } else {
+      const baseStone = window.StoneEngine.getStoneById(state.blank.baseStone);
+      const baseBtn = document.createElement("button");
+      baseBtn.type = "button";
+      baseBtn.className = `mobile-layer-chip ${state.blank.selectedElementId === null ? "active" : ""}`;
+      baseBtn.innerHTML = `<i style="background-image:url('${baseStone.src}')"></i><span>${state.lang === "zh" ? "整板底石" : "Base Slab"}</span>`;
+      baseBtn.addEventListener("click", () => {
+        state.blank.selectedElementId = null;
+        state.selectedStoneId = state.blank.baseStone;
+        syncAllUI(true);
+      });
+      layerStrip.appendChild(baseBtn);
+
+      state.blank.elements.forEach((item, idx) => {
+        const stone = window.StoneEngine.getStoneById(item.stoneId);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `mobile-layer-chip ${state.blank.selectedElementId === item.id ? "active" : ""}`;
+        btn.innerHTML = `<i style="background-image:url('${stone.src}')"></i><span>#${idx + 1}</span>`;
+        btn.addEventListener("click", () => {
+          state.blank.selectedElementId = item.id;
+          state.selectedStoneId = item.stoneId;
+          syncAllUI(true);
+        });
+        layerStrip.appendChild(btn);
+      });
+    }
+  }
+
+  // 4. Mobile Quick Moods Strip
+  if (moodStrip) {
+    moodStrip.innerHTML = "";
+    QUICK_MOODS.forEach((mood) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mobile-mood-chip";
+      const dots = Object.values(mood.zones)
+        .slice(0, 3)
+        .map((id) => `<i style="background:${window.StoneEngine.getStoneById(id).swatchColor}"></i>`)
+        .join("");
+      btn.innerHTML = `<span class="mood-dots">${dots}</span><span>${state.lang === "zh" ? mood.zh : mood.name}</span>`;
+      btn.addEventListener("click", () => {
+        pushHistory();
+        if (state.mode === "create") {
+          state.blank.baseStone = mood.zones.field;
+          const pal = [mood.zones.primary, mood.zones.outer, mood.zones.accent, mood.zones.secondary];
+          state.blank.elements.forEach((e, i) => (e.stoneId = pal[i % pal.length]));
+          state.selectedStoneId = mood.zones.primary;
+        } else {
+          state.preset.zones = { ...mood.zones };
+          state.selectedStoneId = state.preset.zones[state.preset.activeZoneKey];
+        }
+        syncAllUI();
+        triggerPurchasePulseOnce("material_changed");
+        track("material_changed", { source: "mobile_mood", mood: mood.name });
+      });
+      moodStrip.appendChild(btn);
+    });
+  }
+}
+
+function renderMobilePresetStrip() {
+  renderMobileControls();
 }
 
 function syncModeChrome() {
@@ -1717,6 +1895,10 @@ function bindEvents() {
   }
 
   document.getElementById("themeToggle").addEventListener("click", () => document.body.classList.toggle("theme-light"));
+  const mobTheme = document.getElementById("mobileThemeBtn");
+  if (mobTheme) mobTheme.addEventListener("click", () => document.body.classList.toggle("theme-light"));
+  const mobExport = document.getElementById("mobileExportBtn");
+  if (mobExport) mobExport.addEventListener("click", () => document.getElementById("exportBtn").click());
   document.getElementById("langToggle").addEventListener("click", () => {
     state.lang = state.lang === "en" ? "zh" : "en";
     applyI18n();
