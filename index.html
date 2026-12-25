@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PIETRA — Bespoke Stone Pattern Studio</title>
+  <title>ATELIER — Bespoke Marble Inlay Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=55" />
+  <link rel="stylesheet" href="./styles.css?v=62" />
 </head>
 <body class="theme-dark">
   <!-- Minimal Floating Top Bar -->
@@ -15,12 +15,12 @@
     <div class="topbar-left">
       <div class="brand-pill">
         <span class="brand-dot"></span>
-        <span class="brand-word">PIETRA</span>
+        <span class="brand-word" id="brandWord">ATELIER</span>
       </div>
 
       <div class="glass-segment" role="tablist">
-        <button type="button" class="seg-tab active" data-mode="create" data-i18n="modeCreate">Blank Canvas</button>
-        <button type="button" class="seg-tab" data-mode="presets" data-i18n="modePresets">10 Presets</button>
+        <button type="button" class="seg-tab active" data-mode="presets" data-i18n="modePresets">10 Presets</button>
+        <button type="button" class="seg-tab" data-mode="create" data-i18n="modeCreate">Blank Canvas</button>
       </div>
     </div>
 
@@ -33,19 +33,24 @@
     </div>
 
     <div class="topbar-right">
+      <button type="button" class="icon-pill" id="toggleRailsBtn" title="Toggle Side Panels" aria-label="Toggle Side Panels">◫</button>
       <button type="button" class="icon-pill" id="themeToggle" title="Switch Light / Dark Studio">◐</button>
       <button type="button" class="icon-pill" id="langToggle" title="Switch Language">中</button>
+      <button type="button" class="btn-glass" id="shareLinkBtn" data-i18n="btnShare">Share</button>
       <button type="button" class="btn-glass" id="exportBtn" data-i18n="btnExport">Export Texture</button>
-      <button type="button" class="btn-primary-glow" id="makeRealBtn" data-i18n="btnMakeReal">Make it real</button>
+      <div class="make-real-wrap">
+        <button type="button" class="btn-primary-glow" id="makeRealBtn" data-i18n="btnMakeReal">Make it real</button>
+        <div class="make-real-tip" id="makeRealTip" role="tooltip">Swatches $59 · Sample $129 · Free quote</div>
+      </div>
     </div>
   </header>
 
   <!-- Full-Viewport Interactive Workspace -->
   <main class="playground-viewport">
     <!-- Left Floating Rail -->
-    <aside class="floating-rail rail-left">
+    <aside class="floating-rail rail-left" id="leftRail">
       <!-- MODE 1: BLANK CANVAS ELEMENTS & CURVE DRAW -->
-      <div id="createLeftRail" class="rail-content">
+      <div id="createLeftRail" class="rail-content hidden">
         <div class="rail-section">
           <div class="rail-label" data-i18n="lblCreateTools">CREATE TOOL</div>
           <div class="sym-grid two-col-grid" id="createToolGroup">
@@ -111,8 +116,8 @@
         </div>
       </div>
 
-      <!-- MODE 2: 10 CURATED PRESETS & LIVE SCULPTOR -->
-      <div id="presetsLeftRail" class="rail-content hidden">
+      <!-- MODE 2: 10 CURATED PRESETS & LIVE SCULPTOR (Default Active) -->
+      <div id="presetsLeftRail" class="rail-content">
         <div class="rail-section">
           <div class="rail-label-row">
             <span class="rail-label" data-i18n="lblForms">10 CLASSIC PRESETS</span>
@@ -163,14 +168,17 @@
 
     <!-- Center Interactive Stage -->
     <section class="canvas-stage" id="canvasStage">
+      <!-- Restraint 1-line Value Proposition (No Hero Block) -->
+      <p class="stage-value-prop" id="valuePropLine">Design bespoke marble inlay. Export textures. Make it real.</p>
+
       <div class="slab-wrapper" id="slabWrapper">
         <div class="slab-frame" id="slabFrame">
           <canvas id="mainCanvas" width="900" height="900"></canvas>
           <div class="slab-specular" id="slabSpecular"></div>
-          <div class="blank-cue" id="blankCue">
+          <div class="blank-cue hidden" id="blankCue">
             <span data-i18n="blankCueText">Drag a geometric piece into one corner — or switch to Draw Arc — to mirror 4× automatically</span>
           </div>
-          <!-- AI Space Prompt Studio (In-Room View: 1-Click Export Pattern + Copy Architectural Prompt for Flow / Midjourney) -->
+          <!-- AI Space Prompt Studio (In-Room View: untouched Flow workflow) -->
           <div class="ai-room-stage hidden" id="aiRoomStage">
             <img id="aiRoomImg" src="./assets/demo_salon.jpg" alt="Architectural Marble Space Inspiration" />
             <div class="ai-room-top-badge">
@@ -181,7 +189,7 @@
                   <span class="ai-chip-stones" id="aiStoneSummary">Bianco Carrara · Verde Alpi · Brushed Brass</span>
                 </div>
               </div>
-              <span class="ai-example-tag" data-i18n="aiExampleTag">Example Result · Generate yours in Flow</span>
+              <span class="ai-example-tag" data-i18n="aiExampleTag">Example · Upload pattern + paste prompt in Flow</span>
             </div>
 
             <div class="ai-prompt-dock" id="roomHud">
@@ -203,9 +211,12 @@
         </div>
       </div>
 
+      <!-- Mobile-Only Horizontal Preset Strip (390px support) -->
+      <div class="mobile-preset-strip" id="mobilePresetStrip" aria-label="Presets"></div>
+
       <!-- Contextual Micro-Hint & Instant Actions -->
       <div class="stage-microbar">
-        <span id="liveHint" data-i18n="hintCreate">Drag elements from the left into any corner · Drag real marble pucks onto pieces · Switch to 3×3 Tile to inspect floor repeat</span>
+        <span id="liveHint" class="micro-hint-text" data-i18n="hintPresets">Click or drop a real marble onto any part of the pattern · Sculpt shape on the left · Space to remix</span>
         <div class="micro-actions">
           <button type="button" class="micro-btn" id="undoBtn" title="Undo (Cmd+Z)">↶</button>
           <button type="button" class="micro-btn" id="shuffleBtn" data-i18n="btnSurprise">✦ Surprise Me</button>
@@ -214,7 +225,7 @@
     </section>
 
     <!-- Right Floating Rail: Veining, Surface, Layers / Base Slab & Moods -->
-    <aside class="floating-rail rail-right">
+    <aside class="floating-rail rail-right" id="rightRail">
       <div class="rail-section">
         <div class="rail-label" data-i18n="lblVeining">MARBLE VEINING</div>
         <div class="sym-grid two-col-grid" id="veiningGroup">
@@ -254,7 +265,7 @@
       </div>
     </aside>
 
-    <!-- Bottom Floating Dock: 20 Market-Available Natural Marbles + 2 Architectural Metals with Color Filter -->
+    <!-- Bottom Floating Dock: 24 Natural Marbles & Metals with Color Filter -->
     <div class="stone-dock-wrap">
       <div class="stone-cat-bar" id="stoneCatBar">
         <button type="button" class="cat-pill active" data-cat="all" data-i18n="catAll">All (24)</button>
@@ -273,72 +284,119 @@
   <div id="dragGhost" class="drag-ghost hidden"></div>
   <div id="elDragGhost" class="el-drag-ghost hidden"></div>
 
-  <!-- Minimal Modal: Export Render-Ready Texture -->
-  <div id="exportModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+  <!-- Minimal Modal: Export Render-Ready Texture & Share Card + Unified Email Capture -->
+  <div id="exportModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
     <div class="modal-glass">
-      <button type="button" class="modal-x" data-close="exportModal">×</button>
-      <p class="modal-kicker" data-i18n="expKicker">MATERIAL TEXTURE</p>
-      <h2 data-i18n="expTitle">Export for 3D Rendering</h2>
-      <p class="modal-sub" data-i18n="expSub">Seamless high-resolution real marble textures ready for SketchUp, Rhino, Blender, 3ds Max, and D5.</p>
+      <button type="button" class="modal-x" data-close="exportModal" aria-label="Close">×</button>
+      <p class="modal-kicker" data-i18n="expKicker">MATERIAL TEXTURE &amp; SHARE</p>
+      <h2 id="exportModalTitle" data-i18n="expTitle">Export for 3D Rendering</h2>
+      <p class="modal-sub" data-i18n="expSub">Seamless 1600px real marble textures ready for SketchUp, Rhino, Blender, 3ds Max, and D5.</p>
       <div class="pbr-strip">
         <div class="pbr-thumb"><canvas id="prevDiffuse" width="180" height="180"></canvas><span>Diffuse</span></div>
         <div class="pbr-thumb"><canvas id="prevNormal" width="180" height="180"></canvas><span>Normal</span></div>
         <div class="pbr-thumb"><canvas id="prevRough" width="180" height="180"></canvas><span>Roughness</span></div>
       </div>
       <div class="export-actions-stack">
-        <button type="button" id="dlDiffuseBtn" class="btn-primary-glow btn-full" data-i18n="btnDlSeamless">Download Seamless PNG (Free)</button>
-        <form id="pbrUnlockForm" class="inline-email-form">
-          <input type="email" id="pbrEmailInput" required placeholder="studio@architect.com — unlock full 3-map PBR pack" />
-          <button type="submit" class="btn-glass" data-i18n="btnDlPbr">Download PBR Pack</button>
-        </form>
+        <div class="export-btn-row">
+          <button type="button" id="dlDiffuseBtn" class="btn-primary-glow" data-i18n="btnDlSeamless">Seamless PNG (Free)</button>
+          <button type="button" id="dlSharePngBtn" class="btn-glass" data-i18n="btnDlSharePng">Share Image PNG</button>
+        </div>
+        <div class="unified-email-box">
+          <label for="pbrEmailInput" class="email-box-label" data-i18n="emailBoxLabel">Email me this design link &amp; unlock full 3-map PBR pack</label>
+          <form id="pbrUnlockForm" class="inline-email-form">
+            <input type="email" id="pbrEmailInput" required placeholder="studio@architect.com" autocomplete="email" />
+            <button type="submit" class="btn-glass" data-i18n="btnDlPbr">Send &amp; Download PBR</button>
+          </form>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Quiet Slide-Over Drawer: "Make it real" -->
-  <div id="realDrawer" class="drawer-overlay hidden" role="dialog" aria-modal="true">
+  <!-- Quiet Slide-Over Drawer: "Make it real" (Full Transaction Transparency at Checkout Moment) -->
+  <div id="realDrawer" class="drawer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="realDrawerTitle">
     <div class="drawer-glass">
-      <button type="button" class="modal-x" data-close="realDrawer">×</button>
+      <button type="button" class="modal-x" data-close="realDrawer" aria-label="Close">×</button>
       <p class="modal-kicker" data-i18n="realKicker">FROM PIXELS TO REAL STONE</p>
-      <h2 data-i18n="realTitle">Turn your pattern into real marble.</h2>
-      <p class="modal-sub" data-i18n="realSub">Hold your exact composition in natural light. We cut and hand-finish real stone samples or full-scale modular panels directly from your pattern.</p>
+      <h2 id="realDrawerTitle" data-i18n="realTitle">Turn your pattern into real marble.</h2>
+
       <div class="drawer-preview-row">
         <canvas id="drawerPreviewCanvas" width="220" height="220"></canvas>
         <div class="drawer-spec">
-          <span class="spec-id" id="drawerPatternId">PA-DIY-2048</span>
+          <span class="spec-id" id="drawerPatternId">AT-DEC-2048</span>
           <div id="drawerStoneList" class="drawer-stones"></div>
         </div>
       </div>
-      <div class="drawer-choices">
-        <label class="choice-card active">
-          <input type="radio" name="realOption" value="swatch" checked />
-          <div class="choice-top"><strong data-i18n="choiceSwatch">Real Stone Swatch Box</strong><span>$49</span></div>
-          <p data-i18n="choiceSwatchDesc">10×10cm hand-honed slices of the exact natural stones in your canvas. Ships in 5–7 days.</p>
+
+      <!-- Real Finished Sample Photo Slot (TODO: Replace with real finished sample photo — NO factory/workshop photos) -->
+      <div class="sample-photo-slot" id="samplePhotoSlot">
+        <div class="sample-photo-placeholder">
+          <span class="photo-slot-badge">TODO · REAL SAMPLE PHOTO</span>
+          <p data-i18n="samplePhotoCaption">Finished 30×30cm, 15mm hand-honed inlaid marble sample photo (awaiting studio asset)</p>
+        </div>
+      </div>
+
+      <div class="drawer-choices" id="drawerChoices">
+        <label class="choice-card active" data-option="sample">
+          <input type="radio" name="realOption" value="sample" checked />
+          <div class="choice-top">
+            <strong data-i18n="choiceTile">Custom Inlaid Sample Tile (30×30cm)</strong>
+            <span id="priceSampleTag">$129 delivered</span>
+          </div>
+          <p id="choiceTileDesc" data-i18n="choiceTileDesc">30×30cm · 15mm thick · $129 delivered (US/EU/UK), $149 Middle East. Ships within 7 days (7–14 days delivery). 100% credited toward your first project order.</p>
         </label>
-        <label class="choice-card">
-          <input type="radio" name="realOption" value="tile" />
-          <div class="choice-top"><strong data-i18n="choiceTile">Custom Inlaid Sample Tile (30×30cm)</strong><span>$190</span></div>
-          <p data-i18n="choiceTileDesc">Your exact pattern cut and inlaid in real marble as a presentation board. Credited toward project orders.</p>
+        <label class="choice-card" data-option="swatch">
+          <input type="radio" name="realOption" value="swatch" />
+          <div class="choice-top">
+            <strong data-i18n="choiceSwatch">24-Stone Material Swatch Box</strong>
+            <span id="priceSwatchTag">$59 delivered</span>
+          </div>
+          <p id="choiceSwatchDesc" data-i18n="choiceSwatchDesc">All 24 natural marbles in 5×5cm hand-honed slices. $59 delivered worldwide. Full $59 credited toward your first project order.</p>
         </label>
-        <label class="choice-card">
-          <input type="radio" name="realOption" value="cad" />
-          <div class="choice-top"><strong data-i18n="choiceCad">Project Shop CAD &amp; Quote</strong><span>Custom</span></div>
-          <p data-i18n="choiceCadDesc">Send dimensions for precision CAD drawings, dry-lay approval &amp; numbered modular delivery.</p>
+        <label class="choice-card" data-option="quote">
+          <input type="radio" name="realOption" value="quote" />
+          <div class="choice-top">
+            <strong data-i18n="choiceCad">Project Shop CAD &amp; Quote</strong>
+            <span id="priceQuoteTag">Free</span>
+          </div>
+          <p id="choiceCadDesc" data-i18n="choiceCadDesc">Quote within 24h. 50% deposit for shop CAD → dry-lay video approval → 50% balance before crated DDP dispatch.</p>
         </label>
       </div>
+
+      <!-- 6-Question Fulfillment & Trust Summary (Shown Only at Transaction Moment) -->
+      <div class="trust-grid" aria-label="Shipping and payment details">
+        <div class="trust-item">
+          <strong data-i18n="trustDdpTitle">DDP Door-to-Door</strong>
+          <span data-i18n="trustDdpBody">Duties &amp; taxes included (US, EU, UK &amp; Middle East)</span>
+        </div>
+        <div class="trust-item">
+          <strong data-i18n="trustDamageTitle">Damage Guarantee</strong>
+          <span data-i18n="trustDamageBody">Free replacement if damaged in transit</span>
+        </div>
+        <div class="trust-item">
+          <strong data-i18n="trustPayTitle">Payment Method</strong>
+          <span data-i18n="trustPayBody">PayPal payment link emailed after form submission</span>
+        </div>
+        <div class="trust-item">
+          <strong data-i18n="trustCreditTitle">100% Credit Rule</strong>
+          <span data-i18n="trustCreditBody">Sample &amp; swatch fees fully credited to first project order</span>
+        </div>
+      </div>
+
       <form id="realForm" class="drawer-form">
-        <input type="text" required placeholder="Your name or studio" />
-        <input type="email" required placeholder="Work email" />
-        <input type="text" required placeholder="Destination city & country (e.g. New York, London, Dubai)" />
-        <button type="submit" class="btn-primary-glow btn-full" id="realSubmitBtn" data-i18n="btnRealSubmit">Continue — $49 Sample Box</button>
+        <input type="text" id="leadName" name="name" required placeholder="Your name or studio" />
+        <input type="text" id="leadContact" name="contact" required placeholder="Work email or WhatsApp" />
+        <input type="text" id="leadDestination" name="destination" required placeholder="Destination country & city (e.g. New York, US)" />
+        <input type="text" id="leadArea" name="area" placeholder="Approx. area (optional, e.g. 18 m² / 200 sq ft)" />
+        <button type="submit" class="btn-primary-glow btn-full" id="realSubmitBtn">Request my $129 sample</button>
       </form>
     </div>
   </div>
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./textures.js?v=55"></script>
-  <script src="./patterns.js?v=55"></script>
-  <script src="./app.js?v=55"></script>
+  <script src="./config.js?v=62"></script>
+  <script src="./textures.js?v=62"></script>
+  <script src="./patterns.js?v=62"></script>
+  <script src="./app.js?v=62"></script>
 </body>
 </html>
