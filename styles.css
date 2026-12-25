@@ -176,7 +176,47 @@ button {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 .btn-primary-glow:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.btn-primary-glow.pulse-once {
+  animation: makeRealPulseOnce 1.25s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+@keyframes makeRealPulseOnce {
+  0% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); }
+  40% { box-shadow: 0 0 0 3px rgba(201, 168, 112, 0.42), 0 8px 24px rgba(0, 0, 0, 0.25); }
+  100% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); }
+}
 .btn-full { width: 100%; padding: 12px 18px; font-size: 13px; }
+
+.make-real-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.make-real-tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  white-space: nowrap;
+  padding: 5px 11px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border-strong);
+  color: var(--ink-muted);
+  box-shadow: var(--shadow-float);
+  opacity: 0;
+  transform: translateY(-3px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.make-real-wrap:hover .make-real-tip,
+.make-real-wrap:focus-within .make-real-tip {
+  opacity: 1;
+  transform: translateY(0);
+}
 
 /* Main Full-Viewport Playground */
 .playground-viewport {
@@ -564,77 +604,13 @@ body.rails-collapsed .canvas-stage {
 
 .slab-frame {
   position: relative;
-  width: min(46vh, 46vw, 490px);
+  width: min(52vh, 48vw, 530px);
   aspect-ratio: 1 / 1;
   border-radius: 10px;
   overflow: hidden;
   box-shadow: var(--shadow-slab);
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
   transform-style: preserve-3d;
-}
-
-/* Persistent Compact Purchase Bar */
-.purchase-bar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 6px 8px;
-  max-width: 100%;
-  padding: 6px 14px;
-  border-radius: 99px;
-  background: var(--glass);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border-strong);
-  box-shadow: var(--shadow-float);
-  font-size: 11.5px;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.purchase-bar.pulse-once {
-  animation: purchasePulseOnce 1.35s cubic-bezier(0.22, 1, 0.36, 1) 1;
-}
-
-@keyframes purchasePulseOnce {
-  0% { border-color: var(--glass-border-strong); box-shadow: var(--shadow-float); transform: scale(1); }
-  35% { border-color: var(--brass); box-shadow: 0 0 0 3px rgba(201, 168, 112, 0.28), var(--shadow-float); transform: scale(1.018); }
-  100% { border-color: var(--glass-border-strong); box-shadow: var(--shadow-float); transform: scale(1); }
-}
-
-.purchase-lead {
-  color: var(--ink-muted);
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.purchase-links {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 6px;
-}
-
-.purchase-link {
-  padding: 2px 7px;
-  border-radius: 99px;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--ink);
-  white-space: nowrap;
-}
-.purchase-link:hover {
-  background: rgba(201, 168, 112, 0.18);
-  color: var(--brass);
-}
-.purchase-link.primary {
-  color: var(--brass);
-  font-weight: 600;
-}
-.purchase-sep {
-  color: var(--ink-subtle);
-  font-size: 11px;
 }
 
 /* Mobile-Only Preset Strip */
@@ -1370,13 +1346,11 @@ body.rails-collapsed .canvas-stage {
     padding: 54px 8px 98px;
     gap: 8px;
   }
-  .slab-frame { width: min(44vh, 42vw, 440px); }
+  .slab-frame { width: min(49vh, 44vw, 470px); }
   .slab-frame.room-landscape { width: min(56vw, 680px); }
 
   .stone-puck { width: 38px; height: 38px; }
   .stone-dock { padding: 7px 12px; gap: 7px; }
-  .purchase-bar { padding: 5px 11px; font-size: 11px; }
-  .purchase-link { font-size: 11px; padding: 2px 5px; }
 }
 
 /* Tablet & Mobile (incl. 390px) */

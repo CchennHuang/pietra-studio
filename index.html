@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=60" />
+  <link rel="stylesheet" href="./styles.css?v=62" />
 </head>
 <body class="theme-dark">
   <!-- Minimal Floating Top Bar -->
@@ -38,7 +38,10 @@
       <button type="button" class="icon-pill" id="langToggle" title="Switch Language">中</button>
       <button type="button" class="btn-glass" id="shareLinkBtn" data-i18n="btnShare">Share</button>
       <button type="button" class="btn-glass" id="exportBtn" data-i18n="btnExport">Export Texture</button>
-      <button type="button" class="btn-primary-glow" id="makeRealBtn" data-i18n="btnMakeReal">Make it real</button>
+      <div class="make-real-wrap">
+        <button type="button" class="btn-primary-glow" id="makeRealBtn" data-i18n="btnMakeReal">Make it real</button>
+        <div class="make-real-tip" id="makeRealTip" role="tooltip">Swatches $59 · Sample $129 · Free quote</div>
+      </div>
     </div>
   </header>
 
@@ -205,18 +208,6 @@
               <p class="ai-prompt-preview" id="aiPromptPreview"></p>
             </div>
           </div>
-        </div>
-      </div>
-
-      <!-- Persistent Compact Purchase Bar (Explicit Transparent Pricing) -->
-      <div class="purchase-bar" id="purchaseBar" role="region" aria-label="Order real stone">
-        <span class="purchase-lead" data-i18n="purchaseLead">Make this real —</span>
-        <div class="purchase-links">
-          <button type="button" class="purchase-link primary" data-buy="sample" id="buySampleLink">Sample $129 delivered</button>
-          <span class="purchase-sep">·</span>
-          <button type="button" class="purchase-link" data-buy="swatch" id="buySwatchLink">Swatches $59</button>
-          <span class="purchase-sep">·</span>
-          <button type="button" class="purchase-link" data-buy="quote" id="buyQuoteLink">Project quote free</button>
         </div>
       </div>
 
@@ -403,9 +394,9 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./config.js?v=60"></script>
-  <script src="./textures.js?v=60"></script>
-  <script src="./patterns.js?v=60"></script>
-  <script src="./app.js?v=60"></script>
+  <script src="./config.js?v=62"></script>
+  <script src="./textures.js?v=62"></script>
+  <script src="./patterns.js?v=62"></script>
+  <script src="./app.js?v=62"></script>
 </body>
 </html>

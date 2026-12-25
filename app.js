@@ -683,13 +683,13 @@ function applyBrandAndPricingCopy() {
   const emailInput = document.getElementById("pbrEmailInput");
   if (emailInput) emailInput.placeholder = b.emailPlaceholder;
 
-  // Persistent purchase bar
-  const sLink = document.getElementById("buySampleLink");
-  const swLink = document.getElementById("buySwatchLink");
-  const qLink = document.getElementById("buyQuoteLink");
-  if (sLink) sLink.textContent = isZh ? `定制样品 $${p.sampleUsd} 含运费` : `Sample $${p.sampleUsd} delivered`;
-  if (swLink) swLink.textContent = isZh ? `24色卡盒 $${p.swatchesUsd}` : `Swatches $${p.swatchesUsd}`;
-  if (qLink) qLink.textContent = isZh ? `项目报价${p.quoteLabelZh}` : `Project quote ${p.quoteLabelEn.toLowerCase()}`;
+  // Subtle hover tooltip on topbar "Make it real" button (zero price clutter on canvas)
+  const tip = document.getElementById("makeRealTip");
+  if (tip) {
+    tip.textContent = isZh
+      ? `24色卡 $${p.swatchesUsd} · 定制样品 $${p.sampleUsd} · 免费报价`
+      : `Swatches $${p.swatchesUsd} · Sample $${p.sampleUsd} · Free quote`;
+  }
 
   // Drawer choice tags & descriptions
   const pSample = document.getElementById("priceSampleTag");
@@ -754,12 +754,12 @@ function updateDrawerSubmitLabel() {
 function triggerPurchasePulseOnce(reason = "design_action") {
   if (state.hasPulsedPurchase) return;
   state.hasPulsedPurchase = true;
-  const bar = document.getElementById("purchaseBar");
-  if (bar) {
-    bar.classList.remove("pulse-once");
-    void bar.offsetWidth;
-    bar.classList.add("pulse-once");
-    setTimeout(() => bar.classList.remove("pulse-once"), 1600);
+  const btn = document.getElementById("makeRealBtn");
+  if (btn) {
+    btn.classList.remove("pulse-once");
+    void btn.offsetWidth;
+    btn.classList.add("pulse-once");
+    setTimeout(() => btn.classList.remove("pulse-once"), 1400);
   }
   track("sample_module_view", { trigger: reason, patternId: computePatternId() });
 }
@@ -1705,13 +1705,16 @@ function bindEvents() {
     showToast(state.lang === "zh" ? "已复制设计分享链接！打开即可完整还原" : "Design link copied — open anywhere to restore this exact pattern.");
   });
 
-  // Persistent Purchase Bar Entries
-  document.querySelectorAll("#purchaseBar [data-buy]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const opt = btn.dataset.buy;
-      openRealDrawer(opt, opt);
+  // Hover tooltip on Make it real tracks passive price discovery
+  const makeRealBtn = document.getElementById("makeRealBtn");
+  if (makeRealBtn) {
+    makeRealBtn.addEventListener("mouseenter", () => {
+      if (!makeRealBtn._tipTracked) {
+        makeRealBtn._tipTracked = true;
+        track("sample_module_view", { trigger: "topbar_hover", patternId: computePatternId() });
+      }
     });
-  });
+  }
 
   document.getElementById("themeToggle").addEventListener("click", () => document.body.classList.toggle("theme-light"));
   document.getElementById("langToggle").addEventListener("click", () => {
