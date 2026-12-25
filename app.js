@@ -1,8 +1,11 @@
 /**
- * PIETRA v4.0 — Dual-Mode Stone Studio Controller
- * Mode 1: Blank Canvas (1/4-Quadrant Drag Geometric Elements + Freehand Draw Arc -> auto 4× mirror + seamless 3×3 tile!)
+ * Bespoke Stone Studio Controller (P0 Commerce & Share Ready)
+ * Mode 1: Blank Canvas (1/4-Quadrant Drag Geometric Elements + Freehand Draw Arc -> auto 4× mirror + seamless 3×3 tile)
  * Mode 2: 10 Classic Presets (Live Parametric Sculpting + Direct Path2D Click/Drop Recoloring)
  */
+
+const CFG = window.SITE_CONFIG;
+const track = (name, payload) => window.Analytics && window.Analytics.track(name, payload);
 
 const I18N = {
   en: {
@@ -19,8 +22,10 @@ const I18N = {
     btnCopyFlowPrompt: "2. Copy Prompt for Flow",
     aiBadgeDemo: "FLOW / AI SPACE PROMPT",
     aiExampleTag: "Example · Upload pattern + paste prompt in Flow",
+    btnShare: "Share",
     btnExport: "Export Texture",
     btnMakeReal: "Make it real",
+    purchaseLead: "Make this real —",
     lblCreateTools: "CREATE TOOL",
     ctoolMove: "↖ Place / Move",
     ctoolCurve: "〰 Draw Arc",
@@ -55,8 +60,8 @@ const I18N = {
     bBrass: "Brass",
     bDouble: "Frame",
     blankCueText: "Drag a geometric piece into one corner — or switch to Draw Arc — to mirror 4× automatically",
-    hintCreate: "Drag elements into any corner (auto-mirrors 4×) · Drag real marble pucks onto pieces · Try 3×3 Tile for full floor repeat",
-    hintPresets: "Click or drop a real marble onto any part of the pattern · Sculpt shape on the left · Space to remix",
+    hintCreate: "Drag elements into any corner (auto-mirrors 4×) · Drag real marble pucks onto pieces · Try 3×3 Tile",
+    hintPresets: "Click or drop real marble onto any zone · Sculpt on the left · Space to remix",
     btnSurprise: "✦ Surprise Me",
     lblVeining: "MARBLE VEINING",
     veinSlab: "Continuous",
@@ -67,21 +72,27 @@ const I18N = {
     lblJoint: "INLAY SEAM",
     lblActiveLayers: "PATTERN LAYERS",
     lblPresets: "QUICK MOODS",
-    expKicker: "MATERIAL TEXTURE",
+    expKicker: "MATERIAL TEXTURE & SHARE",
     expTitle: "Export for 3D Rendering",
-    expSub: "Seamless high-resolution real marble textures ready for SketchUp, Rhino, Blender, 3ds Max, and D5.",
-    btnDlSeamless: "Download Seamless PNG (Free)",
-    btnDlPbr: "Download PBR Pack",
+    expSub: "Seamless 1600px real marble textures ready for SketchUp, Rhino, Blender, 3ds Max, and D5.",
+    btnDlSeamless: "Seamless PNG (Free)",
+    btnDlSharePng: "Share Image PNG",
+    emailBoxLabel: "Email me this design link & unlock full 3-map PBR pack",
+    btnDlPbr: "Send & Download PBR",
     realKicker: "FROM PIXELS TO REAL STONE",
     realTitle: "Turn your pattern into real marble.",
-    realSub: "Hold your exact composition in natural light. We cut and hand-finish real stone samples or full-scale modular panels directly from your pattern.",
-    choiceSwatch: "Real Stone Swatch Box",
-    choiceSwatchDesc: "10×10cm hand-honed slices of the exact natural stones in your canvas. Ships in 5–7 days.",
+    samplePhotoCaption: "Finished 30×30cm, 15mm hand-honed inlaid marble sample photo (awaiting studio asset)",
     choiceTile: "Custom Inlaid Sample Tile (30×30cm)",
-    choiceTileDesc: "Your exact pattern cut and inlaid in real marble as a presentation board. Credited toward project orders.",
+    choiceSwatch: "24-Stone Material Swatch Box",
     choiceCad: "Project Shop CAD & Quote",
-    choiceCadDesc: "Send dimensions for precision CAD drawings, dry-lay approval & numbered modular delivery.",
-    btnRealSubmit: "Continue — $49 Sample Box",
+    trustDdpTitle: "DDP Door-to-Door",
+    trustDdpBody: "Duties & taxes included (US, EU, UK & Middle East)",
+    trustDamageTitle: "Damage Guarantee",
+    trustDamageBody: "Free replacement if damaged in transit",
+    trustPayTitle: "Payment Method",
+    trustPayBody: "PayPal payment link emailed after form submission",
+    trustCreditTitle: "100% Credit Rule",
+    trustCreditBody: "Sample & swatch fees fully credited to first project order",
   },
   zh: {
     modeCreate: "空白画布共创",
@@ -97,8 +108,10 @@ const I18N = {
     btnCopyFlowPrompt: "2. 复制提示词去 Flow 生成",
     aiBadgeDemo: "FLOW / AI 实景提示词",
     aiExampleTag: "参考效果 · 下载图案并粘贴提示词到 Flow / 生图软件",
+    btnShare: "分享链接",
     btnExport: "导出贴图",
     btnMakeReal: "做成实物",
+    purchaseLead: "做成真实大理石 —",
     lblCreateTools: "创作工具",
     ctoolMove: "↖ 拖放 / 移动",
     ctoolCurve: "〰 自由画弧线",
@@ -133,8 +146,8 @@ const I18N = {
     bBrass: "黄铜边",
     bDouble: "双层框",
     blankCueText: "把左侧小几何元素拖进任意一角，或切换「自由画弧线」随手一划，自动四向镜像成完整拼花",
-    hintCreate: "拖元素进一角自动四向对称 · 拖底部真实大理石到元素或底板换材 · 切「3×3 通铺」看整片连贯大地面",
-    hintPresets: "直接点击或拖拽底部真实大理石到画布任意区域换材 · 左侧滑块实时捏形 · 空格随机灵感",
+    hintCreate: "拖元素进一角自动四向对称 · 拖底部真实大理石换材 · 切「3×3 通铺」看整片连贯大地面",
+    hintPresets: "直接点击或拖拽底部真实大理石到画布任意区域换材 · 左侧滑块捏形 · 空格随机灵感",
     btnSurprise: "✦ 随机灵感",
     lblVeining: "大理石连纹",
     veinSlab: "整板连纹",
@@ -145,21 +158,27 @@ const I18N = {
     lblJoint: "拼缝细腻度",
     lblActiveLayers: "图案分层",
     lblPresets: "氛围配色",
-    expKicker: "3D 渲染材质贴图",
+    expKicker: "3D 渲染贴图与分享图",
     expTitle: "导出无缝真实石材贴图",
-    expSub: "基于真实天然大理石扫描纹理，直接拖进 SketchUp、Rhino、Blender、3ds Max、D5 渲染。",
-    btnDlSeamless: "免费下载无缝 PNG 贴图",
-    btnDlPbr: "下载 PBR 三件套",
+    expSub: "1600px 真实天然大理石无缝纹理，直接拖进 SketchUp、Rhino、Blender、3ds Max、D5 渲染。",
+    btnDlSeamless: "免费下载无缝 PNG",
+    btnDlSharePng: "下载带字标分享图",
+    emailBoxLabel: "发送当前设计链接到邮箱，并免费解锁 3 张 PBR 贴图",
+    btnDlPbr: "发送并下载 PBR",
     realKicker: "从屏幕走向真实大理石",
     realTitle: "把你设计的图案做成实体石材",
-    realSub: "喜欢你刚刚调出来的效果？我们可以把这块图案切成真实天然大理石小样寄给你，或按尺寸深化 CAD 落地交付。",
-    choiceSwatch: "真实石材切片小样盒",
-    choiceSwatchDesc: "把你画布里用到的天然石材切成 10×10cm 实体切片打包寄出，5–7 天直达。",
-    choiceTile: "定制图案实体样板块 (30×30cm)",
-    choiceTileDesc: "按你刚刚设计的 Pattern 真实水刀嵌花制作一块实体样板，大单全额抵扣。",
-    choiceCad: "深化 CAD 与项目报价",
-    choiceCadDesc: "提交项目尺寸，获取专业深化 CAD 图纸、预排版确认与编号木箱直发。",
-    btnRealSubmit: "继续 — $49 石材小样盒",
+    samplePhotoCaption: "30×30cm、15mm 厚实拍成品定制拼花样板图占位（待替换真实样板照片）",
+    choiceTile: "定制图案实体样板 (30×30cm)",
+    choiceSwatch: "24 种天然大理石色卡盒",
+    choiceCad: "项目深化 CAD 与免费报价",
+    trustDdpTitle: "DDP 到门含税",
+    trustDdpBody: "美 / 欧 / 英 / 中东均含关税与运费直达",
+    trustDamageTitle: "破损免费补发",
+    trustDamageBody: "国际运输途中有任何破损免费重新补发",
+    trustPayTitle: "付款方式",
+    trustPayBody: "提交表单后邮件发送 PayPal 支付链接（当前不扣款）",
+    trustCreditTitle: "全额抵扣规则",
+    trustCreditBody: "样品与色卡费用可 100% 抵扣首个项目订单",
   },
 };
 
@@ -282,8 +301,8 @@ let nextElId = 1;
 
 const state = {
   lang: "en",
-  mode: "create", // 'create' (Blank Canvas) | 'presets' (10 Classic Presets)
-  view: "single", // 'single' | 'repeat' | 'tilt'
+  mode: "presets", // Default to curated preset ('presets'); user can switch to 'create' (Blank Canvas) anytime
+  view: "single", // 'single' | 'repeat' | 'room'
   createTool: "move", // 'move' | 'curve'
   bookmatch: false,
   finish: "honed",
@@ -295,8 +314,10 @@ const state = {
   snapBadge: null,
   spaceType: "salon", // 'salon' | 'foyer' | 'bath' | 'lobby'
   generatedRoomDataUrl: null,
+  activeBuyOption: "sample", // 'sample' | 'swatch' | 'quote'
+  hasPulsedPurchase: false,
 
-  // Mode 1: Blank Canvas state (starts genuinely blank!)
+  // Mode 1: Blank Canvas state
   blank: {
     baseStone: "bianco-carrara",
     elements: [],
@@ -304,9 +325,9 @@ const state = {
     hoverElementId: null,
   },
 
-  // Mode 2: 10 Presets state
+  // Mode 2: 10 Presets state (Default: Art Deco Fan — visually striking first impression)
   preset: {
-    archId: "rosette",
+    archId: "deco-fan",
     params: { rays: 8, curve: 0.45, scale: 0.92 },
     borderStyle: "none",
     activeZoneKey: "primary",
@@ -474,6 +495,7 @@ function getUniqueActiveStones() {
 }
 
 function computePatternId() {
+  const brandPrefix = (CFG && CFG.brand && CFG.brand.shortPrefix) || "AT";
   const pre = state.mode === "create" ? "DIY" : state.preset.archId.slice(0, 3).toUpperCase();
   const sig =
     state.mode === "create"
@@ -481,7 +503,328 @@ function computePatternId() {
       : state.preset.archId + JSON.stringify(state.preset.zones) + state.preset.params.rays;
   let h = 0;
   for (let i = 0; i < sig.length; i++) h = (h * 31 + sig.charCodeAt(i)) % 9973;
-  return `PA-${pre}-${String(Math.abs(h)).padStart(4, "0")}`;
+  return `${brandPrefix}-${pre}-${String(Math.abs(h)).padStart(4, "0")}`;
+}
+
+/* =========================================================
+   URL STATE PERSISTENCE & SHARE LINK ENCODING
+   ========================================================= */
+
+function toBase64Url(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function fromBase64Url(b64) {
+  const norm = b64.replace(/-/g, "+").replace(/_/g, "/");
+  const pad = norm.length % 4 ? "=".repeat(4 - (norm.length % 4)) : "";
+  const bin = atob(norm + pad);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function serializeDesignForUrl() {
+  const payload = {
+    m: state.mode === "create" ? "c" : "p",
+    v: state.view,
+    bm: state.bookmatch ? 1 : 0,
+    f: state.finish === "polished" ? "p" : "h",
+    sl: state.seamLevel,
+  };
+  if (state.mode === "create") {
+    payload.b = {
+      bs: state.blank.baseStone,
+      els: state.blank.elements.map((el) => {
+        if (el.kind === "curve") {
+          return {
+            k: "c",
+            a: el.arc
+              ? [
+                  +el.arc.p0.x.toFixed(3),
+                  +el.arc.p0.y.toFixed(3),
+                  +el.arc.ctrl.x.toFixed(3),
+                  +el.arc.ctrl.y.toFixed(3),
+                  +el.arc.p1.x.toFixed(3),
+                  +el.arc.p1.y.toFixed(3),
+                ]
+              : null,
+            w: +(el.width || 0.024).toFixed(4),
+            s: el.stoneId,
+          };
+        }
+        return {
+          k: "s",
+          sh: el.shape,
+          x: +el.x.toFixed(3),
+          y: +el.y.toFixed(3),
+          sz: +el.size.toFixed(3),
+          r: el.rot || 0,
+          s: el.stoneId,
+        };
+      }),
+    };
+  } else {
+    payload.p = {
+      a: state.preset.archId,
+      pr: [state.preset.params.rays, +state.preset.params.curve.toFixed(2), +state.preset.params.scale.toFixed(2)],
+      bd: state.preset.borderStyle,
+      z: state.preset.zones,
+    };
+  }
+  return toBase64Url(JSON.stringify(payload));
+}
+
+function syncUrlState(immediate = false) {
+  const run = () => {
+    try {
+      const encoded = serializeDesignForUrl();
+      const url = new URL(window.location.href);
+      url.searchParams.set("d", encoded);
+      window.history.replaceState(null, "", url.toString());
+    } catch (err) {
+      console.warn("[ShareURL] Could not update URL:", err);
+    }
+  };
+  clearTimeout(syncUrlState._timer);
+  if (immediate) run();
+  else syncUrlState._timer = setTimeout(run, 220);
+}
+
+function restoreDesignFromUrl() {
+  try {
+    const url = new URL(window.location.href);
+    const raw = url.searchParams.get("d");
+    if (!raw) return false;
+    const data = JSON.parse(fromBase64Url(raw));
+    if (!data || typeof data !== "object") return false;
+
+    state.mode = data.m === "c" ? "create" : "presets";
+    if (["single", "repeat", "room"].includes(data.v)) state.view = data.v;
+    state.bookmatch = !!data.bm;
+    state.finish = data.f === "p" ? "polished" : "honed";
+    if (typeof data.sl === "number") state.seamLevel = Math.min(3, Math.max(0, data.sl));
+
+    if (data.b && typeof data.b === "object") {
+      if (data.b.bs) state.blank.baseStone = data.b.bs;
+      if (Array.isArray(data.b.els)) {
+        state.blank.elements = data.b.els
+          .map((item) => {
+            if (item.k === "c" && Array.isArray(item.a) && item.a.length === 6) {
+              return {
+                id: `el_${nextElId++}`,
+                kind: "curve",
+                arc: {
+                  p0: { x: item.a[0], y: item.a[1] },
+                  ctrl: { x: item.a[2], y: item.a[3] },
+                  p1: { x: item.a[4], y: item.a[5] },
+                },
+                width: item.w || 0.024,
+                stoneId: item.s || "verde-alpi",
+              };
+            }
+            if (item.k === "s") {
+              return {
+                id: `el_${nextElId++}`,
+                kind: "shape",
+                shape: item.sh || "diamond",
+                x: Number(item.x) || 0,
+                y: Number(item.y) || 0,
+                size: Number(item.sz) || 0.13,
+                rot: Number(item.r) || 0,
+                stoneId: item.s || "verde-alpi",
+              };
+            }
+            return null;
+          })
+          .filter(Boolean);
+      }
+    }
+
+    if (data.p && typeof data.p === "object") {
+      if (data.p.a) state.preset.archId = data.p.a;
+      if (Array.isArray(data.p.pr) && data.p.pr.length === 3) {
+        state.preset.params = {
+          rays: Number(data.p.pr[0]) || 8,
+          curve: Number(data.p.pr[1]) || 0.45,
+          scale: Number(data.p.pr[2]) || 0.92,
+        };
+      }
+      if (data.p.bd) state.preset.borderStyle = data.p.bd;
+      if (data.p.z && typeof data.p.z === "object") {
+        state.preset.zones = { ...state.preset.zones, ...data.p.z };
+      }
+    }
+    return true;
+  } catch (err) {
+    console.warn("[ShareURL] Invalid design param, falling back to default preset:", err);
+    return false;
+  }
+}
+
+/* =========================================================
+   BRAND, PRICING & PURCHASE BAR HELPERS
+   ========================================================= */
+
+function applyBrandAndPricingCopy() {
+  const b = CFG.brand;
+  const p = CFG.pricing;
+  const isZh = state.lang === "zh";
+
+  document.title = `${b.name} — ${isZh ? b.pageTitleZh : b.pageTitleEn}`;
+  const brandEl = document.getElementById("brandWord");
+  if (brandEl) brandEl.textContent = b.name;
+
+  const vp = document.getElementById("valuePropLine");
+  if (vp) vp.textContent = isZh ? b.taglineZh : b.taglineEn;
+
+  const emailInput = document.getElementById("pbrEmailInput");
+  if (emailInput) emailInput.placeholder = b.emailPlaceholder;
+
+  // Persistent purchase bar
+  const sLink = document.getElementById("buySampleLink");
+  const swLink = document.getElementById("buySwatchLink");
+  const qLink = document.getElementById("buyQuoteLink");
+  if (sLink) sLink.textContent = isZh ? `定制样品 $${p.sampleUsd} 含运费` : `Sample $${p.sampleUsd} delivered`;
+  if (swLink) swLink.textContent = isZh ? `24色卡盒 $${p.swatchesUsd}` : `Swatches $${p.swatchesUsd}`;
+  if (qLink) qLink.textContent = isZh ? `项目报价${p.quoteLabelZh}` : `Project quote ${p.quoteLabelEn.toLowerCase()}`;
+
+  // Drawer choice tags & descriptions
+  const pSample = document.getElementById("priceSampleTag");
+  const pSwatch = document.getElementById("priceSwatchTag");
+  const pQuote = document.getElementById("priceQuoteTag");
+  if (pSample) pSample.textContent = isZh ? `$${p.sampleUsd} 含运费` : `$${p.sampleUsd} delivered`;
+  if (pSwatch) pSwatch.textContent = isZh ? `$${p.swatchesUsd} 含运费` : `$${p.swatchesUsd} delivered`;
+  if (pQuote) pQuote.textContent = isZh ? p.quoteLabelZh : p.quoteLabelEn;
+
+  const tileDesc = document.getElementById("choiceTileDesc");
+  const swatchDesc = document.getElementById("choiceSwatchDesc");
+  const cadDesc = document.getElementById("choiceCadDesc");
+  if (tileDesc) {
+    tileDesc.textContent = isZh
+      ? `30×30cm · 15mm 厚 · 美/欧 $${p.sampleUsd} 含运费，中东 $${p.sampleMiddleEastUsd}。下单后 7 天内发货（寄送 7–14 天），样品费可全额抵扣首个项目单。`
+      : `30×30cm · 15mm thick · $${p.sampleUsd} delivered (US/EU/UK), $${p.sampleMiddleEastUsd} Middle East. Ships within 7 days (7–14 days delivery). 100% credited toward your first project order.`;
+  }
+  if (swatchDesc) {
+    swatchDesc.textContent = isZh
+      ? `24 种天然大理石 5×5cm 切片盒 · $${p.swatchesUsd} 全球含运费，全额抵扣首个项目单。`
+      : `All 24 natural marbles in 5×5cm hand-honed slices · $${p.swatchesUsd} delivered worldwide. Full $${p.swatchesUsd} credited toward your first project order.`;
+  }
+  if (cadDesc) {
+    cadDesc.textContent = isZh
+      ? `24 小时内回复报价。流程：50% 定金深化 CAD → Dry-lay 预排版视频验收 → 50% 尾款木箱 DDP 发货。`
+      : `Reply within 24 hours. Flow: 50% deposit for shop CAD → dry-lay video approval → 50% balance before crated DDP dispatch.`;
+  }
+
+  // Real sample photo slot (when asset URL is provided later)
+  const photoSlot = document.getElementById("samplePhotoSlot");
+  if (photoSlot && CFG.fulfillment.samplePhotoUrl) {
+    photoSlot.innerHTML = `<img src="${CFG.fulfillment.samplePhotoUrl}" alt="Finished 30x30cm custom inlaid marble sample" class="sample-real-photo" />`;
+  }
+
+  // Form placeholders in ZH/EN
+  const nIn = document.getElementById("leadName");
+  const cIn = document.getElementById("leadContact");
+  const dIn = document.getElementById("leadDestination");
+  const aIn = document.getElementById("leadArea");
+  if (nIn) nIn.placeholder = isZh ? "您的姓名或设计工作室" : "Your name or studio";
+  if (cIn) cIn.placeholder = isZh ? "邮箱或 WhatsApp" : "Work email or WhatsApp";
+  if (dIn) dIn.placeholder = isZh ? "收货国家与城市（如 New York, US / Dubai）" : "Destination country & city (e.g. New York, US)";
+  if (aIn) aIn.placeholder = isZh ? "预估面积（选填，如 18㎡）" : "Approx. area (optional, e.g. 18 m² / 200 sq ft)";
+
+  updateDrawerSubmitLabel();
+}
+
+function updateDrawerSubmitLabel() {
+  const btn = document.getElementById("realSubmitBtn");
+  if (!btn) return;
+  const p = CFG.pricing;
+  const isZh = state.lang === "zh";
+  if (state.activeBuyOption === "sample") {
+    btn.textContent = isZh ? `申请定制样品 — $${p.sampleUsd} 含运费` : `Request my $${p.sampleUsd} sample`;
+  } else if (state.activeBuyOption === "swatch") {
+    btn.textContent = isZh ? `申请 24 色卡盒 — $${p.swatchesUsd} 含运费` : `Request my $${p.swatchesUsd} swatch box`;
+  } else {
+    btn.textContent = isZh ? "免费获取项目报价（24h 回复）" : "Request free project quote";
+  }
+}
+
+function triggerPurchasePulseOnce(reason = "design_action") {
+  if (state.hasPulsedPurchase) return;
+  state.hasPulsedPurchase = true;
+  const bar = document.getElementById("purchaseBar");
+  if (bar) {
+    bar.classList.remove("pulse-once");
+    void bar.offsetWidth;
+    bar.classList.add("pulse-once");
+    setTimeout(() => bar.classList.remove("pulse-once"), 1600);
+  }
+  track("sample_module_view", { trigger: reason, patternId: computePatternId() });
+}
+
+function selectDrawerOption(option) {
+  state.activeBuyOption = ["sample", "swatch", "quote"].includes(option) ? option : "sample";
+  document.querySelectorAll("#drawerChoices .choice-card").forEach((card) => {
+    const isMatch = card.dataset.option === state.activeBuyOption;
+    card.classList.toggle("active", isMatch);
+    const radio = card.querySelector("input[type='radio']");
+    if (radio) radio.checked = isMatch;
+  });
+  updateDrawerSubmitLabel();
+}
+
+function openRealDrawer(option = "sample", entry = "topbar") {
+  selectDrawerOption(option);
+  renderActiveSingle(document.getElementById("drawerPreviewCanvas"), false);
+  document.getElementById("drawerPatternId").textContent = computePatternId();
+  const list = document.getElementById("drawerStoneList");
+  list.innerHTML = "";
+  getUniqueActiveStones().forEach((s) => {
+    const tag = document.createElement("span");
+    tag.className = "drawer-stone-tag";
+    tag.textContent = state.lang === "zh" ? s.zh : s.name;
+    list.appendChild(tag);
+  });
+  document.getElementById("realDrawer").classList.remove("hidden");
+  track("sample_drawer_opened", { entry, option: state.activeBuyOption, patternId: computePatternId() });
+}
+
+function renderMobilePresetStrip() {
+  const strip = document.getElementById("mobilePresetStrip");
+  if (!strip) return;
+  strip.innerHTML = "";
+  window.PatternEngine.ARCHITECTURES.forEach((arch) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `mobile-preset-pill ${state.mode === "presets" && state.preset.archId === arch.id ? "active" : ""}`;
+    btn.textContent = state.lang === "zh" ? arch.zh : arch.name;
+    btn.addEventListener("click", () => {
+      pushHistory();
+      state.mode = "presets";
+      state.preset.archId = arch.id;
+      syncModeChrome();
+      syncAllUI();
+      triggerPurchasePulseOnce("preset_selected");
+      track("preset_selected", { presetId: arch.id, source: "mobile_strip" });
+    });
+    strip.appendChild(btn);
+  });
+}
+
+function syncModeChrome() {
+  document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.mode));
+  document.getElementById("createLeftRail").classList.toggle("hidden", state.mode !== "create");
+  document.getElementById("presetsLeftRail").classList.toggle("hidden", state.mode !== "presets");
+  document.getElementById("liveHint").textContent = t(state.mode === "create" ? "hintCreate" : "hintPresets");
+  document.querySelectorAll("#viewSegment .seg-tab").forEach((b) => b.classList.toggle("active", b.dataset.view === state.view));
+  document.querySelectorAll("#veiningGroup .mini-pill").forEach((b) => b.classList.toggle("active", b.dataset.bm === String(state.bookmatch)));
+  document.querySelectorAll("#finishGroup .mini-pill").forEach((b) => b.classList.toggle("active", b.dataset.finish === state.finish));
+  const seamLabels = ["None", "Fine", "Crisp", "Bold"];
+  document.getElementById("seamSlider").value = state.seamLevel;
+  document.getElementById("seamVal").textContent = seamLabels[state.seamLevel] || "Fine";
+  setCreateTool(state.createTool);
 }
 
 /* =========================================================
@@ -518,6 +861,7 @@ function renderElementPalette() {
       state.blank.selectedElementId = el.id;
       setCreateTool("move");
       syncAllUI();
+      triggerPurchasePulseOnce("element_placed");
     });
 
     // Drag & Drop from left rail right onto ANY corner of the blank canvas!
@@ -576,6 +920,8 @@ function renderElementPalette() {
           state.blank.selectedElementId = el.id;
           setCreateTool("move");
           syncAllUI();
+          triggerPurchasePulseOnce("material_changed");
+          track("material_changed", { stoneId: stone.id, source: "dock_drop" });
         }
       };
 
@@ -631,6 +977,8 @@ function renderArchGrid() {
       pushHistory();
       state.preset.archId = arch.id;
       syncAllUI();
+      triggerPurchasePulseOnce("preset_selected");
+      track("preset_selected", { presetId: arch.id, source: "rail" });
     });
     el.appendChild(btn);
   });
@@ -741,6 +1089,8 @@ function renderQuickMoods() {
         state.selectedStoneId = state.preset.zones[state.preset.activeZoneKey];
       }
       syncAllUI();
+      triggerPurchasePulseOnce("material_changed");
+      track("material_changed", { source: "quick_mood", mood: mood.name });
     });
     el.appendChild(btn);
   });
@@ -772,9 +1122,9 @@ function renderStoneDock() {
         state.preset.zones[state.preset.activeZoneKey] = stone.id;
       }
       syncAllUI();
+      triggerPurchasePulseOnce("material_changed");
+      track("material_changed", { stoneId: stone.id, source: "dock_click" });
     });
-
-    // Tactile Drag & Drop right onto ANY piece or background slab!
     puck.addEventListener("pointerdown", (e) => {
       if (e.button !== 0) return;
       const sx = e.clientX, sy = e.clientY;
@@ -825,6 +1175,8 @@ function renderStoneDock() {
             state.preset.zones[hit] = stone.id;
           }
           syncAllUI();
+          triggerPurchasePulseOnce("material_changed");
+          track("material_changed", { stoneId: stone.id, source: "dock_drop" });
         }
       };
 
@@ -897,6 +1249,8 @@ function surpriseRemix() {
   state.preset.zones = { ...mood.zones };
   state.selectedStoneId = state.preset.zones[state.preset.activeZoneKey];
   syncAllUI();
+  triggerPurchasePulseOnce("surprise_remix");
+  track("preset_selected", { presetId: state.preset.archId, source: "surprise_me" });
 }
 
 function syncPresetSliders() {
@@ -913,24 +1267,57 @@ function syncPresetSliders() {
   });
 }
 
-function syncAllUI() {
+function syncAllUI(skipUrlSync = false) {
   syncPresetSliders();
   renderSelectedElPanel();
   renderActiveLayers();
   renderStoneDock();
   if (state.mode === "presets") renderArchGrid();
+  renderMobilePresetStrip();
   scheduleRender();
+  if (!skipUrlSync) syncUrlState();
 }
 
 function applyI18n() {
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     el.textContent = t(el.getAttribute("data-i18n"));
   });
+  applyBrandAndPricingCopy();
   document.getElementById("liveHint").textContent = t(state.mode === "create" ? "hintCreate" : "hintPresets");
   document.getElementById("langToggle").textContent = state.lang === "en" ? "中" : "EN";
   renderElementPalette();
   renderQuickMoods();
-  syncAllUI();
+  renderMobilePresetStrip();
+  syncAllUI(true);
+}
+
+function renderWatermarkedSharePng(size = 1600) {
+  const hi = document.createElement("canvas");
+  hi.width = size;
+  hi.height = size;
+  renderActiveSingle(hi, false);
+  const ctx = hi.getContext("2d");
+  const pid = computePatternId();
+  const label = `${CFG.brand.name} · ${CFG.brand.shortUrl} · ${pid}`;
+  ctx.save();
+  ctx.font = `500 ${Math.round(size * 0.0145)}px Inter, -apple-system, sans-serif`;
+  const metrics = ctx.measureText(label);
+  const padX = Math.round(size * 0.016);
+  const padY = Math.round(size * 0.01);
+  const boxW = metrics.width + padX * 2;
+  const boxH = Math.round(size * 0.0145) + padY * 2;
+  const margin = Math.round(size * 0.022);
+  const x = size - boxW - margin;
+  const y = size - boxH - margin;
+  ctx.fillStyle = "rgba(15, 15, 14, 0.56)";
+  ctx.beginPath();
+  ctx.roundRect(x, y, boxW, boxH, boxH / 2);
+  ctx.fill();
+  ctx.fillStyle = "rgba(245, 243, 238, 0.88)";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, x + padX, y + boxH / 2 + 1);
+  ctx.restore();
+  return { canvas: hi, pid };
 }
 
 function downloadCanvas(canvas, name) {
@@ -1004,6 +1391,8 @@ function bindCanvasInteractions() {
     state.preset.activeZoneKey = hit;
     state.preset.zones[hit] = state.selectedStoneId;
     syncAllUI();
+    triggerPurchasePulseOnce("material_changed");
+    track("material_changed", { stoneId: state.selectedStoneId, zone: hit, source: "canvas_click" });
   });
 
   canvas.addEventListener("pointermove", (e) => {
@@ -1093,11 +1482,7 @@ function bindEvents() {
   document.querySelectorAll("[data-mode]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.mode = btn.dataset.mode;
-      document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.mode));
-      document.getElementById("createLeftRail").classList.toggle("hidden", state.mode !== "create");
-      document.getElementById("presetsLeftRail").classList.toggle("hidden", state.mode !== "presets");
-      document.getElementById("liveHint").textContent = t(state.mode === "create" ? "hintCreate" : "hintPresets");
-      setCreateTool(state.createTool);
+      syncModeChrome();
       syncAllUI();
     });
   });
@@ -1285,6 +1670,46 @@ function bindEvents() {
       state.view = btn.dataset.view;
       document.querySelectorAll("#viewSegment .seg-tab").forEach((b) => b.classList.toggle("active", b.dataset.view === state.view));
       scheduleRender();
+      syncUrlState();
+      if (state.view === "repeat") {
+        triggerPurchasePulseOnce("tile_view");
+        track("tile_view", { mode: state.mode, patternId: computePatternId() });
+      }
+    });
+  });
+
+  // Side rails toggle (for compact laptops & wide view)
+  const toggleRailsBtn = document.getElementById("toggleRailsBtn");
+  if (toggleRailsBtn) {
+    toggleRailsBtn.addEventListener("click", () => {
+      document.body.classList.toggle("rails-collapsed");
+      toggleRailsBtn.classList.toggle("active", document.body.classList.contains("rails-collapsed"));
+    });
+  }
+
+  // Share / Copy Design Link
+  document.getElementById("shareLinkBtn").addEventListener("click", async () => {
+    syncUrlState(true);
+    const shareUrl = window.location.href;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = shareUrl;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    track("share_link_copied", { patternId: computePatternId(), mode: state.mode });
+    showToast(state.lang === "zh" ? "已复制设计分享链接！打开即可完整还原" : "Design link copied — open anywhere to restore this exact pattern.");
+  });
+
+  // Persistent Purchase Bar Entries
+  document.querySelectorAll("#purchaseBar [data-buy]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const opt = btn.dataset.buy;
+      openRealDrawer(opt, opt);
     });
   });
 
@@ -1296,7 +1721,15 @@ function bindEvents() {
   document.getElementById("undoBtn").addEventListener("click", undo);
   document.getElementById("shuffleBtn").addEventListener("click", surpriseRemix);
 
+  function closeAllOverlays() {
+    document.querySelectorAll(".modal-overlay, .drawer-overlay").forEach((ov) => ov.classList.add("hidden"));
+  }
+
   window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeAllOverlays();
+      return;
+    }
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
     if (e.code === "Space") { e.preventDefault(); surpriseRemix(); }
     else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); }
@@ -1318,6 +1751,7 @@ function bindEvents() {
     document.getElementById("prevNormal").getContext("2d").drawImage(normalCanvas, 0, 0, 180, 180);
     document.getElementById("prevRough").getContext("2d").drawImage(roughCanvas, 0, 0, 180, 180);
     document.getElementById("exportModal").classList.remove("hidden");
+    track("export_clicked", { source: "topbar", patternId: computePatternId() });
   });
 
   document.getElementById("dlDiffuseBtn").addEventListener("click", () => {
@@ -1326,11 +1760,22 @@ function bindEvents() {
     renderActiveSingle(hi, false);
     const pid = computePatternId();
     downloadCanvas(hi, `${pid}_RealMarble_Seamless.png`);
+    track("export_clicked", { source: "seamless_png", patternId: pid });
     showToast(`Exported ${pid}_RealMarble_Seamless.png`);
   });
 
+  document.getElementById("dlSharePngBtn").addEventListener("click", () => {
+    const { canvas: shareCanvas, pid } = renderWatermarkedSharePng(1600);
+    downloadCanvas(shareCanvas, `${pid}_ShareCard.png`);
+    track("export_clicked", { source: "share_card_png", patternId: pid });
+    showToast(state.lang === "zh" ? `已导出带字标分享图 ${pid}_ShareCard.png` : `Exported share card ${pid}_ShareCard.png`);
+  });
+
+  // Unified Lead Capture: Email me this design link + Unlock 3-map PBR Pack
   document.getElementById("pbrUnlockForm").addEventListener("submit", (e) => {
     e.preventDefault();
+    syncUrlState(true);
+    const email = document.getElementById("pbrEmailInput").value.trim();
     const hi = document.createElement("canvas");
     hi.width = 1024; hi.height = 1024;
     renderActiveSingle(hi, false);
@@ -1340,40 +1785,46 @@ function bindEvents() {
     setTimeout(() => downloadCanvas(normalCanvas, `${pid}_Normal.png`), 250);
     setTimeout(() => downloadCanvas(roughCanvas, `${pid}_Roughness.png`), 500);
     document.getElementById("exportModal").classList.add("hidden");
-    showToast(`Downloading 3-map PBR Pack (${pid})`);
+    track("email_captured", { email, patternId: pid, shareUrl: window.location.href, source: "export_pbr_unified" });
+    showToast(
+      state.lang === "zh"
+        ? `已保存设计链接至 ${email}，正在下载 3 张 PBR 贴图 (${pid})`
+        : `Design link saved for ${email} — downloading 3-map PBR pack (${pid})`
+    );
   });
 
-  // Make it real Drawer
+  // Make it real Drawer (Topbar defaults to $129 Sample)
   document.getElementById("makeRealBtn").addEventListener("click", () => {
-    renderActiveSingle(document.getElementById("drawerPreviewCanvas"), false);
-    document.getElementById("drawerPatternId").textContent = computePatternId();
-    const list = document.getElementById("drawerStoneList");
-    list.innerHTML = "";
-    getUniqueActiveStones().forEach((s) => {
-      const tag = document.createElement("span");
-      tag.className = "drawer-stone-tag";
-      tag.textContent = state.lang === "zh" ? s.zh : s.name;
-      list.appendChild(tag);
-    });
-    document.getElementById("realDrawer").classList.remove("hidden");
+    openRealDrawer("sample", "topbar");
   });
 
-  document.querySelectorAll(".choice-card").forEach((card) => {
+  document.querySelectorAll("#drawerChoices .choice-card").forEach((card) => {
     card.addEventListener("click", () => {
-      document.querySelectorAll(".choice-card").forEach((c) => c.classList.remove("active"));
-      card.classList.add("active");
-      const val = card.querySelector("input").value;
-      const btn = document.getElementById("realSubmitBtn");
-      if (val === "swatch") btn.textContent = state.lang === "zh" ? "继续 — $49 石材小样盒" : "Continue — $49 Sample Box";
-      else if (val === "tile") btn.textContent = state.lang === "zh" ? "继续 — $190 定制实体样板" : "Continue — $190 Custom Sample Tile";
-      else btn.textContent = state.lang === "zh" ? "提交申请深化 CAD 与报价" : "Request Shop CAD & Quote";
+      selectDrawerOption(card.dataset.option);
     });
   });
 
   document.getElementById("realForm").addEventListener("submit", (e) => {
     e.preventDefault();
+    syncUrlState(true);
+    const pid = computePatternId();
+    const payload = {
+      option: state.activeBuyOption,
+      patternId: pid,
+      name: document.getElementById("leadName").value.trim(),
+      contact: document.getElementById("leadContact").value.trim(),
+      destination: document.getElementById("leadDestination").value.trim(),
+      area: document.getElementById("leadArea").value.trim(),
+      shareUrl: window.location.href,
+    };
+    track("lead_submitted", payload);
     document.getElementById("realDrawer").classList.add("hidden");
-    showToast(`Saved ${computePatternId()} — our stone atelier will follow up shortly.`);
+    const isZh = state.lang === "zh";
+    showToast(
+      isZh
+        ? `已收到需求 (${pid}) — PayPal 支付链接或报价将在 24h 内发送至您的邮箱`
+        : `Request received (${pid}) — we'll email your PayPal link or quote within 24h.`
+    );
   });
 
   document.querySelectorAll("[data-close]").forEach((btn) => {
@@ -1387,13 +1838,24 @@ function bindEvents() {
 }
 
 async function init() {
+  applyBrandAndPricingCopy();
+  const restored = restoreDesignFromUrl();
   bindEvents();
+  syncModeChrome();
   renderElementPalette();
   renderQuickMoods();
   await window.StoneEngine.preloadAllStones();
   renderStoneDock();
   renderArchGrid();
-  syncAllUI();
+  renderMobilePresetStrip();
+  syncAllUI(!restored);
+  track("page_view", {
+    restoredFromUrl: restored,
+    mode: state.mode,
+    presetId: state.preset.archId,
+    viewport: `${window.innerWidth}x${window.innerHeight}`,
+  });
+  track("sample_module_view", { trigger: "initial_load", patternId: computePatternId() });
 }
 
 document.addEventListener("DOMContentLoaded", init);
