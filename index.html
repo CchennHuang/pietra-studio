@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=65" />
+  <link rel="stylesheet" href="./styles.css?v=68" />
 </head>
 <body class="theme-dark">
   <!-- Minimal Floating Top Bar -->
@@ -328,10 +328,12 @@
           <button type="button" id="dlSharePngBtn" class="btn-glass" data-i18n="btnDlSharePng">Share Image PNG</button>
         </div>
         <div class="unified-email-box">
-          <label for="pbrEmailInput" class="email-box-label" data-i18n="emailBoxLabel">Email me this design link &amp; unlock full 3-map PBR pack</label>
+          <label for="pbrEmailInput" class="email-box-label" data-i18n="emailBoxLabel">Download 3 PBR maps. Your email is for studio follow-up only.</label>
           <form id="pbrUnlockForm" class="inline-email-form">
-            <input type="email" id="pbrEmailInput" required placeholder="studio@architect.com" autocomplete="email" />
-            <button type="submit" class="btn-glass" data-i18n="btnDlPbr">Send &amp; Download PBR</button>
+            <div class="lead-check"></div>
+            <div class="lead-status" role="status"></div>
+            <input type="email" id="pbrEmailInput" maxlength="254" required placeholder="studio@architect.com" autocomplete="section-export email" />
+            <button type="submit" class="btn-glass" data-i18n="btnDlPbr">Download PBR</button>
           </form>
         </div>
       </div>
@@ -409,10 +411,15 @@
       </div>
 
       <form id="realForm" class="drawer-form">
-        <input type="text" id="leadName" name="name" required placeholder="Your name or studio" />
-        <input type="text" id="leadContact" name="contact" required placeholder="Work email or WhatsApp" />
-        <input type="text" id="leadDestination" name="destination" required placeholder="Destination country & city (e.g. New York, US)" />
-        <input type="text" id="leadArea" name="area" placeholder="Approx. area (optional, e.g. 18 m² / 200 sq ft)" />
+        <label for="leadName" data-i18n="leadNameLabel">Name or studio</label>
+        <input type="text" id="leadName" maxlength="120" name="inquiryName" autocomplete="section-inquiry name" required placeholder="Your name or studio" />
+        <label for="leadContact" data-i18n="leadEmailLabel">Work email</label>
+        <input type="email" autocomplete="section-inquiry email" id="leadContact" maxlength="254" name="email" required placeholder="Work email" />
+        <input type="tel" id="leadWhatsapp" autocomplete="section-inquiry tel" maxlength="50" placeholder="WhatsApp (optional)" />
+        <input type="text" id="leadDestination" maxlength="200" name="destination" required placeholder="Destination country & city (e.g. New York, US)" />
+        <input type="text" id="leadArea" maxlength="120" name="area" placeholder="Approx. area (optional, e.g. 18 m² / 200 sq ft)" />
+        <div class="lead-check"></div>
+        <div class="lead-status" role="status"></div>
         <button type="submit" class="btn-primary-glow btn-full" id="realSubmitBtn">Request my $129 sample</button>
       </form>
     </div>
@@ -420,9 +427,9 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./config.js?v=65"></script>
+  <script src="./config.js?v=66"></script>
   <script src="./textures.js?v=86"></script>
   <script src="./patterns.js?v=65"></script>
-  <script src="./app.js?v=85"></script>
+  <script src="./app.js?v=89"></script>
 </body>
 </html>

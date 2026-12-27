@@ -21,6 +21,11 @@
       emailPlaceholder: "studio@architect.com",
     },
 
+    forms: {
+      endpoint: "https://forms.inlayist.com/lead",
+      siteKey: "0x4AAAAAAHEJy5YadTwHV3w5", // Public Turnstile site key.
+    },
+
     pricing: {
       sampleUsd: 129,
       sampleMiddleEastUsd: 149,

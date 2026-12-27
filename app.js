@@ -78,8 +78,11 @@ const I18N = {
     expSub: "Seamless 1600px real marble textures ready for SketchUp, Rhino, Blender, 3ds Max, and D5.",
     btnDlSeamless: "Seamless PNG (Free)",
     btnDlSharePng: "Share Image PNG",
-    emailBoxLabel: "Email me this design link & unlock full 3-map PBR pack",
-    btnDlPbr: "Send & Download PBR",
+    emailBoxLabel: "Download 3 PBR maps. Your email is for studio follow-up only.",
+    leadNameLabel: "Name or studio",
+    leadEmailLabel: "Work email",
+    btnDlPbr: "Download PBR",
+    retryContact: "Retry contact submission",
     realKicker: "FROM PIXELS TO REAL STONE",
     realTitle: "Turn your pattern into real marble.",
     samplePhotoCaption: "Finished 30×30cm, 15mm hand-honed inlaid marble sample photo (awaiting studio asset)",
@@ -165,8 +168,11 @@ const I18N = {
     expSub: "1600px 真实天然大理石无缝纹理，直接拖进 SketchUp、Rhino、Blender、3ds Max、D5 渲染。",
     btnDlSeamless: "免费下载无缝 PNG",
     btnDlSharePng: "下载带字标分享图",
-    emailBoxLabel: "发送当前设计链接到邮箱，并免费解锁 3 张 PBR 贴图",
-    btnDlPbr: "发送并下载 PBR",
+    emailBoxLabel: "下载 3 张 PBR 贴图，邮箱仅供工作室后续联系。",
+    leadNameLabel: "姓名或工作室",
+    leadEmailLabel: "工作邮箱",
+    btnDlPbr: "下载 PBR",
+    retryContact: "重新提交联系邮箱",
     realKicker: "从屏幕走向真实大理石",
     realTitle: "把你设计的图案做成实体石材",
     samplePhotoCaption: "30×30cm、15mm 厚实拍成品定制拼花样板图占位（待替换真实样板照片）",
@@ -745,7 +751,8 @@ function applyBrandAndPricingCopy() {
   const dIn = document.getElementById("leadDestination");
   const aIn = document.getElementById("leadArea");
   if (nIn) nIn.placeholder = isZh ? "您的姓名或设计工作室" : "Your name or studio";
-  if (cIn) cIn.placeholder = isZh ? "邮箱或 WhatsApp" : "Work email or WhatsApp";
+  document.getElementById("leadWhatsapp").placeholder = isZh ? "WhatsApp（选填）" : "WhatsApp (optional)";
+  if (cIn) cIn.placeholder = isZh ? "工作邮箱" : "Work email";
   if (dIn) dIn.placeholder = isZh ? "收货国家与城市（如 New York, US / Dubai）" : "Destination country & city (e.g. New York, US)";
   if (aIn) aIn.placeholder = isZh ? "预估面积（选填，如 18㎡）" : "Approx. area (optional, e.g. 18 m² / 200 sq ft)";
 
@@ -803,6 +810,7 @@ function openRealDrawer(option = "sample", entry = "topbar") {
     list.appendChild(tag);
   });
   document.getElementById("realDrawer").classList.remove("hidden");
+  prepareLead("realForm");
   track("sample_drawer_opened", { entry, option: state.activeBuyOption, patternId: computePatternId() });
 }
 
@@ -1666,6 +1674,137 @@ function bindCanvasInteractions() {
   });
 }
 
+// Mount only when the relevant overlay opens. No secret or recipient in the page.
+let challengeScript;
+function loadChallenge() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  if (!challengeScript) {
+    challengeScript = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      const timer = setTimeout(reject, 12000);
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.onload = () => { clearTimeout(timer); resolve(window.turnstile); };
+      script.onerror = () => { clearTimeout(timer); reject(); };
+      document.head.appendChild(script);
+    }).catch(error => { challengeScript = null; throw error; });
+  }
+  return challengeScript;
+}
+
+function showLeadStatus(form, message, kind) {
+  const status = form.querySelector(".lead-status");
+  status.textContent = message;
+  status.dataset.kind = kind;
+  if (kind !== "waiting") status.scrollIntoView({ block: "nearest" });
+}
+
+function leadFallback(form, pending = false, timeout = false) {
+  if (form.classList.contains("lead-complete")) return;
+  const status = form.querySelector(".lead-status");
+  const zh = state.lang === "zh";
+  status.dataset.pending = String(pending);
+  const message = pending
+    ? (zh ? "请完成验证后重试，或直接发邮件至 " : "Complete verification and retry, or email ")
+    : timeout
+      ? (zh ? "提交超时，未能确认送达。已保留填写内容，请稍后重试或发邮件至 " : "Submission timed out. Delivery is unconfirmed. Your entries are still here. Retry later or email ")
+      : (zh ? "未能确认提交。请重试，或直接发邮件至 " : "Submission unconfirmed. Retry or email ");
+  showLeadStatus(form, message, "error");
+  const link = document.createElement("a");
+  link.textContent = "hello@inlayist.com";
+  link.href = "mailto:" + link.textContent;
+  status.append(link);
+}
+
+async function prepareLead(id) {
+  const form = document.getElementById(id);
+  if (form.classList.contains("lead-complete")) {
+    form.classList.remove("lead-complete");
+    form.querySelector(".lead-status").textContent = "";
+  }
+  if (form.widget != null || form.loadingWidget) return;
+  form.loadingWidget = true;
+  try {
+    if (!CFG.forms?.siteKey) throw Error();
+    const api = await loadChallenge();
+    form.widget = api.render(form.querySelector(".lead-check"), {
+      sitekey: CFG.forms.siteKey,
+      action: id === "realForm" ? "inquiry" : "pbr",
+      size: "flexible",
+      callback: () => {
+        const status = form.querySelector(".lead-status");
+        if (status.dataset.pending === "true") status.textContent = "";
+      },
+      "error-callback": () => { leadFallback(form); return true; },
+      "expired-callback": () => leadFallback(form, true),
+    });
+  } catch {
+    leadFallback(form);
+  } finally {
+    form.loadingWidget = false;
+  }
+}
+
+async function sendLead(form, payload) {
+  const button = form.querySelector('[type="submit"]');
+  if (button.disabled) return false;
+  if (form.widget == null) {
+    leadFallback(form, !!CFG.forms?.siteKey);
+    prepareLead(form.id);
+    return false;
+  }
+  button.disabled = true;
+  const inputs = form.querySelectorAll("input:not([type=hidden]):not([readonly])");
+  inputs.forEach(input => { input.readOnly = true; });
+  const status = form.querySelector(".lead-status");
+  const controller = new AbortController();
+  let token, slowTimer, deadline;
+  try {
+    token = window.turnstile.getResponse(form.widget);
+    if (!token) {
+      leadFallback(form, true);
+      return false;
+    }
+    status.dataset.pending = "false";
+    showLeadStatus(form, state.lang === "zh" ? "正在提交…" : "Submitting…", "waiting");
+    const started = Date.now();
+    slowTimer = setInterval(() => {
+      const seconds = Math.floor((Date.now() - started) / 1000);
+      if (seconds < 3) return;
+      showLeadStatus(form, state.lang === "zh"
+        ? `正在等待邮件服务确认（已等 ${seconds} 秒）。请勿重复提交，超时后会保留填写内容。`
+        : `Waiting for confirmation (${seconds}s). Please don’t submit again. Your entries will stay here if this times out.`, "waiting");
+    }, 3000);
+    deadline = setTimeout(() => controller.abort(), 45000);
+    const shareUrl = new URL(location.pathname, location.origin);
+    shareUrl.searchParams.set("d", serializeDesignForUrl());
+    const response = await fetch(CFG.forms.endpoint, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...payload, shareUrl: shareUrl.href, token }),
+      signal: controller.signal, redirect: "error", referrerPolicy: "no-referrer",
+    });
+    if (response.status === 504) {
+      leadFallback(form, false, true);
+      return false;
+    }
+    if (!response.ok || (await response.json()).ok !== true) throw Error();
+    form.reset();
+    form.classList.add("lead-complete");
+    return true;
+  } catch {
+    leadFallback(form, false, controller.signal.aborted);
+    return false;
+  } finally {
+    clearInterval(slowTimer);
+    clearTimeout(deadline);
+    inputs.forEach(input => { input.readOnly = false; });
+    button.disabled = false;
+    if (token) {
+      try { window.turnstile.reset(form.widget); }
+      catch { form.widget = null; }
+    }
+  }
+}
+
 function bindEvents() {
   bindCanvasInteractions();
 
@@ -1949,6 +2088,10 @@ function bindEvents() {
     document.getElementById("prevNormal").getContext("2d").drawImage(normalCanvas, 0, 0, 180, 180);
     document.getElementById("prevRough").getContext("2d").drawImage(roughCanvas, 0, 0, 180, 180);
     document.getElementById("exportModal").classList.remove("hidden");
+    const pbrButton = document.querySelector("#pbrUnlockForm button");
+    pbrButton.dataset.i18n = "btnDlPbr";
+    pbrButton.textContent = t("btnDlPbr");
+    prepareLead("pbrUnlockForm");
     track("export_clicked", { source: "topbar", patternId: computePatternId() });
   });
 
@@ -1969,26 +2112,29 @@ function bindEvents() {
     showToast(state.lang === "zh" ? `已导出带字标分享图 ${pid}_ShareCard.png` : `Exported share card ${pid}_ShareCard.png`);
   });
 
-  // Unified Lead Capture: Email me this design link + Unlock 3-map PBR Pack
-  document.getElementById("pbrUnlockForm").addEventListener("submit", (e) => {
+  // Start downloads during the user gesture, independent of notification delivery.
+  document.getElementById("pbrUnlockForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const form = e.currentTarget;
+    if (form.querySelector('[type="submit"]').disabled) return;
     syncUrlState(true);
     const email = document.getElementById("pbrEmailInput").value.trim();
-    const hi = document.createElement("canvas");
-    hi.width = 1024; hi.height = 1024;
-    renderActiveSingle(hi, false);
-    const { normalCanvas, roughCanvas } = window.PatternEngine.generatePbrMaps(hi);
     const pid = computePatternId();
-    downloadCanvas(hi, `${pid}_Diffuse.png`);
-    setTimeout(() => downloadCanvas(normalCanvas, `${pid}_Normal.png`), 250);
-    setTimeout(() => downloadCanvas(roughCanvas, `${pid}_Roughness.png`), 500);
-    document.getElementById("exportModal").classList.add("hidden");
-    track("email_captured", { email, patternId: pid, shareUrl: window.location.href, source: "export_pbr_unified" });
-    showToast(
-      state.lang === "zh"
-        ? `已保存设计链接至 ${email}，正在下载 3 张 PBR 贴图 (${pid})`
-        : `Design link saved for ${email} — downloading 3-map PBR pack (${pid})`
-    );
+    const button = form.querySelector("button");
+    if (button.dataset.i18n === "btnDlPbr") {
+      const hi = document.createElement("canvas");
+      hi.width = 1024; hi.height = 1024;
+      renderActiveSingle(hi, false);
+      const { normalCanvas, roughCanvas } = window.PatternEngine.generatePbrMaps(hi);
+      downloadCanvas(hi, `${pid}_Diffuse.png`);
+      setTimeout(() => downloadCanvas(normalCanvas, `${pid}_Normal.png`), 250);
+      setTimeout(() => downloadCanvas(roughCanvas, `${pid}_Roughness.png`), 500);
+      button.dataset.i18n = "retryContact";
+      button.textContent = t("retryContact");
+    }
+    if (!await sendLead(form, { option: "pbr", patternId: pid, contact: email })) return;
+    track("email_captured", { patternId: pid, source: "export_pbr_unified" });
+    showLeadStatus(form, state.lang === "zh" ? "已提交联系邮箱，已启动贴图下载。" : "Contact email submitted. PBR downloads started.", "success");
   });
 
   // Make it real Drawer (Topbar defaults to $129 Sample)
@@ -2002,8 +2148,27 @@ function bindEvents() {
     });
   });
 
-  document.getElementById("realForm").addEventListener("submit", (e) => {
+  const inquiryName = document.getElementById("leadName");
+  const inquiryEmail = document.getElementById("leadContact");
+  const isEmailValue = value => /^[^\s@]+@[^\s@]+$/.test(value.trim());
+  // Some autofill tools replace both fields while the email input has focus.
+  let lastName = "";
+  inquiryEmail.addEventListener("focus", () => {
+    if (!isEmailValue(inquiryName.value)) lastName = inquiryName.value;
+  });
+  function protectName() {
+    if (document.activeElement === inquiryEmail && lastName && isEmailValue(inquiryName.value)) {
+      inquiryName.value = lastName;
+    }
+  }
+  inquiryName.addEventListener("input", protectName);
+  inquiryEmail.addEventListener("input", protectName);
+  inquiryName.form.addEventListener("reset", () => { lastName = ""; });
+
+  document.getElementById("realForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const form = e.currentTarget;
+    if (form.querySelector('[type="submit"]').disabled) return;
     syncUrlState(true);
     const pid = computePatternId();
     const payload = {
@@ -2011,17 +2176,26 @@ function bindEvents() {
       patternId: pid,
       name: document.getElementById("leadName").value.trim(),
       contact: document.getElementById("leadContact").value.trim(),
+      whatsapp: document.getElementById("leadWhatsapp").value.trim(),
       destination: document.getElementById("leadDestination").value.trim(),
       area: document.getElementById("leadArea").value.trim(),
       shareUrl: window.location.href,
     };
-    track("lead_submitted", payload);
-    document.getElementById("realDrawer").classList.add("hidden");
+    if (!payload.name || isEmailValue(payload.name)) {
+      showLeadStatus(form, state.lang === "zh"
+        ? "请在第一栏填写姓名或工作室名称，邮箱请填在第二栏。"
+        : "Enter your name or studio in the first field and your email in the second.", "error");
+      inquiryName.focus();
+      return;
+    }
+    if (!await sendLead(form, payload)) return;
+    track("lead_submitted", { option: payload.option, patternId: pid });
     const isZh = state.lang === "zh";
-    showToast(
+    showLeadStatus(form,
       isZh
         ? `已收到需求 (${pid}) — PayPal 支付链接或报价将在 24h 内发送至您的邮箱`
-        : `Request received (${pid}) — we'll email your PayPal link or quote within 24h.`
+        : `Request received (${pid}) — we'll email your PayPal link or quote within 24h.`,
+      "success"
     );
   });
 
