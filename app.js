@@ -1681,10 +1681,14 @@ function loadChallenge() {
   if (!challengeScript) {
     challengeScript = new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      const timer = setTimeout(reject, 12000);
+      // A slow script must still mount the widget when it eventually arrives.
+      const timer = setTimeout(() => {
+        script.remove();
+        reject(new Error("Turnstile load timeout"));
+      }, 60000);
       script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
       script.onload = () => { clearTimeout(timer); resolve(window.turnstile); };
-      script.onerror = () => { clearTimeout(timer); reject(); };
+      script.onerror = () => { clearTimeout(timer); script.remove(); reject(); };
       document.head.appendChild(script);
     }).catch(error => { challengeScript = null; throw error; });
   }
@@ -1733,9 +1737,20 @@ async function prepareLead(id) {
   }
   if (form.widget != null || form.loadingWidget) return;
   form.loadingWidget = true;
+  const status = form.querySelector(".lead-status");
+  const waiting = setTimeout(() => {
+    if (!status.textContent || status.dataset.pending === "true") {
+      status.dataset.pending = "true";
+      showLeadStatus(form, state.lang === "zh"
+        ? "正在加载人机验证，请稍候。填写内容会保留。"
+        : "Loading verification. Please wait. Your entries will stay here.", "waiting");
+    }
+  }, 3000);
   try {
     if (!CFG.forms?.siteKey) throw Error();
     const api = await loadChallenge();
+    clearTimeout(waiting);
+    if (status.dataset.pending === "true") status.textContent = "";
     form.widget = api.render(form.querySelector(".lead-check"), {
       sitekey: CFG.forms.siteKey,
       action: id === "realForm" ? "inquiry" : "pbr",
@@ -1756,6 +1771,7 @@ async function prepareLead(id) {
   } catch {
     leadFallback(form, "widget");
   } finally {
+    clearTimeout(waiting);
     form.loadingWidget = false;
   }
 }
@@ -1782,7 +1798,14 @@ async function sendLead(form, payload) {
   const button = form.querySelector('[type="submit"]');
   if (button.disabled) return false;
   if (form.widget == null) {
-    leadFallback(form, form.loadingWidget ? "challenge" : "widget");
+    if (form.loadingWidget) {
+      form.querySelector(".lead-status").dataset.pending = "true";
+      showLeadStatus(form, state.lang === "zh"
+        ? "验证还在加载，尚未发送。请等验证通过后提交。"
+        : "Still loading verification. Nothing sent yet. Submit after verification.", "waiting");
+      return false;
+    }
+    leadFallback(form, "widget");
     prepareLead(form.id);
     return false;
   }
