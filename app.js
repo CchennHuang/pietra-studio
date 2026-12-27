@@ -39,7 +39,7 @@ const I18N = {
     alignCorner: "Corner",
     alignDiag: "Diagonal",
     alignCenter: "Center",
-    catAll: "All (24)",
+    catAll: "All (40)",
     catWhite: "White",
     catBeige: "Beige",
     catGrey: "Grey",
@@ -126,7 +126,7 @@ const I18N = {
     alignCorner: "贴角",
     alignDiag: "对角居中",
     alignCenter: "居中",
-    catAll: "全部 (24)",
+    catAll: "全部 (40)",
     catWhite: "白色系",
     catBeige: "米黄/洞石",
     catGrey: "高级灰",
@@ -186,44 +186,44 @@ const I18N = {
 
 const QUICK_MOODS = [
   {
-    name: "Milanese Green",
-    zh: "米兰绿意",
-    zones: { field: "bianco-carrara", outer: "nero-marquina", primary: "verde-alpi", secondary: "crema-marfil", accent: "brushed-brass" },
+    name: "Ritz Noir",
+    zh: "经典黑白金",
+    zones: { field: "thassos-white", outer: "nero-assoluto", primary: "nero-marquina", secondary: "thassos-white", accent: "brushed-brass" },
+  },
+  {
+    name: "Milanese Emerald",
+    zh: "纯白墨绿",
+    zones: { field: "thassos-white", outer: "prada-green", primary: "verde-alpi", secondary: "bianco-carrara", accent: "brushed-brass" },
   },
   {
     name: "Roman Travertine",
-    zh: "罗马暖洞",
-    zones: { field: "roman-travertine", outer: "warm-emperador", primary: "botticino", secondary: "light-emperador", accent: "brushed-bronze" },
+    zh: "老钱暖米洞石",
+    zones: { field: "castro-grey", outer: "botticino", primary: "roman-travertine", secondary: "castro-grey", accent: "brushed-bronze" },
   },
   {
-    name: "Palazzo Viola",
-    zh: "宝格丽紫韵",
-    zones: { field: "calacatta-gold", outer: "rosso-levanto", primary: "calacatta-viola", secondary: "crema-marfil", accent: "brushed-brass" },
-  },
-  {
-    name: "SoHo Noir",
-    zh: "纽约黑金",
-    zones: { field: "thassos-white", outer: "nero-assoluto", primary: "nero-marquina", secondary: "pietra-grey", accent: "brushed-brass" },
+    name: "Nordic Stone",
+    zh: "极简高级灰",
+    zones: { field: "bianco-carrara", outer: "pietra-grey", primary: "calacatta-grey", secondary: "irish-grey", accent: "brushed-bronze" },
   },
   {
     name: "Venetian Rosso",
-    zh: "威尼斯酒红",
-    zones: { field: "crema-marfil", outer: "rosso-levanto", primary: "prada-green", secondary: "giallo-siena", accent: "brushed-brass" },
+    zh: "纯白宫廷红",
+    zones: { field: "thassos-white", outer: "rosso-levanto", primary: "rosso-levanto", secondary: "bianco-carrara", accent: "brushed-brass" },
   },
   {
-    name: "Nordic Cloud",
-    zh: "北欧冷灰",
-    zones: { field: "volakas-white", outer: "pietra-grey", primary: "blue-celeste", secondary: "silver-onyx", accent: "brushed-bronze" },
+    name: "Siena Terracotta",
+    zh: "暖米赤陶洞石",
+    zones: { field: "castro-grey", outer: "rosewood-vein", primary: "red-travertine", secondary: "castro-grey", accent: "brushed-brass" },
   },
   {
     name: "Parisian Jade",
-    zh: "巴黎翡翠",
-    zones: { field: "bianco-carrara", outer: "prada-green", primary: "ming-green", secondary: "verde-alpi", accent: "brushed-brass" },
+    zh: "纯白浅翡翠",
+    zones: { field: "thassos-white", outer: "ming-green", primary: "bvlgari-jade", secondary: "thassos-white", accent: "brushed-brass" },
   },
   {
-    name: "Desert Gold",
-    zh: "中东鎏金",
-    zones: { field: "botticino", outer: "warm-emperador", primary: "giallo-siena", secondary: "light-emperador", accent: "brushed-brass" },
+    name: "Dark Obsidian",
+    zh: "暗夜黑灰金",
+    zones: { field: "nero-assoluto", outer: "pietra-grey", primary: "napoleon-black", secondary: "glacier-grey", accent: "brushed-brass" },
   },
 ];
 
@@ -327,18 +327,18 @@ const state = {
     hoverElementId: null,
   },
 
-  // Mode 2: 10 Presets state (Default: Art Deco Fan — visually striking first impression)
+  // Mode 2: 10 Presets state (Default: Venetian Lattice + Ritz Noir — clean, iconic architectural luxury)
   preset: {
-    archId: "deco-fan",
+    archId: "lattice",
     params: { rays: 8, curve: 0.45, scale: 0.92 },
     borderStyle: "none",
     activeZoneKey: "primary",
     hoverZoneKey: null,
     zones: {
-      field: "bianco-carrara",
-      outer: "nero-marquina",
-      primary: "verde-alpi",
-      secondary: "crema-marfil",
+      field: "thassos-white",
+      outer: "nero-assoluto",
+      primary: "nero-marquina",
+      secondary: "thassos-white",
       accent: "brushed-brass",
     },
     currentRegions: [],
@@ -429,17 +429,25 @@ function drawMain() {
   }
 
   if (state.view === "repeat") {
-    renderActiveSingle(offscreenBase, false);
     const ctx = main.getContext("2d");
     const S = main.width;
     const tile = S / 3;
+    const tileCanvas = drawMain._tileCanvas || (drawMain._tileCanvas = document.createElement("canvas"));
+    if (tileCanvas.width !== tile || tileCanvas.height !== tile) {
+      tileCanvas.width = tile;
+      tileCanvas.height = tile;
+    }
     ctx.clearRect(0, 0, S, S);
     for (let r = 0; r < 3; r++) {
       for (let c = 0; c < 3; c++) {
-        ctx.drawImage(offscreenBase, c * tile, r * tile, tile, tile);
+        window.StoneEngine._tileCtx = { r, c, cols: 3, rows: 3 };
+        renderActiveSingle(tileCanvas, false);
+        ctx.drawImage(tileCanvas, c * tile, r * tile, tile, tile);
       }
     }
+    window.StoneEngine._tileCtx = null;
   } else {
+    window.StoneEngine._tileCtx = null;
     renderActiveSingle(main, state.view === "single");
   }
 }

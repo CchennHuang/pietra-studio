@@ -5,43 +5,59 @@
  */
 
 const STONES = [
-  // WHITE FAMILY (4 unique real scans)
-  { id: "bianco-carrara", name: "Bianco Carrara", zh: "卡拉拉白", origin: "Italy", category: "white", swatchColor: "#f2f0ec", src: "./assets/stones/rosso-levanto.jpg" },
-  { id: "volakas-white", name: "Volakas White", zh: "爵士白", origin: "Greece", category: "white", swatchColor: "#e9e9e9", src: "./assets/stones/real-volakas-white.jpg" },
-  { id: "thassos-white", name: "Thassos Crystal", zh: "雅士纯白", origin: "Greece", category: "white", swatchColor: "#e4e8ea", src: "./assets/stones/real-thassos-white.jpg" },
-  { id: "calacatta-viola", name: "Calacatta Cloud", zh: "云朵鱼肚白", origin: "Italy", category: "white", swatchColor: "#cdcac7", src: "./assets/stones/real-calacatta-viola.jpg" },
+  // WHITE FAMILY (6 unique real scans)
+  { id: "bianco-carrara", name: "Bianco Carrara", zh: "卡拉拉白", origin: "Italy", category: "white", swatchColor: "#bfc0bd", src: "./assets/stones/factory-bianco-carrara.jpg?v=81" },
+  { id: "volakas-white", name: "Volakas White", zh: "爵士白", origin: "Greece", category: "white", swatchColor: "#c5bfbc", src: "./assets/stones/factory-volakas-white.jpg?v=81" },
+  { id: "thassos-white", name: "Thassos Crystal", zh: "雅士纯白", origin: "Greece", category: "white", swatchColor: "#e4e8ea", src: "./assets/stones/real-thassos-white.jpg?v=81" },
+  { id: "calacatta-viola", name: "Calacatta Cloud", zh: "大花白", origin: "Italy", category: "white", swatchColor: "#b0afab", src: "./assets/stones/factory-calacatta-viola.jpg?v=81" },
+  { id: "calacatta-gold", name: "Calacatta Gold", zh: "鱼肚金", origin: "Italy", category: "white", swatchColor: "#b5aca1", src: "./assets/stones/factory-calacatta-gold.jpg?v=81" },
+  { id: "irish-grey", name: "Irish White", zh: "爱尔兰灰白", origin: "Natural Marble", category: "white", swatchColor: "#bebfbb", src: "./assets/stones/factory-irish-grey.jpg?v=81" },
+  { id: "winter-snow", name: "Winter Snow", zh: "寒江雪", origin: "Natural Marble", category: "white", swatchColor: "#cacac7", src: "./assets/stones/factory-winter-snow.jpg?v=81" },
 
-  // CREAM & BEIGE FAMILY (4 unique real scans)
-  { id: "calacatta-gold", name: "Calacatta Gold", zh: "鱼肚金", origin: "Italy", category: "white", swatchColor: "#ede8de", src: "./assets/stones/real-calacatta-gold.jpg" },
-  { id: "crema-marfil", name: "Crema Marfil", zh: "西班牙米黄", origin: "Spain", category: "beige", swatchColor: "#d9c7b2", src: "./assets/stones/real-crema-marfil.jpg" },
-  { id: "roman-travertine", name: "Roman Travertine", zh: "罗马洞石", origin: "Italy", category: "beige", swatchColor: "#a59881", src: "./assets/stones/roman-travertine.jpg" },
-  { id: "botticino", name: "Botticino Classico", zh: "经典旧米黄", origin: "Italy", category: "beige", swatchColor: "#907b6a", src: "./assets/stones/real-botticino.jpg" },
+  // CREAM & BEIGE FAMILY (5 unique real scans)
+  { id: "crema-marfil", name: "Champagne Rose", zh: "香槟玫瑰", origin: "Natural Marble", category: "beige", swatchColor: "#a6957c", src: "./assets/stones/factory-crema-marfil.jpg?v=81" },
+  { id: "roman-travertine", name: "Roman Travertine", zh: "罗马灰洞石", origin: "Natural Travertine", category: "beige", swatchColor: "#b4a382", src: "./assets/stones/factory-roman-travertine.jpg?v=81" },
+  { id: "botticino", name: "Botticino Classico", zh: "卡慕暖米", origin: "Italy", category: "beige", swatchColor: "#8b7e6e", src: "./assets/stones/factory-botticino.jpg?v=81" },
+  { id: "castro-grey", name: "Castro Sand", zh: "卡索米灰", origin: "Natural Marble", category: "beige", swatchColor: "#b6afa7", src: "./assets/stones/factory-castro-grey.jpg?v=81" },
+  { id: "cloud-silk", name: "Cloud Silk", zh: "水云纱", origin: "Natural Marble", category: "beige", swatchColor: "#a8a290", src: "./assets/stones/factory-cloud-silk.jpg?v=81" },
 
-  // GREY FAMILY (3 unique real scans)
-  { id: "silver-onyx", name: "Silver Wave", zh: "银波山水灰", origin: "Iran / China", category: "grey", swatchColor: "#9f9990", src: "./assets/stones/amber-onyx.jpg" },
-  { id: "light-emperador", name: "Taupe Marble", zh: "暖灰啡网", origin: "Spain", category: "grey", swatchColor: "#8e847a", src: "./assets/stones/real-light-emperador.jpg" },
-  { id: "pietra-grey", name: "Pietra Grey", zh: "云多拉灰", origin: "Iran", category: "grey", swatchColor: "#3d3e3d", src: "./assets/stones/nero-marquina.jpg" },
+  // GREY FAMILY (8 unique real scans)
+  { id: "silver-onyx", name: "Silver Wave", zh: "烟雨江南", origin: "Natural Marble", category: "grey", swatchColor: "#a6a6a0", src: "./assets/stones/factory-silver-onyx.jpg?v=81" },
+  { id: "light-emperador", name: "Babylon Grey", zh: "巴比伦灰", origin: "Natural Marble", category: "grey", swatchColor: "#948c80", src: "./assets/stones/factory-light-emperador.jpg?v=81" },
+  { id: "calacatta-grey", name: "Calacatta Grey", zh: "鱼肚灰", origin: "Natural Marble", category: "grey", swatchColor: "#9da09d", src: "./assets/stones/factory-calacatta-grey.jpg?v=81" },
+  { id: "phantom-grey", name: "Phantom Grey", zh: "幻影灰", origin: "Natural Marble", category: "grey", swatchColor: "#a4a19d", src: "./assets/stones/factory-phantom-grey.jpg?v=81" },
+  { id: "interstellar-grey", name: "Interstellar Grey", zh: "星际灰", origin: "Natural Marble", category: "grey", swatchColor: "#979395", src: "./assets/stones/factory-interstellar-grey.jpg?v=81" },
+  { id: "norway-wood", name: "Norway Wood", zh: "挪威木纹", origin: "Natural Marble", category: "grey", swatchColor: "#8f897d", src: "./assets/stones/factory-norway-wood.jpg?v=81" },
+  { id: "glacier-grey", name: "Glacier Grey", zh: "臻冰灰", origin: "Natural Marble", category: "grey", swatchColor: "#7b746d", src: "./assets/stones/factory-glacier-grey.jpg?v=81" },
+  { id: "pietra-grey", name: "Pietra Grey", zh: "莫奈深灰", origin: "Iran", category: "grey", swatchColor: "#3c3d39", src: "./assets/stones/factory-pietra-grey.jpg?v=81" },
 
-  // DARK FAMILY (3 unique real scans)
-  { id: "warm-emperador", name: "Dark Emperador", zh: "深啡网", origin: "Spain", category: "dark", swatchColor: "#715437", src: "./assets/stones/bardiglio-grey.jpg" },
-  { id: "nero-marquina", name: "Nero Marquina", zh: "黑白根", origin: "Spain / China", category: "dark", swatchColor: "#242224", src: "./assets/stones/dark-emperador.jpg" },
-  { id: "nero-assoluto", name: "Nero Assoluto", zh: "极夜黑石", origin: "Italy / India", category: "dark", swatchColor: "#191919", src: "./assets/stones/carrara-white.jpg" },
+  // DARK FAMILY (5 unique real scans)
+  { id: "warm-emperador", name: "Van Gogh Brown", zh: "梵高棕", origin: "Natural Marble", category: "dark", swatchColor: "#a09080", src: "./assets/stones/factory-warm-emperador.jpg?v=81" },
+  { id: "napoleon-black", name: "Napoleon Black", zh: "拿破仑黑", origin: "France / Natural Marble", category: "dark", swatchColor: "#73736f", src: "./assets/stones/factory-napoleon-black.jpg?v=81" },
+  { id: "versace-black", name: "Versace Black", zh: "范思哲黑", origin: "Natural Marble", category: "dark", swatchColor: "#524f4d", src: "./assets/stones/factory-versace-black.jpg?v=81" },
+  { id: "nero-marquina", name: "Nero Marquina", zh: "古奇黑", origin: "Spain / China", category: "dark", swatchColor: "#31312e", src: "./assets/stones/factory-nero-marquina.jpg?v=81" },
+  { id: "nero-assoluto", name: "American Black", zh: "美国黑", origin: "Natural Marble", category: "dark", swatchColor: "#30342f", src: "./assets/stones/factory-nero-assoluto.jpg?v=81" },
 
-  // GREEN FAMILY (3 100% distinct real photographed green marble slabs!)
-  { id: "ming-green", name: "Ming Green", zh: "丹东浅绿", origin: "Natural Marble", category: "green", swatchColor: "#9eb369", src: "./assets/stones/real-ming-green.jpg" },
-  { id: "verde-alpi", name: "Verde Alpi", zh: "阿尔卑斯绿", origin: "Aosta, Italy", category: "green", swatchColor: "#4f685a", src: "./assets/stones/real-verde-alpi.jpg" },
-  { id: "prada-green", name: "Prada Green", zh: "普拉达深绿", origin: "Aosta, Italy", category: "green", swatchColor: "#2d3f35", src: "./assets/stones/real-prada-green.jpg" },
+  // GREEN FAMILY (4 unique real scans)
+  { id: "ming-green", name: "Royal Green", zh: "皇家绿", origin: "Natural Marble", category: "green", swatchColor: "#99a69e", src: "./assets/stones/factory-ming-green.jpg?v=81" },
+  { id: "bvlgari-jade", name: "Bvlgari Jade", zh: "宝格绿翡翠", origin: "Natural Marble", category: "green", swatchColor: "#9e9e8a", src: "./assets/stones/factory-bvlgari-jade.jpg?v=81" },
+  { id: "verde-alpi", name: "Verde Alpi", zh: "阿尔卑斯绿", origin: "Aosta, Italy", category: "green", swatchColor: "#4f685a", src: "./assets/stones/real-verde-alpi.jpg?v=81" },
+  { id: "prada-green", name: "Prada Green", zh: "普拉达深绿", origin: "Aosta, Italy", category: "green", swatchColor: "#2d3f35", src: "./assets/stones/real-prada-green.jpg?v=81" },
 
-  // EXOTIC COLOR FAMILY (5 unique real scans)
-  { id: "rosso-levanto", name: "Rosso Levanto", zh: "紫罗红", origin: "Liguria, Italy", category: "color", swatchColor: "#5e2c2a", src: "./assets/stones/real-rosso-levanto.jpg" },
-  { id: "giallo-siena", name: "Giallo Siena", zh: "锡耶纳金", origin: "Tuscany, Italy", category: "color", swatchColor: "#c98b3a", src: "./assets/stones/real-giallo-siena.jpg" },
-  { id: "blue-celeste", name: "Blue Celeste", zh: "天际蓝玉", origin: "Argentina", category: "color", swatchColor: "#afb6c9", src: "./assets/stones/crema-marfil.jpg" },
-  { id: "cipollino-wave", name: "Cipollino Blue", zh: "青金波纹", origin: "Italy", category: "color", swatchColor: "#757b7a", src: "./assets/stones/emerald-onyx.jpg" },
-  { id: "blue-marquina", name: "Blue Savanna", zh: "深海蓝灰", origin: "Italy", category: "color", swatchColor: "#575d63", src: "./assets/stones/real-blue-marquina.jpg" },
+  // EXOTIC COLOR FAMILY (8 unique real scans)
+  { id: "bvlgari-pink", name: "Bvlgari Pink", zh: "宝格丽粉", origin: "Natural Marble", category: "color", swatchColor: "#a39a88", src: "./assets/stones/factory-bvlgari-pink.jpg?v=81" },
+  { id: "red-silk", name: "Red Silk", zh: "红丝绸", origin: "Natural Marble", category: "color", swatchColor: "#93755c", src: "./assets/stones/factory-red-silk.jpg?v=81" },
+  { id: "rosewood-vein", name: "Rosewood Vein", zh: "红檀木纹", origin: "Natural Marble", category: "color", swatchColor: "#975740", src: "./assets/stones/factory-rosewood-vein.jpg?v=81" },
+  { id: "red-travertine", name: "Red Travertine", zh: "红洞石", origin: "Natural Travertine", category: "color", swatchColor: "#ae6f52", src: "./assets/stones/factory-red-travertine.jpg?v=81" },
+  { id: "rosso-levanto", name: "French Red", zh: "法国红", origin: "Natural Marble", category: "color", swatchColor: "#37322e", src: "./assets/stones/factory-rosso-levanto.jpg?v=81" },
+  { id: "giallo-siena", name: "Van Gogh Gold", zh: "梵高黄", origin: "Natural Marble", category: "color", swatchColor: "#b6aea1", src: "./assets/stones/factory-giallo-siena.jpg?v=81" },
+  { id: "blue-celeste", name: "Blue Celeste", zh: "天际蓝玉", origin: "Argentina", category: "color", swatchColor: "#afb6c9", src: "./assets/stones/crema-marfil.jpg?v=81" },
+  { id: "cipollino-wave", name: "Shangri-La Grey", zh: "香格里拉灰", origin: "Natural Marble", category: "color", swatchColor: "#767570", src: "./assets/stones/factory-cipollino-wave.jpg?v=81" },
+  { id: "blue-marquina", name: "Starry Night", zh: "梦幻星空", origin: "Natural Marble", category: "color", swatchColor: "#474742", src: "./assets/stones/factory-blue-marquina.jpg?v=81" },
 
-  // ARCHITECTURAL METALS (2)
-  { id: "brushed-brass", name: "Brushed Brass", zh: "拉丝香槟黄铜", origin: "Architectural Alloy", category: "metal", swatchColor: "#c2a571", isMetal: true, metalType: "brass", src: "" },
-  { id: "brushed-bronze", name: "Brushed Bronze", zh: "拉丝深古铜", origin: "Architectural Alloy", category: "metal", swatchColor: "#5e4a35", isMetal: true, metalType: "bronze", src: "" },
+  // ARCHITECTURAL METALS (2 real micro-brushed metal textures)
+  { id: "brushed-brass", name: "Brushed Brass", zh: "拉丝香槟黄铜", origin: "Architectural Alloy", category: "metal", swatchColor: "#bfa26b", src: "./assets/stones/factory-brushed-brass.jpg?v=81" },
+  { id: "brushed-bronze", name: "Brushed Bronze", zh: "拉丝深古铜", origin: "Architectural Alloy", category: "metal", swatchColor: "#4f3e27", src: "./assets/stones/factory-brushed-bronze.jpg?v=81" },
 ];
 
 const slabCanvases = new Map();
@@ -113,16 +129,8 @@ function buildBookmatchCanvas(srcCanvas) {
 }
 
 function preloadAllStones() {
-  ["brushed-brass", "brushed-bronze"].forEach((id) => {
-    const st = getStoneById(id);
-    const full = buildRealisticMetalCanvas(768, st.metalType);
-    slabCanvases.set(id, full);
-    bookmatchCanvases.set(id, full);
-    st.src = buildRealisticMetalCanvas(128, st.metalType).toDataURL("image/jpeg", 0.92);
-  });
-
   return Promise.all(
-    STONES.filter((s) => !s.isMetal).map(
+    STONES.map(
       (stone) =>
         new Promise((resolve) => {
           const img = new Image();
@@ -147,6 +155,27 @@ function preloadAllStones() {
 }
 
 function getContinuousFill(ctx, stoneId, canvasSize, bookmatch = false) {
+  const tileCtx = window.StoneEngine && window.StoneEngine._tileCtx;
+  if (tileCtx) {
+    // Continuous mode: use true non-mirrored wide-feathered seamless slabCanvases
+    // -> ZERO mirror triangles/bowties, ZERO grid seam lines, ZERO dark/light patches!
+    // Bookmatch mode: use 4-way symmetric bookmatchCanvases only when user explicitly chooses Bookmatch.
+    const { r, c } = tileCtx;
+    const src = bookmatch ? (bookmatchCanvases.get(stoneId) || slabCanvases.get(stoneId)) : slabCanvases.get(stoneId);
+    if (!src) return getStoneById(stoneId).swatchColor;
+    const pat = ctx.createPattern(src, "repeat");
+    if (pat && pat.setTransform) {
+      const m = new DOMMatrix();
+      const scale = canvasSize / src.width;
+      if (!bookmatch) {
+        m.translateSelf(-c * canvasSize, -r * canvasSize);
+      }
+      m.scaleSelf(scale, scale);
+      pat.setTransform(m);
+    }
+    return pat;
+  }
+
   let map = ctxPatternCache.get(ctx);
   if (!map) {
     map = new Map();
@@ -174,4 +203,5 @@ window.StoneEngine = {
   getStoneById,
   preloadAllStones,
   getContinuousFill,
+  _tileCtx: null,
 };
