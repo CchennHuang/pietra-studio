@@ -33,7 +33,7 @@ const STONES = [
 
   // DARK FAMILY (5 unique real scans)
   { id: "warm-emperador", name: "Van Gogh Brown", zh: "梵高棕", origin: "Natural Marble", category: "dark", swatchColor: "#a09080", src: "./assets/stones/factory-warm-emperador.jpg?v=81" },
-  { id: "napoleon-black", name: "Napoleon Black", zh: "拿破仑黑", origin: "France / Natural Marble", category: "dark", swatchColor: "#73736f", src: "./assets/stones/factory-napoleon-black.jpg?v=81" },
+  { id: "napoleon-black", name: "Napoleon Black", zh: "拿破仑黑", origin: "France / Natural Marble", category: "dark", swatchColor: "#73736f", src: "./assets/stones/factory-napoleon-black.jpg?v=86" },
   { id: "versace-black", name: "Versace Black", zh: "范思哲黑", origin: "Natural Marble", category: "dark", swatchColor: "#524f4d", src: "./assets/stones/factory-versace-black.jpg?v=81" },
   { id: "nero-marquina", name: "Nero Marquina", zh: "古奇黑", origin: "Spain / China", category: "dark", swatchColor: "#31312e", src: "./assets/stones/factory-nero-marquina.jpg?v=81" },
   { id: "nero-assoluto", name: "American Black", zh: "美国黑", origin: "Natural Marble", category: "dark", swatchColor: "#30342f", src: "./assets/stones/factory-nero-assoluto.jpg?v=81" },
