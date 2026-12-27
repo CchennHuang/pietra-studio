@@ -23,6 +23,7 @@
 
     forms: {
       endpoint: "https://forms.inlayist.com/lead",
+      fallbackEndpoint: "https://inlayist-forms.cyhuangdesign.workers.dev/lead",
       siteKey: "0x4AAAAAAHEJy5YadTwHV3w5", // Public Turnstile site key.
     },
 

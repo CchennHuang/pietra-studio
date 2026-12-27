@@ -1712,6 +1712,7 @@ function leadFallback(form, reason) {
     email: ["The email service could not confirm delivery. Your entries are still here. Retry later", "邮件服务未确认送达，已保留填写内容。请稍后重试"],
     receipt: ["No delivery receipt received. Check before retrying", "没有收到发信回执，请先核对收件情况"],
     timeout: ["Submission timed out. Your entries are still here. Retry later", "提交超时，已保留填写内容。请稍后重试"],
+    offline: ["Form not sent. Unable to connect. Retry later", "无法连接表单服务，尚未发送。请稍后重试"],
     network: ["Connection lost. We could not confirm delivery. Check your connection", "无法连接表单服务，未能确认送达。请检查网络"],
   };
   const zh = state.lang === "zh";
@@ -1759,6 +1760,24 @@ async function prepareLead(id) {
   }
 }
 
+// Probe without a token, contact details or design URL. Never replay a POST.
+async function chooseLeadEndpoint() {
+  const { endpoint, fallbackEndpoint } = CFG.forms;
+  if (!fallbackEndpoint) return endpoint;
+  for (const target of [endpoint, fallbackEndpoint]) {
+    try {
+      const response = await fetch(new URL("/health", target), {
+        cache: "no-store", credentials: "omit", redirect: "error",
+        referrerPolicy: "no-referrer", signal: AbortSignal.timeout(5000),
+      });
+      if (response.ok && (await response.json()).ready === true) return target;
+    } catch {
+      // An unreachable origin is safe to skip before any submission is made.
+    }
+  }
+  return null;
+}
+
 async function sendLead(form, payload) {
   const button = form.querySelector('[type="submit"]');
   if (button.disabled) return false;
@@ -1772,7 +1791,7 @@ async function sendLead(form, payload) {
   inputs.forEach(input => { input.readOnly = true; });
   const status = form.querySelector(".lead-status");
   const controller = new AbortController();
-  let token, slowTimer, deadline;
+  let token, slowTimer, deadline, attempted = false;
   try {
     token = window.turnstile.getResponse(form.widget);
     if (!token) {
@@ -1785,14 +1804,24 @@ async function sendLead(form, payload) {
     slowTimer = setInterval(() => {
       const seconds = Math.floor((Date.now() - started) / 1000);
       if (seconds < 3) return;
+      if (!attempted) {
+        showLeadStatus(form, state.lang === "zh" ? "正在连接，尚未发送…" : "Connecting. Your form hasn’t been sent yet…", "waiting");
+        return;
+      }
       showLeadStatus(form, state.lang === "zh"
         ? `正在等待邮件服务确认（已等 ${seconds} 秒）。请勿重复提交，超时后会保留填写内容。`
         : `Waiting for confirmation (${seconds}s). Please don’t submit again. Your entries will stay here if this times out.`, "waiting");
     }, 3000);
+    const endpoint = await chooseLeadEndpoint();
+    if (!endpoint) {
+      leadFallback(form, "offline");
+      return false;
+    }
     deadline = setTimeout(() => controller.abort(), 45000);
     const shareUrl = new URL(location.pathname, location.origin);
     shareUrl.searchParams.set("d", serializeDesignForUrl());
-    const response = await fetch(CFG.forms.endpoint, {
+    attempted = true;
+    const response = await fetch(endpoint, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...payload, shareUrl: shareUrl.href, token }),
       signal: controller.signal, redirect: "error", referrerPolicy: "no-referrer",
@@ -1814,7 +1843,7 @@ async function sendLead(form, payload) {
     clearTimeout(deadline);
     inputs.forEach(input => { input.readOnly = false; });
     button.disabled = false;
-    if (token) {
+    if (attempted && token) {
       try { window.turnstile.reset(form.widget); }
       catch { form.widget = null; }
     }
