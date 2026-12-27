@@ -1698,17 +1698,26 @@ function showLeadStatus(form, message, kind) {
   if (kind !== "waiting") status.scrollIntoView({ block: "nearest" });
 }
 
-function leadFallback(form, pending = false, timeout = false) {
+function leadFallback(form, reason) {
   if (form.classList.contains("lead-complete")) return;
   const status = form.querySelector(".lead-status");
+  const messages = {
+    widget: ["Verification could not load. Retry", "验证组件加载失败，请重试"],
+    challenge: ["Complete verification and submit again", "请完成人机验证后重新提交"],
+    expired: ["Verification expired. Verify again", "验证已过期，请重新验证"],
+    verify: ["Verification service unavailable. Retry shortly", "验证服务暂不可用，请稍后重试"],
+    details: ["Check your email and required fields", "请检查邮箱及必填项"],
+    body: ["We could not read the design. Reload the page and retry", "无法读取设计，请刷新页面重试"],
+    service: ["The form service is unavailable. Retry later", "表单服务暂不可用，请稍后再试"],
+    email: ["The email service could not confirm delivery. Your entries are still here. Retry later", "邮件服务未确认送达，已保留填写内容。请稍后重试"],
+    receipt: ["No delivery receipt received. Check before retrying", "没有收到发信回执，请先核对收件情况"],
+    timeout: ["Submission timed out. Your entries are still here. Retry later", "提交超时，已保留填写内容。请稍后重试"],
+    network: ["Connection lost. We could not confirm delivery. Check your connection", "无法连接表单服务，未能确认送达。请检查网络"],
+  };
   const zh = state.lang === "zh";
-  status.dataset.pending = String(pending);
-  const message = pending
-    ? (zh ? "请完成验证后重试，或直接发邮件至 " : "Complete verification and retry, or email ")
-    : timeout
-      ? (zh ? "提交超时，未能确认送达。已保留填写内容，请稍后重试或发邮件至 " : "Submission timed out. Delivery is unconfirmed. Your entries are still here. Retry later or email ")
-      : (zh ? "未能确认提交。请重试，或直接发邮件至 " : "Submission unconfirmed. Retry or email ");
-  showLeadStatus(form, message, "error");
+  const [en, cn] = Object.hasOwn(messages, reason) ? messages[reason] : messages.service;
+  status.dataset.pending = String(["widget", "challenge", "expired"].includes(reason));
+  showLeadStatus(form, zh ? cn + "，或发邮件至 " : en + " or email ", "error");
   const link = document.createElement("a");
   link.textContent = "hello@inlayist.com";
   link.href = "mailto:" + link.textContent;
@@ -1734,11 +1743,17 @@ async function prepareLead(id) {
         const status = form.querySelector(".lead-status");
         if (status.dataset.pending === "true") status.textContent = "";
       },
-      "error-callback": () => { leadFallback(form); return true; },
-      "expired-callback": () => leadFallback(form, true),
+      "error-callback": () => {
+        const status = form.querySelector(".lead-status");
+        if (!status.textContent || status.dataset.pending === "true") leadFallback(form, "widget");
+        return true;
+      },
+      "expired-callback": () => {
+        if (!form.querySelector(".lead-status").textContent) leadFallback(form, "expired");
+      },
     });
   } catch {
-    leadFallback(form);
+    leadFallback(form, "widget");
   } finally {
     form.loadingWidget = false;
   }
@@ -1748,7 +1763,7 @@ async function sendLead(form, payload) {
   const button = form.querySelector('[type="submit"]');
   if (button.disabled) return false;
   if (form.widget == null) {
-    leadFallback(form, !!CFG.forms?.siteKey);
+    leadFallback(form, form.loadingWidget ? "challenge" : "widget");
     prepareLead(form.id);
     return false;
   }
@@ -1761,7 +1776,7 @@ async function sendLead(form, payload) {
   try {
     token = window.turnstile.getResponse(form.widget);
     if (!token) {
-      leadFallback(form, true);
+      leadFallback(form, "challenge");
       return false;
     }
     status.dataset.pending = "false";
@@ -1782,16 +1797,17 @@ async function sendLead(form, payload) {
       body: JSON.stringify({ ...payload, shareUrl: shareUrl.href, token }),
       signal: controller.signal, redirect: "error", referrerPolicy: "no-referrer",
     });
-    if (response.status === 504) {
-      leadFallback(form, false, true);
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result?.ok !== true) {
+      const reason = result?.reason || ({400:"details",403:"challenge",502:"email",504:"timeout"})[response.status];
+      leadFallback(form, reason === "context" ? "verify" : reason);
       return false;
     }
-    if (!response.ok || (await response.json()).ok !== true) throw Error();
     form.reset();
     form.classList.add("lead-complete");
     return true;
   } catch {
-    leadFallback(form, false, controller.signal.aborted);
+    leadFallback(form, controller.signal.aborted ? "timeout" : "network");
     return false;
   } finally {
     clearInterval(slowTimer);
