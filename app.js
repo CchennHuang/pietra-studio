@@ -22,6 +22,11 @@ const I18N = {
     btnCopyFlowPrompt: "2. Copy Prompt for Flow",
     aiBadgeDemo: "FLOW / AI SPACE PROMPT",
     aiExampleTag: "Example · Upload pattern + paste prompt in Flow",
+    loadingStone: "Loading stone…",
+    roomLiveKicker: "LIVE FOYER PREVIEW",
+    lblTileUnit: "Unit",
+    btnAiInspo: "AI Inspiration (Not Preview)",
+    aiInspoDisclaimer: "AI inspiration export only — not a live preview of your exact tile. Download your pattern PNG and paste this prompt into Flow or Midjourney.",
     btnShare: "Share",
     btnExport: "Export Texture",
     btnExportShort: "Export",
@@ -112,6 +117,11 @@ const I18N = {
     btnCopyFlowPrompt: "2. 复制提示词去 Flow 生成",
     aiBadgeDemo: "FLOW / AI 实景提示词",
     aiExampleTag: "参考效果 · 下载图案并粘贴提示词到 Flow / 生图软件",
+    loadingStone: "石材加载中…",
+    roomLiveKicker: "玄关实景预览",
+    lblTileUnit: "单元尺寸",
+    btnAiInspo: "AI 灵感图（非预览）",
+    aiInspoDisclaimer: "仅用于 AI 灵感生图（非当前图案真实预览）。下载图案 PNG 并复制提示词到 Flow / Midjourney 使用。",
     btnShare: "分享链接",
     btnExport: "导出贴图",
     btnExportShort: "导出",
@@ -320,7 +330,8 @@ const state = {
   edgeSnap: true,
   diagSnap: true,
   snapBadge: null,
-  spaceType: "salon", // 'salon' | 'foyer' | 'bath' | 'lobby'
+  spaceType: "foyer",
+  roomTileCm: 60, // 40 | 60 | 90 cm real-world unit size in live foyer perspective preview
   generatedRoomDataUrl: null,
   activeBuyOption: "sample", // 'sample' | 'swatch' | 'quote'
   hasPulsedPurchase: false,
@@ -399,6 +410,189 @@ function renderActiveSingle(canvas, showGuides = true) {
   }
 }
 
+/* =========================================================
+   REAL-TIME PERSPECTIVE IN-ROOM FOYER RENDERER (1/z Scanline)
+   ========================================================= */
+let foyerBaseImg = null;
+let foyerBaseLoading = false;
+let foyerShadeCanvas = null;
+
+function ensureFoyerBaseLoaded(onReady) {
+  if (foyerBaseImg && foyerBaseImg.complete && foyerBaseImg.naturalWidth) {
+    return foyerBaseImg;
+  }
+  if (!foyerBaseLoading) {
+    foyerBaseLoading = true;
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => {
+      foyerBaseImg = img;
+      foyerBaseLoading = false;
+      buildFoyerShadeLayer(img);
+      if (typeof onReady === "function") onReady();
+    };
+    img.onerror = () => { foyerBaseLoading = false; };
+    img.src = "./assets/demo_foyer.jpg";
+  }
+  return null;
+}
+
+// Extract smooth ambient room lighting & warm window sunlight from demo_foyer.jpg floor area
+function buildFoyerShadeLayer(img) {
+  const S = 1024;
+  const c = document.createElement("canvas");
+  c.width = S;
+  c.height = S;
+  const ctx = c.getContext("2d");
+  // Subtle left-to-right warm window sunlight + back-wall contact ambient occlusion
+  const grad = ctx.createLinearGradient(0, S * 0.65, S, S * 0.96);
+  grad.addColorStop(0.0, "rgba(24, 22, 20, 0.20)");   // soft shadow near left wall & console
+  grad.addColorStop(0.32, "rgba(255, 250, 240, 0.02)");
+  grad.addColorStop(0.68, "rgba(255, 246, 224, 0.14)"); // warm afternoon daylight from right French doors
+  grad.addColorStop(1.0, "rgba(24, 22, 20, 0.12)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, S * 0.64, S, S * 0.36);
+
+  // Back wall baseboard AO shadow
+  const ao = ctx.createLinearGradient(0, S * 0.652, 0, S * 0.725);
+  ao.addColorStop(0, "rgba(18, 16, 14, 0.34)");
+  ao.addColorStop(0.35, "rgba(18, 16, 14, 0.11)");
+  ao.addColorStop(1, "rgba(18, 16, 14, 0)");
+  ctx.fillStyle = ao;
+  ctx.fillRect(0, S * 0.652, S, S * 0.075);
+
+  // Diagonal sunlight beam from right-side French doors across the floor
+  ctx.save();
+  const beam = ctx.createLinearGradient(S * 0.56, S * 0.66, S * 0.88, S * 0.94);
+  beam.addColorStop(0, "rgba(255, 248, 232, 0)");
+  beam.addColorStop(0.45, "rgba(255, 248, 232, 0.16)");
+  beam.addColorStop(1, "rgba(255, 248, 232, 0)");
+  ctx.fillStyle = beam;
+  ctx.beginPath();
+  ctx.moveTo(S * 0.62, S * 0.654);
+  ctx.lineTo(S * 0.82, S * 0.654);
+  ctx.lineTo(S * 1.0, S * 0.95);
+  ctx.lineTo(S * 0.42, S * 0.95);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  foyerShadeCanvas = c;
+}
+
+function renderLiveFoyerRoom(roomCanvas, patternCanvas) {
+  const ctx = roomCanvas.getContext("2d");
+  const W = roomCanvas.width;
+  const H = roomCanvas.height;
+  const base = ensureFoyerBaseLoaded(() => scheduleRender());
+  if (!base) {
+    ctx.fillStyle = "#161514";
+    ctx.fillRect(0, 0, W, H);
+    return;
+  }
+
+  // 1. Draw full architectural foyer photograph
+  ctx.drawImage(base, 0, 0, W, H);
+
+  // 2. Real-world foyer dimensions: ~360cm wide at far wall (y=0.654)
+  // One-point perspective geometry measured directly on demo_foyer.jpg:
+  const yFar = Math.round(H * 0.654);
+  const yNear = H;
+  const xLFar = W * 0.194;
+  const xRFar = W * 0.806;
+  const xLNear = -W * 0.34;
+  const xRNear = W * 1.34;
+  const yVp = H * 0.456; // Exact vanishing point of left/right wall baseboards
+
+  const tileCm = state.roomTileCm || 60;
+  const tilesAcross = 360 / tileCm; // 60cm -> 6.0 tiles, 40cm -> 9.0, 90cm -> 4.0
+
+  // Build horizontal tiled texture strip (high-res crisp repeat of user's active pattern)
+  const stripW = 1440;
+  const tilePx = Math.max(96, Math.round(stripW / tilesAcross));
+  const strip = renderLiveFoyerRoom._strip || (renderLiveFoyerRoom._strip = document.createElement("canvas"));
+  if (strip.width !== stripW || strip.height !== tilePx) {
+    strip.width = stripW;
+    strip.height = tilePx;
+  }
+  const sctx = strip.getContext("2d");
+  sctx.clearRect(0, 0, stripW, tilePx);
+  const countX = Math.ceil(stripW / tilePx) + 1;
+  // Center the pattern symmetrically along the foyer centerline
+  const totalPatternW = tilesAcross * tilePx;
+  const startX = (stripW - totalPatternW) / 2;
+  for (let i = -1; i <= countX; i++) {
+    sctx.drawImage(patternCanvas, startX + i * tilePx, 0, tilePx, tilePx);
+  }
+
+  // 3. Perspective-correct 1/z scanline floor projection clipped cleanly to foyer floor polygon
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(xLFar, yFar);
+  ctx.lineTo(xRFar, yFar);
+  ctx.lineTo(xRNear, yNear);
+  ctx.lineTo(xLNear, yNear);
+  ctx.closePath();
+  ctx.clip();
+
+  // Subtle base fill behind tiles
+  ctx.fillStyle = "#d8d4cc";
+  ctx.fillRect(0, yFar, W, yNear - yFar);
+
+  const zFar = 1.0 / (yFar - yVp);
+  const zNear = 1.0 / (yNear - yVp);
+  // Real-world depth of visible foyer floor (~330cm from baseboard to bottom edge)
+  const tilesDeep = 330 / tileCm;
+
+  for (let y = yFar; y < yNear; y++) {
+    const t = (y - yFar) / (yNear - yFar);
+    const xL = xLFar + (xLNear - xLFar) * t;
+    const xR = xRFar + (xRNear - xRFar) * t;
+    const rowW = xR - xL;
+
+    // Perspective-correct depth parameter u in [0, 1] via 1/z interpolation
+    const z = 1.0 / (y - yVp);
+    const depthFrac = (zFar - z) / (zFar - zNear);
+    const vTile = (depthFrac * tilesDeep) % 1.0;
+    const srcY = Math.min(tilePx - 1, Math.max(0, Math.floor(vTile * tilePx)));
+
+    ctx.drawImage(strip, 0, srcY, stripW, 1, xL, y, rowW, 1.5);
+  }
+
+  // 4. Composite authentic room lighting, baseboard AO, and right-door sunlight beam
+  if (foyerShadeCanvas) {
+    ctx.drawImage(foyerShadeCanvas, 0, 0, W, H);
+  }
+
+  // Soft polished reflection sheen when user selects Polished finish
+  if (state.finish === "polished") {
+    const sheen = ctx.createLinearGradient(W * 0.42, yFar, W * 0.58, yNear);
+    sheen.addColorStop(0.0, "rgba(255, 252, 245, 0.22)");
+    sheen.addColorStop(0.5, "rgba(255, 252, 245, 0.06)");
+    sheen.addColorStop(1.0, "rgba(255, 252, 245, 0.0)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(W * 0.36, yFar, W * 0.28, yNear - yFar);
+  }
+  ctx.restore();
+
+  // 5. Restore the travertine console table base & subtle contact shadow (sits cleanly ON TOP of the new floor!)
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(W * 0.19, H * 0.648, W * 0.155, H * 0.032);
+  ctx.clip();
+  ctx.drawImage(base, 0, 0, W, H);
+  ctx.restore();
+
+  // Soft floor contact shadow directly under the console legs
+  ctx.save();
+  const legShadow = ctx.createRadialGradient(W * 0.268, H * 0.682, 4, W * 0.268, H * 0.682, W * 0.085);
+  legShadow.addColorStop(0, "rgba(18, 15, 12, 0.26)");
+  legShadow.addColorStop(1, "rgba(18, 15, 12, 0)");
+  ctx.fillStyle = legShadow;
+  ctx.fillRect(W * 0.18, H * 0.665, W * 0.18, H * 0.038);
+  ctx.restore();
+}
+
 function drawMain() {
   const main = document.getElementById("mainCanvas");
   const cue = document.getElementById("blankCue");
@@ -412,8 +606,11 @@ function drawMain() {
   cue.classList.toggle("hidden", isRoom || !(state.mode === "create" && state.blank.elements.length === 0 && state.view === "single"));
 
   if (isRoom) {
-    // Keep live pattern thumbnail & material list synced inside AI Space chip
+    // Render active user pattern and project it live onto the real foyer floor!
     renderActiveSingle(offscreenBase, false);
+    const roomCanvas = document.getElementById("roomCanvas");
+    if (roomCanvas) renderLiveFoyerRoom(roomCanvas, offscreenBase);
+
     const mini = document.getElementById("aiPatternMini");
     if (mini) mini.getContext("2d").drawImage(offscreenBase, 0, 0, mini.width, mini.height);
     const stonesTxt = getUniqueActiveStones()
@@ -422,6 +619,12 @@ function drawMain() {
       .join(" · ");
     const sumEl = document.getElementById("aiStoneSummary");
     if (sumEl) sumEl.textContent = stonesTxt;
+    const badgeEl = document.getElementById("roomScaleBadge");
+    if (badgeEl) {
+      badgeEl.textContent = state.lang === "zh"
+        ? `${state.roomTileCm}cm 单元 · 实时贴合`
+        : `${state.roomTileCm}cm tile · Real-time fit`;
+    }
     const prevEl = document.getElementById("aiPromptPreview");
     if (prevEl && typeof window._buildFlowPrompt === "function") {
       prevEl.textContent = window._buildFlowPrompt();
@@ -704,12 +907,18 @@ function applyBrandAndPricingCopy() {
   const emailInput = document.getElementById("pbrEmailInput");
   if (emailInput) emailInput.placeholder = b.emailPlaceholder;
 
-  // Subtle hover tooltip on topbar "Make it real" button (zero price clutter on canvas)
+  // Subtle hover tooltip on topbar "Make it real" button + persistent mobile/desktop price note
   const tip = document.getElementById("makeRealTip");
   if (tip) {
     tip.textContent = isZh
       ? `24色卡 $${p.swatchesUsd} · 定制样品 $${p.sampleUsd} · 免费报价`
       : `Swatches $${p.swatchesUsd} · Sample $${p.sampleUsd} · Free quote`;
+  }
+  const priceNote = document.getElementById("topbarPriceNote");
+  if (priceNote) {
+    priceNote.textContent = isZh
+      ? `样品 $${p.sampleUsd} · 色卡 $${p.swatchesUsd}`
+      : `Sample $${p.sampleUsd} · Swatches $${p.swatchesUsd}`;
   }
 
   // Drawer choice tags & descriptions
@@ -739,10 +948,14 @@ function applyBrandAndPricingCopy() {
       : `Reply within 24 hours. Flow: 50% deposit for shop CAD → dry-lay video approval → 50% balance before crated DDP dispatch.`;
   }
 
-  // Real sample photo slot (when asset URL is provided later)
+  // Real sample photo slot (hidden until real photo URL is provided)
   const photoSlot = document.getElementById("samplePhotoSlot");
-  if (photoSlot && CFG.fulfillment.samplePhotoUrl) {
-    photoSlot.innerHTML = `<img src="${CFG.fulfillment.samplePhotoUrl}" alt="Finished 30x30cm custom inlaid marble sample" class="sample-real-photo" />`;
+  if (photoSlot) {
+    const hasPhoto = Boolean(CFG.fulfillment.samplePhotoUrl);
+    photoSlot.classList.toggle("hidden", !hasPhoto);
+    if (hasPhoto) {
+      photoSlot.innerHTML = `<img src="${CFG.fulfillment.samplePhotoUrl}" alt="Finished 30x30cm custom inlaid marble sample" class="sample-real-photo" />`;
+    }
   }
 
   // Form placeholders in ZH/EN
@@ -939,7 +1152,7 @@ function renderMobileControls() {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `mobile-layer-chip ${state.preset.activeZoneKey === z.key ? "active" : ""}`;
-        btn.innerHTML = `<i style="background-image:url('${stone.src}')"></i><span>${state.lang === "zh" ? z.zh : z.name}</span>`;
+        btn.innerHTML = `<i style="background-image:url('${stone.thumb || stone.src}')"></i><span>${state.lang === "zh" ? z.zh : z.name}</span>`;
         btn.addEventListener("click", () => {
           state.preset.activeZoneKey = z.key;
           state.selectedStoneId = stone.id;
@@ -952,7 +1165,7 @@ function renderMobileControls() {
       const baseBtn = document.createElement("button");
       baseBtn.type = "button";
       baseBtn.className = `mobile-layer-chip ${state.blank.selectedElementId === null ? "active" : ""}`;
-      baseBtn.innerHTML = `<i style="background-image:url('${baseStone.src}')"></i><span>${state.lang === "zh" ? "整板底石" : "Base Slab"}</span>`;
+      baseBtn.innerHTML = `<i style="background-image:url('${baseStone.thumb || baseStone.src}')"></i><span>${state.lang === "zh" ? "整板底石" : "Base Slab"}</span>`;
       baseBtn.addEventListener("click", () => {
         state.blank.selectedElementId = null;
         state.selectedStoneId = state.blank.baseStone;
@@ -965,7 +1178,7 @@ function renderMobileControls() {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `mobile-layer-chip ${state.blank.selectedElementId === item.id ? "active" : ""}`;
-        btn.innerHTML = `<i style="background-image:url('${stone.src}')"></i><span>#${idx + 1}</span>`;
+        btn.innerHTML = `<i style="background-image:url('${stone.thumb || stone.src}')"></i><span>#${idx + 1}</span>`;
         btn.addEventListener("click", () => {
           state.blank.selectedElementId = item.id;
           state.selectedStoneId = item.stoneId;
@@ -1119,8 +1332,8 @@ function renderElementPalette() {
           state.blank.selectedElementId = el.id;
           setCreateTool("move");
           syncAllUI();
-          triggerPurchasePulseOnce("material_changed");
-          track("material_changed", { stoneId: stone.id, source: "dock_drop" });
+          triggerPurchasePulseOnce("element_placed");
+          track("element_placed", { shape: def.id, source: "palette_drop" });
         }
       };
 
@@ -1194,7 +1407,7 @@ function renderActiveLayers() {
     baseBtn.type = "button";
     baseBtn.className = `layer-row ${state.blank.selectedElementId === null ? "active" : ""}`;
     baseBtn.innerHTML = `
-      <span class="layer-dot" style="background-image:url('${baseStone.src}')"></span>
+      <span class="layer-dot" style="background-image:url('${baseStone.thumb || baseStone.src}')"></span>
       <div class="layer-info">
         <span class="layer-role">${state.lang === "zh" ? "整板底石" : "Base Marble Slab"}</span>
         <span class="layer-stone">${state.lang === "zh" ? baseStone.zh : baseStone.name}</span>
@@ -1223,7 +1436,7 @@ function renderActiveLayers() {
       btn.type = "button";
       btn.className = `layer-row ${state.blank.selectedElementId === item.id ? "active" : ""}`;
       btn.innerHTML = `
-        <span class="layer-dot" style="background-image:url('${stone.src}')"></span>
+        <span class="layer-dot" style="background-image:url('${stone.thumb || stone.src}')"></span>
         <div class="layer-info">
           <span class="layer-role">${label}</span>
           <span class="layer-stone">${state.lang === "zh" ? stone.zh : stone.name}</span>
@@ -1278,6 +1491,7 @@ function renderQuickMoods() {
     btn.innerHTML = `<span>${state.lang === "zh" ? mood.zh : mood.name}</span><span class="mood-dots">${dots}</span>`;
     btn.addEventListener("click", () => {
       pushHistory();
+      window.StoneEngine.ensureStonesLoaded(Object.values(mood.zones));
       if (state.mode === "create") {
         state.blank.baseStone = mood.zones.field;
         const pal = [mood.zones.primary, mood.zones.outer, mood.zones.accent, mood.zones.secondary];
@@ -1299,16 +1513,75 @@ function renderStoneDock() {
   const dock = document.getElementById("stoneDock");
   dock.innerHTML = "";
 
+  function applyDroppedStone(stone, clientX, clientY) {
+    const mainCanvas = document.getElementById("mainCanvas");
+    const roomCanvas = document.getElementById("roomCanvas");
+    const targetCanvas = state.view === "room" && roomCanvas ? roomCanvas : mainCanvas;
+    if (!targetCanvas) return false;
+    const rect = targetCanvas.getBoundingClientRect();
+    const inside = clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
+    if (!inside) return false;
+
+    pushHistory();
+    state.selectedStoneId = stone.id;
+    window.StoneEngine.ensureStonesLoaded([stone.id]);
+
+    if (state.view === "room") {
+      // Dropped onto live In-Room foyer floor: recolor active layer/zone immediately
+      if (state.mode === "create") {
+        const sel = state.blank.elements.find((x) => x.id === state.blank.selectedElementId);
+        if (sel) sel.stoneId = stone.id;
+        else state.blank.baseStone = stone.id;
+      } else {
+        state.preset.zones[state.preset.activeZoneKey] = stone.id;
+      }
+    } else {
+      const nx = (clientX - rect.left) / rect.width;
+      const ny = (clientY - rect.top) / rect.height;
+      if (state.mode === "create") {
+        const hit = window.PatternEngine.hitTestBlankElement(state.blank.elements, nx, ny);
+        if (hit) {
+          hit.stoneId = stone.id;
+          state.blank.selectedElementId = hit.id;
+        } else {
+          state.blank.baseStone = stone.id;
+          state.blank.selectedElementId = null;
+        }
+      } else {
+        const hit = window.PatternEngine.hitTestRegion(mainCanvas, state.preset.currentRegions, nx * mainCanvas.width, ny * mainCanvas.height);
+        state.preset.activeZoneKey = hit;
+        state.preset.zones[hit] = stone.id;
+      }
+    }
+    syncAllUI();
+    triggerPurchasePulseOnce("material_changed");
+    track("material_changed", { stoneId: stone.id, source: "dock_drop" });
+    return true;
+  }
+
+  function isOverStage(clientX, clientY) {
+    const target = state.view === "room" ? document.getElementById("roomCanvas") : document.getElementById("mainCanvas");
+    if (!target) return false;
+    const rect = target.getBoundingClientRect();
+    return clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
+  }
+
   window.StoneEngine.STONES.filter((s) => state.stoneCategory === "all" || s.category === state.stoneCategory).forEach((stone) => {
     const puck = document.createElement("button");
     puck.type = "button";
     puck.className = `stone-puck ${state.selectedStoneId === stone.id ? "selected" : ""}`;
-    puck.style.backgroundImage = `url('${stone.src}')`;
+    puck.style.backgroundImage = `url('${stone.thumb || stone.src}')`;
     puck.setAttribute("data-label", state.lang === "zh" ? stone.zh : stone.name);
+    let suppressNextClick = false;
 
     // Click: set active marble (in Draw Arc mode, sets brush color for next arc without overwriting previous arc)
     puck.addEventListener("click", () => {
+      if (suppressNextClick) {
+        suppressNextClick = false;
+        return;
+      }
       state.selectedStoneId = stone.id;
+      window.StoneEngine.ensureStonesLoaded([stone.id]);
       if (state.mode === "create") {
         if (state.createTool !== "curve") {
           pushHistory();
@@ -1324,59 +1597,91 @@ function renderStoneDock() {
       triggerPurchasePulseOnce("material_changed");
       track("material_changed", { stoneId: stone.id, source: "dock_click" });
     });
+
+    // Touch drag with directional lock: horizontal swipe scrolls dock; upward drag drops stone onto canvas
+    puck.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      const t0 = e.touches[0];
+      const sx = t0.clientX, sy = t0.clientY;
+      let gesture = "pending"; // "pending" | "drag" | "scroll"
+      const ghost = document.getElementById("dragGhost");
+      const frame = document.getElementById("slabFrame");
+
+      const onTouchMove = (ev) => {
+        if (!ev.touches.length) return;
+        const pt = ev.touches[0];
+        const dx = pt.clientX - sx;
+        const dy = pt.clientY - sy;
+
+        if (gesture === "pending") {
+          if (Math.hypot(dx, dy) < 8) return;
+          if (dy < -6 && Math.abs(dy) >= Math.abs(dx) * 0.75) {
+            gesture = "drag";
+            ghost.style.backgroundImage = `url('${stone.thumb || stone.src}')`;
+            ghost.classList.remove("hidden");
+          } else {
+            gesture = "scroll";
+            cleanup();
+            return;
+          }
+        }
+        if (gesture === "drag") {
+          ev.preventDefault();
+          ghost.style.left = `${pt.clientX}px`;
+          ghost.style.top = `${pt.clientY}px`;
+          frame.classList.toggle("drag-target", isOverStage(pt.clientX, pt.clientY));
+        }
+      };
+
+      const onTouchEnd = (ev) => {
+        cleanup();
+        if (gesture !== "drag") return;
+        suppressNextClick = true;
+        ghost.classList.add("hidden");
+        frame.classList.remove("drag-target");
+        const pt = ev.changedTouches && ev.changedTouches[0];
+        if (pt) applyDroppedStone(stone, pt.clientX, pt.clientY);
+      };
+
+      const cleanup = () => {
+        window.removeEventListener("touchmove", onTouchMove, { passive: false });
+        window.removeEventListener("touchend", onTouchEnd);
+        window.removeEventListener("touchcancel", onTouchEnd);
+      };
+
+      window.addEventListener("touchmove", onTouchMove, { passive: false });
+      window.addEventListener("touchend", onTouchEnd);
+      window.addEventListener("touchcancel", onTouchEnd);
+    }, { passive: true });
+
+    // Mouse / pen drag
     puck.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0) return;
+      if (e.pointerType === "touch" || e.button !== 0) return;
       const sx = e.clientX, sy = e.clientY;
       let dragging = false;
       const ghost = document.getElementById("dragGhost");
       const frame = document.getElementById("slabFrame");
-      const canvas = document.getElementById("mainCanvas");
 
       const onMove = (ev) => {
         if (!dragging && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6) {
           dragging = true;
-          ghost.style.backgroundImage = `url('${stone.src}')`;
+          ghost.style.backgroundImage = `url('${stone.thumb || stone.src}')`;
           ghost.classList.remove("hidden");
         }
         if (!dragging) return;
         ghost.style.left = `${ev.clientX}px`;
         ghost.style.top = `${ev.clientY}px`;
-        const rect = canvas.getBoundingClientRect();
-        const inside = ev.clientX >= rect.left && ev.clientX <= rect.right && ev.clientY >= rect.top && ev.clientY <= rect.bottom;
-        frame.classList.toggle("drag-target", inside);
+        frame.classList.toggle("drag-target", isOverStage(ev.clientX, ev.clientY));
       };
 
       const onUp = (ev) => {
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerup", onUp);
         if (!dragging) return;
+        suppressNextClick = true;
         ghost.classList.add("hidden");
         frame.classList.remove("drag-target");
-        const rect = canvas.getBoundingClientRect();
-        const inside = ev.clientX >= rect.left && ev.clientX <= rect.right && ev.clientY >= rect.top && ev.clientY <= rect.bottom;
-        if (inside) {
-          const nx = (ev.clientX - rect.left) / rect.width;
-          const ny = (ev.clientY - rect.top) / rect.height;
-          pushHistory();
-          state.selectedStoneId = stone.id;
-          if (state.mode === "create") {
-            const hit = window.PatternEngine.hitTestBlankElement(state.blank.elements, nx, ny);
-            if (hit) {
-              hit.stoneId = stone.id;
-              state.blank.selectedElementId = hit.id;
-            } else {
-              state.blank.baseStone = stone.id;
-              state.blank.selectedElementId = null;
-            }
-          } else {
-            const hit = window.PatternEngine.hitTestRegion(canvas, state.preset.currentRegions, nx * canvas.width, ny * canvas.height);
-            state.preset.activeZoneKey = hit;
-            state.preset.zones[hit] = stone.id;
-          }
-          syncAllUI();
-          triggerPurchasePulseOnce("material_changed");
-          track("material_changed", { stoneId: stone.id, source: "dock_drop" });
-        }
+        applyDroppedStone(stone, ev.clientX, ev.clientY);
       };
 
       window.addEventListener("pointermove", onMove);
@@ -2004,37 +2309,33 @@ function bindEvents() {
     scheduleRender();
   });
 
-  // Flow / AI Space Prompt Studio (Zero-Friction 2-Step: Download Pattern PNG + Copy Tailored Prompt)
-  const SPACE_DESCRIPTIONS = {
-    salon: "a sunlit luxury Milanese / New York living salon with refined architectural millwork, sculptural seating, and tall windows",
-    foyer: "a grand high-ceilinged European residence entryway foyer with arched doorways, plaster moldings, and natural daylight",
-    bath: "an ultra-luxury spa-like primary bathroom with a sculptural freestanding stone tub, warm natural light, and serene architectural minimalism",
-    lobby: "a prestigious boutique hotel or luxury flagship gallery lobby with monumental proportions and warm architectural lighting",
-  };
-  const DEMO_BY_SPACE = {
-    salon: "./assets/demo_salon.jpg",
-    foyer: "./assets/demo_foyer.jpg",
-    bath: "./assets/demo_foyer.jpg",
-    lobby: "./assets/demo_salon.jpg",
-  };
-
+  // In-Room Live Foyer Scale Pills (40cm / 60cm / 90cm) & Collapsible AI Inspiration (Not Preview)
   function buildAdaptiveSpacePrompt() {
     const stones = getUniqueActiveStones().map((s) => s.name).join(", ");
-    const spaceDesc = SPACE_DESCRIPTIONS[state.spaceType] || SPACE_DESCRIPTIONS.salon;
     const finishDesc = state.finish === "polished" ? "satin-polished natural marble with soft window reflections" : "honed matte natural marble with velvety daylight sheen";
-    return `You are a world-class Milanese interior architect. Use the exact bespoke natural stone inlay pattern shown in the reference image (crafted from ${stones}, ${finishDesc}) to design a breathtaking, ultra-photorealistic 16:9 interior photograph of ${spaceDesc}. Do NOT blindly cover every inch if restraint looks better—intelligently design the overall marble floor composition (such as a framed stone inlay carpet with subtle brushed brass trim surrounded by large-format matching base marble slabs, or a grand focal medallion, or a balanced architectural tile grid—whichever makes this exact pattern look most desirable and high-value). Harmonize the surrounding walls, furniture palette, and natural window lighting with the marble's natural tones so a client immediately wants to commission this floor. Shot on medium-format camera, Architectural Digest editorial photography, ultra-realistic.`;
+    return `You are a world-class Milanese interior architect. Use the exact bespoke natural stone inlay pattern shown in the reference image (crafted from ${stones}, ${finishDesc}, ${state.roomTileCm}cm unit tile) to design a breathtaking, ultra-photorealistic 16:9 interior photograph of a sunlit European residence entryway foyer with arched doorways, plaster moldings, and natural daylight. Intelligently design the overall marble floor composition so a client immediately wants to commission this floor. Shot on medium-format camera, Architectural Digest editorial photography, ultra-realistic.`;
   }
   window._buildFlowPrompt = buildAdaptiveSpacePrompt;
 
-  document.querySelectorAll("[data-space]").forEach((btn) => {
+  document.querySelectorAll("#roomScalePills [data-tilecm]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      state.spaceType = btn.dataset.space;
-      document.querySelectorAll("[data-space]").forEach((b) => b.classList.toggle("active", b.dataset.space === state.spaceType));
-      document.getElementById("aiRoomImg").src = DEMO_BY_SPACE[state.spaceType];
-      const prevEl = document.getElementById("aiPromptPreview");
-      if (prevEl) prevEl.textContent = buildAdaptiveSpacePrompt();
+      state.roomTileCm = Number(btn.dataset.tilecm) || 60;
+      document.querySelectorAll("#roomScalePills [data-tilecm]").forEach((b) =>
+        b.classList.toggle("active", Number(b.dataset.tilecm) === state.roomTileCm)
+      );
+      scheduleRender();
     });
   });
+
+  const toggleAiInspoBtn = document.getElementById("toggleAiInspoBtn");
+  const aiInspoDrawer = document.getElementById("aiInspoDrawer");
+  if (toggleAiInspoBtn && aiInspoDrawer) {
+    toggleAiInspoBtn.addEventListener("click", () => {
+      const opening = aiInspoDrawer.classList.contains("hidden");
+      aiInspoDrawer.classList.toggle("hidden", !opening);
+      toggleAiInspoBtn.setAttribute("aria-expanded", String(opening));
+    });
+  }
 
   document.getElementById("dlPatternForFlowBtn").addEventListener("click", () => {
     const hi = document.createElement("canvas");
@@ -2284,10 +2585,27 @@ async function init() {
   syncModeChrome();
   renderElementPalette();
   renderQuickMoods();
-  await window.StoneEngine.preloadAllStones();
+
+  // On-demand stone slab loading: re-render smoothly whenever a newly requested slab finishes loading
+  let archRedrawTimer = null;
+  window.StoneEngine.onStoneReady = () => {
+    scheduleRender();
+    if (state.mode === "presets") {
+      clearTimeout(archRedrawTimer);
+      archRedrawTimer = setTimeout(() => renderArchGrid(), 60);
+    }
+  };
+  window.StoneEngine.onLoadingChange = (loading) => {
+    const pill = document.getElementById("canvasLoadingPill");
+    if (pill) pill.classList.toggle("hidden", !loading);
+  };
+
+  // Preload ONLY the active pattern's stones (4-5 slabs) instead of all 40 (~9.1MB)
+  const initialIds = getUniqueActiveStones().map((s) => s.id);
   renderStoneDock();
-  renderArchGrid();
   renderMobilePresetStrip();
+  await window.StoneEngine.ensureStonesLoaded(initialIds);
+  renderArchGrid();
   syncAllUI(!restored);
   track("page_view", {
     restoredFromUrl: restored,

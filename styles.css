@@ -215,6 +215,14 @@ body.theme-light .brand-logo-img {
   position: relative;
   display: inline-flex;
   align-items: center;
+  gap: 8px;
+}
+.topbar-price-note {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  letter-spacing: 0.01em;
 }
 .make-real-tip {
   position: absolute;
@@ -666,6 +674,35 @@ body.rails-collapsed .canvas-stage {
   height: 100%;
   display: block;
   cursor: pointer;
+  touch-action: none;
+}
+
+.canvas-loading-pill {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 500;
+  background: rgba(16, 15, 14, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f4f1ea;
+  pointer-events: none;
+}
+.loading-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  border-top-color: var(--brass);
+  animation: spin 0.7s linear infinite;
 }
 
 .slab-specular {
@@ -684,8 +721,42 @@ body.rails-collapsed .canvas-stage {
 }
 
 .slab-frame.room-landscape {
-  width: min(64vw, 880px);
-  aspect-ratio: 16 / 9;
+  width: min(60vh, 52vw, 580px);
+  aspect-ratio: 1 / 1;
+}
+
+#roomCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.room-scale-label {
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.56);
+  padding: 0 4px 0 2px;
+  align-self: center;
+  white-space: nowrap;
+}
+
+.ai-inspo-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.ai-inspo-disclaimer {
+  margin: 0;
+  font-size: 10.5px;
+  color: var(--brass);
+  line-height: 1.4;
+}
+.ai-inspo-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .room-stage {
@@ -1023,6 +1094,7 @@ body.rails-collapsed .canvas-stage {
   border-radius: 99px;
   box-shadow: var(--shadow-float);
   overflow-x: auto;
+  touch-action: pan-x;
 }
 
 .stone-dock::-webkit-scrollbar { height: 0; }
@@ -1407,7 +1479,7 @@ body.rails-collapsed .canvas-stage {
     gap: 8px;
   }
   .slab-frame { width: min(49vh, 44vw, 470px); }
-  .slab-frame.room-landscape { width: min(56vw, 680px); }
+  .slab-frame.room-landscape { width: min(56vh, 48vw, 520px); }
 
   .stone-puck { width: 38px; height: 38px; }
   .stone-dock { padding: 7px 12px; gap: 7px; }
@@ -1481,6 +1553,16 @@ body.rails-collapsed .canvas-stage {
     padding: 6px 12px;
     font-size: 11.5px;
   }
+  .make-real-wrap {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  .topbar-price-note {
+    font-size: 9.5px;
+    color: var(--brass);
+    line-height: 1.1;
+  }
   .make-real-tip { display: none; }
 
   .topbar-center {
@@ -1546,9 +1628,9 @@ body.rails-collapsed .canvas-stage {
     overflow: hidden;
     box-shadow: var(--shadow-slab);
   }
-  .slab-frame.room-landscape .ai-room-stage img {
+  .slab-frame.room-landscape .ai-room-stage #roomCanvas {
     width: 100%;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 1 / 1;
     height: auto;
   }
   .slab-frame.room-landscape .ai-example-tag { display: none; }
@@ -1561,13 +1643,20 @@ body.rails-collapsed .canvas-stage {
     border: none;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     padding: 10px 12px;
+    flex-wrap: wrap;
+    gap: 8px;
   }
   .slab-frame.room-landscape .room-pills {
-    width: 100%;
+    width: auto;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
   .slab-frame.room-landscape .room-actions-right {
+    width: auto;
+    display: flex;
+    gap: 6px;
+  }
+  .slab-frame.room-landscape .ai-inspo-actions {
     width: 100%;
     display: grid;
     grid-template-columns: 1fr 1fr;

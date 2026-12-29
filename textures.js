@@ -60,12 +60,29 @@ const STONES = [
   { id: "brushed-bronze", name: "Brushed Bronze", zh: "拉丝深古铜", origin: "Architectural Alloy", category: "metal", swatchColor: "#4f3e27", src: "./assets/stones/factory-brushed-bronze.jpg?v=81" },
 ];
 
+// Derive 96px thumbnail URL for fast mobile puck/layer rendering (~2.7KB each vs ~220KB full slab)
+STONES.forEach((s) => {
+  s.thumb = s.src.replace("./assets/stones/", "./assets/stones/thumbs/");
+});
+
 const slabCanvases = new Map();
 const bookmatchCanvases = new Map();
+const loadingPromises = new Map();
 const ctxPatternCache = new WeakMap();
+let activeLoadingCount = 0;
 
 function getStoneById(id) {
   return STONES.find((s) => s.id === id) || STONES[0];
+}
+
+function isStoneLoaded(id) {
+  return slabCanvases.has(id);
+}
+
+function notifyLoadingState() {
+  if (window.StoneEngine && typeof window.StoneEngine.onLoadingChange === "function") {
+    window.StoneEngine.onLoadingChange(activeLoadingCount > 0);
+  }
 }
 
 function buildRealisticMetalCanvas(size = 768, type = "brass") {
@@ -128,33 +145,70 @@ function buildBookmatchCanvas(srcCanvas) {
   return c;
 }
 
-function preloadAllStones() {
-  return Promise.all(
-    STONES.map(
-      (stone) =>
-        new Promise((resolve) => {
-          const img = new Image();
-          img.onload = () => {
-            const c = document.createElement("canvas");
-            c.width = 768;
-            c.height = 768;
-            const ctx = c.getContext("2d");
-            const minSide = Math.min(img.naturalWidth, img.naturalHeight);
-            const sx = (img.naturalWidth - minSide) / 2;
-            const sy = (img.naturalHeight - minSide) / 2;
-            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 768, 768);
-            slabCanvases.set(stone.id, c);
-            bookmatchCanvases.set(stone.id, buildBookmatchCanvas(c));
-            resolve(stone.id);
-          };
-          img.onerror = () => resolve(stone.id);
-          img.src = stone.src;
-        })
-    )
-  );
+function loadSingleStone(id) {
+  const stone = getStoneById(id);
+  if (!stone) return Promise.resolve(id);
+  if (slabCanvases.has(stone.id)) return Promise.resolve(stone.id);
+  if (loadingPromises.has(stone.id)) return loadingPromises.get(stone.id);
+
+  activeLoadingCount++;
+  notifyLoadingState();
+
+  const p = new Promise((resolve) => {
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = 768;
+      c.height = 768;
+      const ctx = c.getContext("2d");
+      const minSide = Math.min(img.naturalWidth, img.naturalHeight);
+      const sx = (img.naturalWidth - minSide) / 2;
+      const sy = (img.naturalHeight - minSide) / 2;
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 768, 768);
+      slabCanvases.set(stone.id, c);
+      bookmatchCanvases.set(stone.id, buildBookmatchCanvas(c));
+      loadingPromises.delete(stone.id);
+      activeLoadingCount = Math.max(0, activeLoadingCount - 1);
+      notifyLoadingState();
+      if (window.StoneEngine && typeof window.StoneEngine.onStoneReady === "function") {
+        window.StoneEngine.onStoneReady(stone.id);
+      }
+      resolve(stone.id);
+    };
+    img.onerror = () => {
+      loadingPromises.delete(stone.id);
+      activeLoadingCount = Math.max(0, activeLoadingCount - 1);
+      notifyLoadingState();
+      resolve(stone.id);
+    };
+    img.src = stone.src;
+  });
+
+  loadingPromises.set(stone.id, p);
+  return p;
+}
+
+function ensureStonesLoaded(ids) {
+  const unique = [...new Set((ids || []).filter(Boolean))];
+  return Promise.all(unique.map((id) => loadSingleStone(id)));
+}
+
+function preloadAllStones(initialIds) {
+  // Only preload stones needed for the initial pattern (4-5 slabs instead of all 40!)
+  if (Array.isArray(initialIds) && initialIds.length) {
+    return ensureStonesLoaded(initialIds);
+  }
+  return ensureStonesLoaded(["thassos-white", "nero-assoluto", "nero-marquina", "brushed-brass"]);
 }
 
 function getContinuousFill(ctx, stoneId, canvasSize, bookmatch = false) {
+  if (!slabCanvases.has(stoneId)) {
+    // Lazy-load on demand without blocking initial render
+    loadSingleStone(stoneId);
+    return getStoneById(stoneId).swatchColor;
+  }
+
   const tileCtx = window.StoneEngine && window.StoneEngine._tileCtx;
   if (tileCtx) {
     // Continuous mode: use true non-mirrored wide-feathered seamless slabCanvases
@@ -201,7 +255,11 @@ function getContinuousFill(ctx, stoneId, canvasSize, bookmatch = false) {
 window.StoneEngine = {
   STONES,
   getStoneById,
+  isStoneLoaded,
+  ensureStonesLoaded,
   preloadAllStones,
   getContinuousFill,
+  onStoneReady: null,
+  onLoadingChange: null,
   _tileCtx: null,
 };

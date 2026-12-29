@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=68" />
+  <link rel="stylesheet" href="./styles.css?v=94" />
 </head>
 <body class="theme-dark">
   <!-- Minimal Floating Top Bar -->
@@ -55,6 +55,7 @@
       <button type="button" class="btn-glass" id="shareLinkBtn" data-i18n="btnShare">Share</button>
       <button type="button" class="btn-glass" id="exportBtn" data-i18n="btnExport">Export Texture</button>
       <div class="make-real-wrap">
+        <span class="topbar-price-note" id="topbarPriceNote">Sample $129 · Swatches $59</span>
         <button type="button" class="btn-primary-glow" id="makeRealBtn" data-i18n="btnMakeReal">Make it real</button>
         <div class="make-real-tip" id="makeRealTip" role="tooltip">Swatches $59 · Sample $129 · Free quote</div>
       </div>
@@ -190,38 +191,48 @@
       <div class="slab-wrapper" id="slabWrapper">
         <div class="slab-frame" id="slabFrame">
           <canvas id="mainCanvas" width="900" height="900"></canvas>
+          <div class="canvas-loading-pill hidden" id="canvasLoadingPill" role="status" aria-live="polite">
+            <span class="loading-dot"></span>
+            <span data-i18n="loadingStone">Loading stone…</span>
+          </div>
           <div class="slab-specular" id="slabSpecular"></div>
           <div class="blank-cue hidden" id="blankCue">
             <span data-i18n="blankCueText">Drag a geometric piece into one corner — or switch to Draw Arc — to mirror 4× automatically</span>
           </div>
-          <!-- AI Space Prompt Studio (In-Room View: untouched Flow workflow) -->
+          <!-- Live Perspective In-Room Foyer Preview (Real-Time Floor Fit + Secondary AI Inspiration) -->
           <div class="ai-room-stage hidden" id="aiRoomStage">
-            <img id="aiRoomImg" src="./assets/demo_salon.jpg" alt="Architectural Marble Space Inspiration" />
+            <canvas id="roomCanvas" width="1024" height="1024"></canvas>
             <div class="ai-room-top-badge">
               <div class="ai-pattern-chip">
                 <canvas id="aiPatternMini" width="72" height="72"></canvas>
                 <div>
-                  <span class="ai-chip-kicker" data-i18n="aiBadgeDemo">FLOW / AI SPACE PROMPT</span>
-                  <span class="ai-chip-stones" id="aiStoneSummary">Bianco Carrara · Verde Alpi · Brushed Brass</span>
+                  <span class="ai-chip-kicker" data-i18n="roomLiveKicker">LIVE FOYER PREVIEW</span>
+                  <span class="ai-chip-stones" id="aiStoneSummary">Thassos Crystal · American Black · Brushed Brass</span>
                 </div>
               </div>
-              <span class="ai-example-tag" data-i18n="aiExampleTag">Example · Upload pattern + paste prompt in Flow</span>
+              <span class="ai-example-tag" id="roomScaleBadge">60cm tile · Real-time fit</span>
             </div>
 
             <div class="ai-prompt-dock" id="roomHud">
               <div class="ai-prompt-top">
-                <div class="room-pills">
-                  <button type="button" class="room-pill active" data-space="salon" data-i18n="spSalon">Living Salon</button>
-                  <button type="button" class="room-pill" data-space="foyer" data-i18n="spFoyer">Grand Foyer</button>
-                  <button type="button" class="room-pill" data-space="bath" data-i18n="spBath">Primary Bath</button>
-                  <button type="button" class="room-pill" data-space="lobby" data-i18n="spLobby">Boutique Lobby</button>
+                <div class="room-pills" id="roomScalePills" aria-label="Tile unit size">
+                  <span class="room-scale-label" data-i18n="lblTileUnit">Unit</span>
+                  <button type="button" class="room-pill" data-tilecm="40">40cm</button>
+                  <button type="button" class="room-pill active" data-tilecm="60">60cm</button>
+                  <button type="button" class="room-pill" data-tilecm="90">90cm</button>
                 </div>
                 <div class="room-actions-right">
+                  <button type="button" class="room-action-btn" id="toggleAiInspoBtn" data-i18n="btnAiInspo">AI Inspiration (Not Preview)</button>
+                </div>
+              </div>
+              <div class="ai-inspo-drawer hidden" id="aiInspoDrawer">
+                <p class="ai-inspo-disclaimer" data-i18n="aiInspoDisclaimer">AI inspiration export only — not a live preview of your exact tile. Download your pattern PNG and paste this prompt into Flow or Midjourney.</p>
+                <p class="ai-prompt-preview" id="aiPromptPreview"></p>
+                <div class="ai-inspo-actions">
                   <button type="button" class="room-action-btn" id="dlPatternForFlowBtn" data-i18n="btnDlPattern">1. Download Pattern</button>
                   <button type="button" class="room-gen-btn" id="copyFlowPromptBtn" data-i18n="btnCopyFlowPrompt">2. Copy Prompt for Flow</button>
                 </div>
               </div>
-              <p class="ai-prompt-preview" id="aiPromptPreview"></p>
             </div>
           </div>
         </div>
@@ -355,8 +366,8 @@
         </div>
       </div>
 
-      <!-- Real Finished Sample Photo Slot (TODO: Replace with real finished sample photo — NO factory/workshop photos) -->
-      <div class="sample-photo-slot" id="samplePhotoSlot">
+      <!-- Real Finished Sample Photo Slot (Hidden until real studio sample photo is provided) -->
+      <div class="sample-photo-slot hidden" id="samplePhotoSlot">
         <div class="sample-photo-placeholder">
           <span class="photo-slot-badge">TODO · REAL SAMPLE PHOTO</span>
           <p data-i18n="samplePhotoCaption">Finished 30×30cm, 15mm hand-honed inlaid marble sample photo (awaiting studio asset)</p>
@@ -428,8 +439,8 @@
   <div id="toast" class="toast hidden"></div>
 
   <script src="./config.js?v=67"></script>
-  <script src="./textures.js?v=86"></script>
+  <script src="./textures.js?v=94"></script>
   <script src="./patterns.js?v=65"></script>
-  <script src="./app.js?v=92"></script>
+  <script src="./app.js?v=94"></script>
 </body>
 </html>
