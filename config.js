@@ -38,8 +38,8 @@
     fulfillment: {
       // TODO: Huang to supply a real finished sample set photo (NO factory/workshop photos).
       samplePhotoUrl: "",
-      sampleSizeEn: "3 × 10×10cm natural stone pieces, bevelled & polished",
-      sampleSizeZh: "3 片 10×10cm 天然石材，倒角抛光",
+      sampleSizeEn: "Three stone samples, 100 × 100 mm each, bevelled & polished",
+      sampleSizeZh: "3 片 100×100mm 石材小样，倒角抛光",
       dispatchEn: "Ships in 3 business days · shipping included, duties not included",
       dispatchZh: "3 个工作日出样 · 含国际运费，不含关税",
       paymentEn: "PayPal payment link emailed after submission (no charge now)",
