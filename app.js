@@ -92,17 +92,15 @@ const I18N = {
     realTitle: "Turn your pattern into real marble.",
     samplePhotoCaption: "Finished 30×30cm, 15mm hand-honed inlaid marble sample photo (awaiting studio asset)",
     choiceSampleSet: "Stone Sample Set — Your 3 Stones",
-    choiceSampleLead: "Three stone samples, 100 × 100 mm each — see the veining and finish in hand. Not a miniature of your pattern; your design is made full-size, 800–1200 mm. Natural stone varies piece to piece, so your samples ship with photos of several full slabs of the same stone.",
-    bulletPieces: "Three 100 × 100 mm stone samples, bevelled & polished",
-    bulletBox: "Gift box with stone name cards and your design print",
-    bulletReview: "One personal review: pattern feasibility, sizing and a project quote range",
-    bulletShip: "Ships in 3 business days, shipping included, duties not included",
-    bulletLuxury: "Luxury stones +$30 per sample",
-    bulletCredit: "$99 credited toward your first order within 90 days",
+    choiceSampleLead: "Test 3 stones from your pattern in your own light — three 100 × 100 mm bevelled stone samples, shipped with full-slab photos.",
+    bulletBoxSpec: "<strong>What’s in the box:</strong> 3 polished 100 × 100 mm stone samples, name cards, design print &amp; full-slab photos",
+    bulletScaleSpec: "<strong>Full-size note:</strong> Individual stone samples only — your inlay is crafted full-size at 800–1200 mm",
+    bulletReviewSpec: "<strong>Personal review:</strong> 24h confirmation + one review on arrival (email or 20-min call: feasibility, sizing &amp; quote range)",
+    bulletShipSpec: "<strong>Shipping &amp; credit:</strong> Ships in 3 business days (shipping incl., duties excl.) · Luxury +$30 · $99 credited within 90 days",
     choiceCad: "Project Shop CAD & Quote",
     lblPick3Stones: "YOUR 3 SAMPLE STONES",
     conciergeNote: "Personal follow-up: We email you within 24h of payment to confirm your pattern and 3 stones. Once your box arrives, choose an email or 20-min video review covering feasibility, sizing, and a project quote range.",
-    stoneVariationNote: "Final full-size production (800–1200 mm) is cut from confirmed slabs, photographed for your approval before production.",
+    stoneVariationNote: "Natural stone varies slab to slab. Final full-size production is cut from confirmed slabs, photographed for your approval before cutting.",
     trustShipTitle: "3-Day Dispatch",
     trustShipBody: "Ships in 3 business days · shipping included, duties not included",
     trustReviewTitle: "Personal Review",
@@ -196,17 +194,15 @@ const I18N = {
     realTitle: "把你设计的图案做成实体石材",
     samplePhotoCaption: "30×30cm、15mm 厚实拍成品定制拼花样板图占位（待替换真实样板照片）",
     choiceSampleSet: "石材小样套装 — 任选 3 种石材",
-    choiceSampleLead: "3 片石材小样，每片 100×100mm，上手看纹理和光泽。这不是图案缩小版，设计按 800–1200mm 全尺寸生产。天然石材每块纹理都不同，小样寄出时同时附上同款石材几张大板照片。",
-    bulletPieces: "3 片 100×100mm 石材小样，倒角抛光",
-    bulletBox: "礼盒包装，附石材名卡与你的设计图卡",
-    bulletReview: "一轮人工评审：图案可生产性、规格建议与大货报价区间",
-    bulletShip: "3 个工作日出样，含国际运费，不含关税",
-    bulletLuxury: "奢石小样 +$30/片",
-    bulletCredit: "$99 全额抵扣首笔大货订单（90 天内）",
+    choiceSampleLead: "下单前，先在真实光线下看懂你选的 3 种石材 — 3 片 100×100mm 倒角石材小样，附同款多张大板照片。",
+    bulletBoxSpec: "<strong>盒内包含：</strong>3 片 100×100mm 倒角抛光石材小样、石材名卡、设计图卡、同款多张大板照",
+    bulletScaleSpec: "<strong>尺寸说明：</strong>小样看单石材质，非图案缩小版；大货按 800–1200mm 全尺寸切割",
+    bulletReviewSpec: "<strong>人工评审：</strong>付款后 24h 确认，到货后一次评审（邮件或 20 分钟视频：可生产性、规格建议、报价区间）",
+    bulletShipSpec: "<strong>发货与抵扣：</strong>3 工作日出样（含国际运费，不含关税）· 奢石 +$30/片 · $99 90 天内全额抵首单",
     choiceCad: "项目深化 CAD 与免费报价",
     lblPick3Stones: "你的 3 种小样石材",
     conciergeNote: "人工对接细则：付款后 24h 内邮件确认图案与选石；小样到货后提供一次图案评审（邮件或 20 分钟视频二选一），包含可生产性、规格建议与大货报价区间。",
-    stoneVariationNote: "大货成品按 800–1200mm 全尺寸从确认的大板切割，生产前拍照请你确认。",
+    stoneVariationNote: "天然石材每块纹理不同。大货成品按确认的大板全尺寸切割，生产前拍照请你确认。",
     trustShipTitle: "3 个工作日出样",
     trustShipBody: "含国际运费，不含关税",
     trustReviewTitle: "一轮人工评审",
@@ -2225,6 +2221,9 @@ function syncAllUI(skipUrlSync = false) {
 function applyI18n() {
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     el.textContent = t(el.getAttribute("data-i18n"));
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+    el.innerHTML = t(el.getAttribute("data-i18n-html"));
   });
   applyBrandAndPricingCopy();
   document.getElementById("liveHint").textContent = t(state.mode === "create" ? "hintCreate" : "hintPresets");
