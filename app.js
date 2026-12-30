@@ -91,17 +91,26 @@ const I18N = {
     realKicker: "FROM PIXELS TO REAL STONE",
     realTitle: "Turn your pattern into real marble.",
     samplePhotoCaption: "Finished 30×30cm, 15mm hand-honed inlaid marble sample photo (awaiting studio asset)",
-    choiceTile: "Custom Inlaid Sample Tile (30×30cm)",
-    choiceSwatch: "24-Stone Material Swatch Box",
+    choiceSampleSet: "Stone Sample Set — Your 3 Stones",
+    choiceSampleLead: "Your design, in real stone. Pick any 3 stones from your pattern; we cut, bevel and box them for you.",
+    bulletPieces: "3 × 10×10cm natural stone pieces, bevelled & polished",
+    bulletBox: "Gift box with stone name cards and your design print",
+    bulletReview: "One personal review: pattern feasibility, sizing and a project quote range",
+    bulletShip: "Ships in 3 business days, shipping included, duties not included",
+    bulletLuxury: "Luxury stones +$30 per piece",
+    bulletCredit: "$99 credited toward your first order within 90 days",
     choiceCad: "Project Shop CAD & Quote",
-    trustDdpTitle: "DDP Door-to-Door",
-    trustDdpBody: "Duties & taxes included (US, EU, UK & Middle East)",
-    trustDamageTitle: "Damage Guarantee",
-    trustDamageBody: "Free replacement if damaged in transit",
+    lblPick3Stones: "YOUR 3 SAMPLE STONES",
+    conciergeNote: "Personal follow-up: We email you within 24h of payment to confirm your pattern and 3 stones. Once your box arrives, choose an email or 20-min video review covering feasibility, sizing, and a project quote range.",
+    stoneVariationNote: "Natural stone varies. Your pieces show the true colour and character of each stone; veining will differ from the screen and from slab to slab. Final pieces are cut from confirmed slabs, photographed for your approval before production.",
+    trustShipTitle: "3-Day Dispatch",
+    trustShipBody: "Ships in 3 business days · shipping included, duties not included",
+    trustReviewTitle: "Personal Review",
+    trustReviewBody: "24h email confirmation + email or 20-min video review on arrival",
     trustPayTitle: "Payment Method",
-    trustPayBody: "PayPal payment link emailed after form submission",
-    trustCreditTitle: "100% Credit Rule",
-    trustCreditBody: "Sample & swatch fees fully credited to first project order",
+    trustPayBody: "PayPal payment link emailed after form submission (no charge now)",
+    trustCreditTitle: "90-Day Full Credit",
+    trustCreditBody: "$99 credited toward your first project order within 90 days",
   },
   zh: {
     modeCreate: "空白画布共创",
@@ -186,17 +195,26 @@ const I18N = {
     realKicker: "从屏幕走向真实大理石",
     realTitle: "把你设计的图案做成实体石材",
     samplePhotoCaption: "30×30cm、15mm 厚实拍成品定制拼花样板图占位（待替换真实样板照片）",
-    choiceTile: "定制图案实体样板 (30×30cm)",
-    choiceSwatch: "24 种天然大理石色卡盒",
+    choiceSampleSet: "石材小样套装 — 任选 3 种石材",
+    choiceSampleLead: "你的设计，落到真石上。从图案里任选 3 种石材，我们切好、倒角、装盒寄出。",
+    bulletPieces: "3 片 10×10cm 天然石材，倒角抛光",
+    bulletBox: "礼盒包装，附石材名卡与你的设计图卡",
+    bulletReview: "一轮人工评审：图案可生产性、规格建议与大货报价区间",
+    bulletShip: "3 个工作日出样，含国际运费，不含关税",
+    bulletLuxury: "奢石小样 +$30/片",
+    bulletCredit: "$99 全额抵扣首笔大货订单（90 天内）",
     choiceCad: "项目深化 CAD 与免费报价",
-    trustDdpTitle: "DDP 到门含税",
-    trustDdpBody: "美 / 欧 / 英 / 中东均含关税与运费直达",
-    trustDamageTitle: "破损免费补发",
-    trustDamageBody: "国际运输途中有任何破损免费重新补发",
+    lblPick3Stones: "你的 3 种小样石材",
+    conciergeNote: "人工对接细则：付款后 24h 内邮件确认图案与选石；小样到货后提供一次图案评审（邮件或 20 分钟视频二选一），包含可生产性、规格建议与大货报价区间。",
+    stoneVariationNote: "天然石材每块不同。小样呈现的是每种石材真实的色泽与质感，纹路与屏幕、与大板之间都会有出入。成品从确认的大板切割，生产前拍照请你确认。",
+    trustShipTitle: "3 个工作日出样",
+    trustShipBody: "含国际运费，不含关税",
+    trustReviewTitle: "一轮人工评审",
+    trustReviewBody: "付款后 24h 邮件确认 + 到货后邮件或 20 分钟视频评审",
     trustPayTitle: "付款方式",
     trustPayBody: "提交表单后邮件发送 PayPal 支付链接（当前不扣款）",
-    trustCreditTitle: "全额抵扣规则",
-    trustCreditBody: "样品与色卡费用可 100% 抵扣首个项目订单",
+    trustCreditTitle: "90 天全额抵扣",
+    trustCreditBody: "$99 全额抵扣首笔大货订单（90 天内）",
   },
 };
 
@@ -333,7 +351,9 @@ const state = {
   spaceType: "foyer",
   roomTileCm: 60, // 40 | 60 | 90 cm real-world unit size in live foyer perspective preview
   generatedRoomDataUrl: null,
-  activeBuyOption: "sample", // 'sample' | 'swatch' | 'quote'
+  activeBuyOption: "sample", // 'sample' | 'quote'
+  sampleStones: [], // up to 3 natural stone IDs (excluding metals)
+  editingSampleSlot: null, // 0 | 1 | 2 | null
   hasPulsedPurchase: false,
 
   // Mode 1: Blank Canvas state
@@ -415,7 +435,9 @@ function renderActiveSingle(canvas, showGuides = true) {
    ========================================================= */
 let foyerBaseImg = null;
 let foyerBaseLoading = false;
-let foyerShadeCanvas = null;
+let foyerMultiplyCanvas = null;
+let foyerSunScreenCanvas = null;
+let foyerReflectCanvas = null;
 
 function ensureFoyerBaseLoaded(onReady) {
   if (foyerBaseImg && foyerBaseImg.complete && foyerBaseImg.naturalWidth) {
@@ -428,7 +450,7 @@ function ensureFoyerBaseLoaded(onReady) {
     img.onload = () => {
       foyerBaseImg = img;
       foyerBaseLoading = false;
-      buildFoyerShadeLayer(img);
+      buildFoyerLightingAssets(img);
       if (typeof onReady === "function") onReady();
     };
     img.onerror = () => { foyerBaseLoading = false; };
@@ -437,47 +459,223 @@ function ensureFoyerBaseLoaded(onReady) {
   return null;
 }
 
-// Extract smooth ambient room lighting & warm window sunlight from demo_foyer.jpg floor area
-function buildFoyerShadeLayer(img) {
-  const S = 1024;
-  const c = document.createElement("canvas");
-  c.width = S;
-  c.height = S;
-  const ctx = c.getContext("2d");
-  // Subtle left-to-right warm window sunlight + back-wall contact ambient occlusion
-  const grad = ctx.createLinearGradient(0, S * 0.65, S, S * 0.96);
-  grad.addColorStop(0.0, "rgba(24, 22, 20, 0.20)");   // soft shadow near left wall & console
-  grad.addColorStop(0.32, "rgba(255, 250, 240, 0.02)");
-  grad.addColorStop(0.68, "rgba(255, 246, 224, 0.14)"); // warm afternoon daylight from right French doors
-  grad.addColorStop(1.0, "rgba(24, 22, 20, 0.12)");
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, S * 0.64, S, S * 0.36);
-
-  // Back wall baseboard AO shadow
-  const ao = ctx.createLinearGradient(0, S * 0.652, 0, S * 0.725);
-  ao.addColorStop(0, "rgba(18, 16, 14, 0.34)");
-  ao.addColorStop(0.35, "rgba(18, 16, 14, 0.11)");
-  ao.addColorStop(1, "rgba(18, 16, 14, 0)");
-  ctx.fillStyle = ao;
-  ctx.fillRect(0, S * 0.652, S, S * 0.075);
-
-  // Diagonal sunlight beam from right-side French doors across the floor
-  ctx.save();
-  const beam = ctx.createLinearGradient(S * 0.56, S * 0.66, S * 0.88, S * 0.94);
-  beam.addColorStop(0, "rgba(255, 248, 232, 0)");
-  beam.addColorStop(0.45, "rgba(255, 248, 232, 0.16)");
-  beam.addColorStop(1, "rgba(255, 248, 232, 0)");
-  ctx.fillStyle = beam;
+function traceFoyerFloorPath(ctx, W, H) {
+  // Exact 10-vertex floor perimeter traced pixel-by-pixel on assets/demo_foyer.jpg
+  // Covers main foyer walls, stepped pilasters, AND recessed left/right French window bays
   ctx.beginPath();
-  ctx.moveTo(S * 0.62, S * 0.654);
-  ctx.lineTo(S * 0.82, S * 0.654);
-  ctx.lineTo(S * 1.0, S * 0.95);
-  ctx.lineTo(S * 0.42, S * 0.95);
+  ctx.moveTo(0, H * 0.736);
+  ctx.lineTo(W * 0.036, H * 0.713);
+  ctx.lineTo(W * 0.106, H * 0.713);
+  ctx.lineTo(W * 0.194, H * 0.653);
+  ctx.lineTo(W * 0.806, H * 0.653);
+  ctx.lineTo(W * 0.894, H * 0.713);
+  ctx.lineTo(W * 0.964, H * 0.713);
+  ctx.lineTo(W, H * 0.736);
+  ctx.lineTo(W, H);
+  ctx.lineTo(0, H);
   ctx.closePath();
-  ctx.fill();
-  ctx.restore();
+}
 
-  foyerShadeCanvas = c;
+// Build photographic room lighting maps directly matched to demo_foyer.jpg's warm Parisian daylight:
+// 1) Multiply illumination & architectural AO map (warm room exposure + wall/corner/table shadows)
+// 2) Warm sunlight screen layer from LEFT French windows & sunlit arched doorway
+// 3) Real vertically-flipped, blurred architectural reflection sampled from demo_foyer.jpg itself
+function buildFoyerLightingAssets(img) {
+  const S = 1024;
+
+  // --- 1. Photographic Multiply Light & Ambient Occlusion Map ---
+  const mul = document.createElement("canvas");
+  mul.width = S;
+  mul.height = S;
+  const mctx = mul.getContext("2d");
+
+  // Warm Parisian limestone ambient base exposure (replaces harsh digital white with real room luminance)
+  mctx.fillStyle = "rgb(228, 223, 214)";
+  mctx.fillRect(0, 0, S, S);
+
+  // Directional room light falloff: brighter warm daylight on left/center (from left French windows),
+  // softly deeper ambient shade toward the right wall and far right pilaster
+  const lr = mctx.createLinearGradient(0, S * 0.78, S, S * 0.76);
+  lr.addColorStop(0.0, "rgb(218, 213, 204)");
+  lr.addColorStop(0.18, "rgb(242, 237, 228)");
+  lr.addColorStop(0.50, "rgb(236, 231, 222)");
+  lr.addColorStop(0.80, "rgb(210, 205, 197)");
+  lr.addColorStop(1.0, "rgb(192, 187, 180)");
+  mctx.fillStyle = lr;
+  mctx.fillRect(0, S * 0.64, S, S * 0.36);
+
+  // Subtle depth exposure gradient (slightly softer/cooler in immediate foreground corners, luminous near doorway)
+  const depthGrad = mctx.createLinearGradient(0, S * 0.653, 0, S);
+  depthGrad.addColorStop(0.0, "rgba(250, 245, 236, 0.28)");
+  depthGrad.addColorStop(0.45, "rgba(232, 227, 218, 0.0)");
+  depthGrad.addColorStop(1.0, "rgba(182, 178, 170, 0.22)");
+  mctx.fillStyle = depthGrad;
+  mctx.fillRect(0, S * 0.65, S, S * 0.35);
+
+  // Crisp architectural Ambient Occlusion along back-left & back-right walls (NOT blocking the open sunlit archway!)
+  const drawWallAO = (x0, y0, x1, y1, radius, alpha) => {
+    mctx.save();
+    mctx.filter = `blur(${radius}px)`;
+    mctx.strokeStyle = `rgba(38, 33, 27, ${alpha})`;
+    mctx.lineWidth = radius * 1.4;
+    mctx.lineCap = "round";
+    mctx.beginPath();
+    mctx.moveTo(x0 * S, y0 * S);
+    mctx.lineTo(x1 * S, y1 * S);
+    mctx.stroke();
+    mctx.restore();
+  };
+  // Back wall left & right of doorway
+  drawWallAO(0.190, 0.653, 0.404, 0.653, 12, 0.42);
+  drawWallAO(0.596, 0.653, 0.810, 0.653, 13, 0.44);
+  // Subtle tight contact crease right along back baseboard
+  drawWallAO(0.192, 0.653, 0.406, 0.653, 3, 0.48);
+  drawWallAO(0.594, 0.653, 0.808, 0.653, 3, 0.50);
+  // Left wall + pilaster + window sill AO
+  drawWallAO(0.194, 0.653, 0.106, 0.713, 14, 0.36);
+  drawWallAO(0.106, 0.713, 0.036, 0.713, 10, 0.32);
+  drawWallAO(0.036, 0.713, 0.000, 0.736, 9, 0.28);
+  drawWallAO(0.194, 0.653, 0.106, 0.713, 3, 0.42);
+  // Right wall + pilaster + window sill AO (deeper shadow on right side)
+  drawWallAO(0.806, 0.653, 0.894, 0.713, 18, 0.44);
+  drawWallAO(0.894, 0.713, 0.964, 0.713, 12, 0.38);
+  drawWallAO(0.964, 0.713, 1.000, 0.736, 10, 0.32);
+  drawWallAO(0.806, 0.653, 0.894, 0.713, 3, 0.48);
+
+  // Soft cast shadow from the travertine console table falling slightly back & right (away from left window)
+  mctx.save();
+  mctx.filter = "blur(14px)";
+  mctx.fillStyle = "rgba(35, 30, 24, 0.34)";
+  mctx.beginPath();
+  mctx.ellipse(S * 0.295, S * 0.668, S * 0.072, S * 0.015, 0.05, 0, Math.PI * 2);
+  mctx.fill();
+  mctx.restore();
+
+  // Gentle room corner vignette for bottom left & right depth grounding
+  const vig = mctx.createRadialGradient(S * 0.50, S * 0.76, S * 0.18, S * 0.50, S * 0.82, S * 0.66);
+  vig.addColorStop(0.0, "rgba(255, 255, 255, 0)");
+  vig.addColorStop(0.72, "rgba(215, 210, 202, 0.08)");
+  vig.addColorStop(1.0, "rgba(120, 114, 106, 0.28)");
+  mctx.fillStyle = vig;
+  mctx.fillRect(0, S * 0.64, S, S * 0.36);
+
+  foyerMultiplyCanvas = mul;
+
+  // --- 2. Directional Warm Sunlight Screen Layer (from LEFT French Windows + Arched Doorway) ---
+  const sun = document.createElement("canvas");
+  sun.width = S;
+  sun.height = S;
+  const sctx = sun.getContext("2d");
+  sctx.save();
+  sctx.filter = "blur(26px)";
+
+  // Main warm daylight shaft streaming diagonally from left French window onto left-center floor
+  const sunGrad = sctx.createLinearGradient(S * 0.04, S * 0.72, S * 0.58, S * 0.78);
+  sunGrad.addColorStop(0.0, "rgba(255, 247, 228, 0.26)");
+  sunGrad.addColorStop(0.45, "rgba(255, 246, 224, 0.20)");
+  sunGrad.addColorStop(1.0, "rgba(255, 246, 224, 0.0)");
+  sctx.fillStyle = sunGrad;
+  sctx.beginPath();
+  sctx.moveTo(S * 0.00, S * 0.73);
+  sctx.lineTo(S * 0.20, S * 0.67);
+  sctx.lineTo(S * 0.60, S * 0.72);
+  sctx.lineTo(S * 0.28, S * 0.88);
+  sctx.lineTo(S * 0.00, S * 0.86);
+  sctx.closePath();
+  sctx.fill();
+
+  // Warm daylight bounce right in front of the sunlit arched doorway
+  const doorGlow = sctx.createRadialGradient(S * 0.50, S * 0.67, S * 0.02, S * 0.50, S * 0.71, S * 0.16);
+  doorGlow.addColorStop(0.0, "rgba(255, 249, 234, 0.26)");
+  doorGlow.addColorStop(0.6, "rgba(255, 247, 228, 0.10)");
+  doorGlow.addColorStop(1.0, "rgba(255, 247, 228, 0.0)");
+  sctx.fillStyle = doorGlow;
+  sctx.fillRect(S * 0.30, S * 0.64, S * 0.40, S * 0.24);
+  sctx.restore();
+  foyerSunScreenCanvas = sun;
+
+  // --- 3. Real Architectural Reflection Map (Flipped & Softly Blurred Upper Room from demo_foyer.jpg) ---
+  const ref = document.createElement("canvas");
+  ref.width = S;
+  ref.height = S;
+  const rctx = ref.getContext("2d");
+  const yFloor = Math.round(S * 0.653);
+  const reflH = S - yFloor;
+
+  rctx.save();
+  rctx.beginPath();
+  rctx.rect(0, yFloor, S, reflH);
+  rctx.clip();
+  rctx.filter = "blur(9px)";
+  // Flip upper architectural scene vertically around y = yFloor
+  rctx.translate(0, yFloor * 2);
+  rctx.scale(1, -1);
+  rctx.drawImage(img, 0, 0, S, S);
+  rctx.restore();
+
+  // Fade reflection smoothly with distance from back wall & keep strongest under sunlit archway & windows
+  rctx.save();
+  rctx.globalCompositeOperation = "destination-in";
+  const fade = rctx.createLinearGradient(0, yFloor, 0, S);
+  fade.addColorStop(0.0, "rgba(255, 255, 255, 0.85)");
+  fade.addColorStop(0.32, "rgba(255, 255, 255, 0.42)");
+  fade.addColorStop(0.75, "rgba(255, 255, 255, 0.12)");
+  fade.addColorStop(1.0, "rgba(255, 255, 255, 0.02)");
+  rctx.fillStyle = fade;
+  rctx.fillRect(0, yFloor, S, reflH);
+  rctx.restore();
+  foyerReflectCanvas = ref;
+}
+
+function buildMipStrips(patternCanvas, stripW, tilePx, tilesAcross, extraFrac) {
+  // Build 4-level vertical mip pyramid (1x, 1/2x, 1/4x, 1/8x height) to eliminate far-row aliasing/moiré
+  const levels = renderLiveFoyerRoom._mips || (renderLiveFoyerRoom._mips = [
+    document.createElement("canvas"),
+    document.createElement("canvas"),
+    document.createElement("canvas"),
+    document.createElement("canvas"),
+  ]);
+
+  const m0 = levels[0];
+  if (m0.width !== stripW || m0.height !== tilePx) {
+    m0.width = stripW;
+    m0.height = tilePx;
+  }
+  const c0 = m0.getContext("2d");
+  c0.imageSmoothingEnabled = true;
+  c0.imageSmoothingQuality = "high";
+  c0.clearRect(0, 0, stripW, tilePx);
+
+  // Strip spans (1 + 2 * extraFrac) foyer widths so pattern fills recessed left & right French window bays seamlessly
+  const spanFactor = 1 + 2 * extraFrac;
+  const centerPx = stripW * 0.5;
+  const foyerPx = stripW / spanFactor;
+  const exactTilePx = foyerPx / tilesAcross;
+  const halfSpanTiles = Math.ceil((stripW * 0.5) / exactTilePx) + 1;
+
+  // Align pattern symmetrically to the foyer centerline
+  const originOffset = (tilesAcross % 2 === 1) ? -exactTilePx * 0.5 : 0;
+  for (let i = -halfSpanTiles; i <= halfSpanTiles; i++) {
+    const dx = centerPx + originOffset + i * exactTilePx;
+    c0.drawImage(patternCanvas, dx, 0, exactTilePx + 0.5, tilePx);
+  }
+
+  for (let lvl = 1; lvl < levels.length; lvl++) {
+    const prev = levels[lvl - 1];
+    const cur = levels[lvl];
+    const nh = Math.max(12, Math.round(prev.height * 0.5));
+    const nw = Math.max(360, Math.round(prev.width * (lvl >= 2 ? 0.75 : 1)));
+    if (cur.width !== nw || cur.height !== nh) {
+      cur.width = nw;
+      cur.height = nh;
+    }
+    const ctx = cur.getContext("2d");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.clearRect(0, 0, nw, nh);
+    ctx.drawImage(prev, 0, 0, prev.width, prev.height, 0, 0, nw, nh);
+  }
+  return levels;
 }
 
 function renderLiveFoyerRoom(roomCanvas, patternCanvas) {
@@ -494,102 +692,180 @@ function renderLiveFoyerRoom(roomCanvas, patternCanvas) {
   // 1. Draw full architectural foyer photograph
   ctx.drawImage(base, 0, 0, W, H);
 
-  // 2. Real-world foyer dimensions: ~360cm wide at far wall (y=0.654)
-  // One-point perspective geometry measured directly on demo_foyer.jpg:
-  const yFar = Math.round(H * 0.654);
+  // 2. Camera-calibrated one-point perspective homography measured directly from demo_foyer.jpg's real square inlay:
+  //    yVp = 0.4342, back wall width ~300cm, visible floor depth ~274.3cm (true 1:1 square aspect ratio)
+  const yFar = Math.round(H * 0.653);
   const yNear = H;
+  const yVp = H * 0.4342;
   const xLFar = W * 0.194;
   const xRFar = W * 0.806;
-  const xLNear = -W * 0.34;
-  const xRNear = W * 1.34;
-  const yVp = H * 0.456; // Exact vanishing point of left/right wall baseboards
+  const scaleNear = (yNear - yVp) / (yFar - yVp);
+  const halfBackW = (xRFar - xLFar) * 0.5;
+  const xLNear = W * 0.5 - halfBackW * scaleNear;
+  const xRNear = W * 0.5 + halfBackW * scaleNear;
 
   const tileCm = state.roomTileCm || 60;
-  const tilesAcross = 360 / tileCm; // 60cm -> 6.0 tiles, 40cm -> 9.0, 90cm -> 4.0
+  const foyerWidthCm = 300;
+  const foyerDepthCm = foyerWidthCm * 0.9145; // Exact projective depth ratio measured on demo_foyer.jpg
+  const tilesAcross = foyerWidthCm / tileCm;  // 60cm -> 5.0 stately tiles, 40cm -> 7.5, 90cm -> 3.33
+  const tilesDeep = foyerDepthCm / tileCm;
 
-  // Build horizontal tiled texture strip (high-res crisp repeat of user's active pattern)
-  const stripW = 1440;
-  const tilePx = Math.max(96, Math.round(stripW / tilesAcross));
-  const strip = renderLiveFoyerRoom._strip || (renderLiveFoyerRoom._strip = document.createElement("canvas"));
-  if (strip.width !== stripW || strip.height !== tilePx) {
-    strip.width = stripW;
-    strip.height = tilePx;
-  }
-  const sctx = strip.getContext("2d");
-  sctx.clearRect(0, 0, stripW, tilePx);
-  const countX = Math.ceil(stripW / tilePx) + 1;
-  // Center the pattern symmetrically along the foyer centerline
-  const totalPatternW = tilesAcross * tilePx;
-  const startX = (stripW - totalPatternW) / 2;
-  for (let i = -1; i <= countX; i++) {
-    sctx.drawImage(patternCanvas, startX + i * tilePx, 0, tilePx, tilePx);
-  }
+  const extraFrac = 0.35; // Extends seamlessly into left & right recessed window bays
+  const stripW = 1600;
+  const tilePx = Math.max(128, Math.min(320, Math.round((stripW / (1 + 2 * extraFrac)) / tilesAcross)));
+  const mips = buildMipStrips(patternCanvas, stripW, tilePx, tilesAcross, extraFrac);
 
-  // 3. Perspective-correct 1/z scanline floor projection clipped cleanly to foyer floor polygon
+  // 3. Perspective-correct 1/z mipmapped scanline projection clipped to exact 10-vertex floor perimeter
   ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(xLFar, yFar);
-  ctx.lineTo(xRFar, yFar);
-  ctx.lineTo(xRNear, yNear);
-  ctx.lineTo(xLNear, yNear);
-  ctx.closePath();
+  traceFoyerFloorPath(ctx, W, H);
   ctx.clip();
 
-  // Subtle base fill behind tiles
-  ctx.fillStyle = "#d8d4cc";
+  ctx.fillStyle = "#cec8bd";
   ctx.fillRect(0, yFar, W, yNear - yFar);
 
   const zFar = 1.0 / (yFar - yVp);
   const zNear = 1.0 / (yNear - yVp);
-  // Real-world depth of visible foyer floor (~330cm from baseboard to bottom edge)
-  const tilesDeep = 330 / tileCm;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
 
   for (let y = yFar; y < yNear; y++) {
     const t = (y - yFar) / (yNear - yFar);
     const xL = xLFar + (xLNear - xLFar) * t;
     const xR = xRFar + (xRNear - xRFar) * t;
     const rowW = xR - xL;
+    const drawX = xL - rowW * extraFrac;
+    const drawW = rowW * (1 + 2 * extraFrac);
 
-    // Perspective-correct depth parameter u in [0, 1] via 1/z interpolation
     const z = 1.0 / (y - yVp);
+    const zNext = 1.0 / (y + 1 - yVp);
     const depthFrac = (zFar - z) / (zFar - zNear);
-    const vTile = (depthFrac * tilesDeep) % 1.0;
-    const srcY = Math.min(tilePx - 1, Math.max(0, Math.floor(vTile * tilePx)));
+    const depthNext = (zFar - zNext) / (zFar - zNear);
+    const dvPx = Math.abs(depthNext - depthFrac) * tilesDeep * tilePx;
 
-    ctx.drawImage(strip, 0, srcY, stripW, 1, xL, y, rowW, 1.5);
+    let mipIdx = 0;
+    if (dvPx > 5.2) mipIdx = 3;
+    else if (dvPx > 2.6) mipIdx = 2;
+    else if (dvPx > 1.35) mipIdx = 1;
+
+    const strip = mips[mipIdx];
+    const vTile = ((depthFrac * tilesDeep) % 1.0 + 1.0) % 1.0;
+    const srcY = Math.min(strip.height - 1, Math.max(0, vTile * strip.height));
+    const srcH = Math.min(strip.height - srcY, Math.max(1, (dvPx / (1 << mipIdx))));
+
+    ctx.drawImage(strip, 0, srcY, strip.width, srcH, drawX, y, drawW, 1.35);
   }
 
-  // 4. Composite authentic room lighting, baseboard AO, and right-door sunlight beam
-  if (foyerShadeCanvas) {
-    ctx.drawImage(foyerShadeCanvas, 0, 0, W, H);
+  // 4. Composite photographic room illumination (multiply), warm left-window sunlight (screen), & real doorway reflections
+  if (foyerMultiplyCanvas) {
+    ctx.save();
+    ctx.globalCompositeOperation = "multiply";
+    ctx.drawImage(foyerMultiplyCanvas, 0, 0, W, H);
+    ctx.restore();
   }
 
-  // Soft polished reflection sheen when user selects Polished finish
-  if (state.finish === "polished") {
-    const sheen = ctx.createLinearGradient(W * 0.42, yFar, W * 0.58, yNear);
-    sheen.addColorStop(0.0, "rgba(255, 252, 245, 0.22)");
-    sheen.addColorStop(0.5, "rgba(255, 252, 245, 0.06)");
-    sheen.addColorStop(1.0, "rgba(255, 252, 245, 0.0)");
-    ctx.fillStyle = sheen;
-    ctx.fillRect(W * 0.36, yFar, W * 0.28, yNear - yFar);
+  if (foyerSunScreenCanvas) {
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.drawImage(foyerSunScreenCanvas, 0, 0, W, H);
+    ctx.restore();
   }
+
+  if (foyerReflectCanvas) {
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.globalAlpha = state.finish === "polished" ? 0.30 : 0.13;
+    ctx.drawImage(foyerReflectCanvas, 0, 0, W, H);
+    ctx.restore();
+  }
+
+  // Clean architectural marble threshold bar at the arched doorway transition to oak parquet
+  ctx.save();
+  const thY = Math.round(H * 0.653);
+  const thGrad = ctx.createLinearGradient(0, thY, 0, thY + 6);
+  thGrad.addColorStop(0, "rgba(62, 54, 44, 0.42)");
+  thGrad.addColorStop(0.35, "rgba(232, 224, 210, 0.45)");
+  thGrad.addColorStop(1, "rgba(62, 54, 44, 0)");
+  ctx.fillStyle = thGrad;
+  ctx.fillRect(W * 0.402, thY, W * 0.196, 6);
   ctx.restore();
 
-  // 5. Restore the travertine console table base & subtle contact shadow (sits cleanly ON TOP of the new floor!)
+  // Subtle 1.5px baseboard seam crease along the perimeter so walls rest naturally on the floor
+  ctx.save();
+  ctx.strokeStyle = "rgba(42, 36, 30, 0.32)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, H * 0.736);
+  ctx.lineTo(W * 0.036, H * 0.713);
+  ctx.lineTo(W * 0.106, H * 0.713);
+  ctx.lineTo(W * 0.194, H * 0.653);
+  ctx.lineTo(W * 0.405, H * 0.653);
+  ctx.moveTo(W * 0.595, H * 0.653);
+  ctx.lineTo(W * 0.806, H * 0.653);
+  ctx.lineTo(W * 0.894, H * 0.713);
+  ctx.lineTo(W * 0.964, H * 0.713);
+  ctx.lineTo(W, H * 0.736);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.restore(); // end floor clip
+
+  // 5. Grounded per-leg directional contact shadows BEFORE restoring the travertine console legs
+  //    (keeps the arched opening between the two legs cleanly showing the user's inlaid floor!)
+  ctx.save();
+  // Soft directional shadow cast slightly right/back by each leg (away from left French windows)
+  ctx.filter = "blur(4px)";
+  ctx.fillStyle = "rgba(28, 23, 18, 0.38)";
+  ctx.beginPath();
+  ctx.moveTo(W * 0.228, H * 0.671);
+  ctx.lineTo(W * 0.234, H * 0.674);
+  ctx.lineTo(W * 0.282, H * 0.666);
+  ctx.lineTo(W * 0.272, H * 0.661);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(W * 0.295, H * 0.666);
+  ctx.lineTo(W * 0.324, H * 0.675);
+  ctx.lineTo(W * 0.346, H * 0.667);
+  ctx.lineTo(W * 0.332, H * 0.661);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // 6. Exact leg-only foreground occlusion polygons traced on demo_foyer.jpg (ZERO blunt rectangle!)
   ctx.save();
   ctx.beginPath();
-  ctx.rect(W * 0.19, H * 0.648, W * 0.155, H * 0.032);
+  // Left travertine leg
+  ctx.moveTo(W * 0.227, H * 0.646);
+  ctx.lineTo(W * 0.272, H * 0.646);
+  ctx.lineTo(W * 0.272, H * 0.665);
+  ctx.lineTo(W * 0.233, H * 0.672);
+  ctx.lineTo(W * 0.227, H * 0.669);
+  ctx.closePath();
+  // Right travertine leg
+  ctx.moveTo(W * 0.295, H * 0.646);
+  ctx.lineTo(W * 0.333, H * 0.646);
+  ctx.lineTo(W * 0.333, H * 0.666);
+  ctx.lineTo(W * 0.323, H * 0.673);
+  ctx.lineTo(W * 0.295, H * 0.665);
+  ctx.closePath();
   ctx.clip();
   ctx.drawImage(base, 0, 0, W, H);
   ctx.restore();
 
-  // Soft floor contact shadow directly under the console legs
+  // Crisp 1.5px contact crease directly beneath each travertine leg foot
   ctx.save();
-  const legShadow = ctx.createRadialGradient(W * 0.268, H * 0.682, 4, W * 0.268, H * 0.682, W * 0.085);
-  legShadow.addColorStop(0, "rgba(18, 15, 12, 0.26)");
-  legShadow.addColorStop(1, "rgba(18, 15, 12, 0)");
-  ctx.fillStyle = legShadow;
-  ctx.fillRect(W * 0.18, H * 0.665, W * 0.18, H * 0.038);
+  ctx.strokeStyle = "rgba(22, 18, 14, 0.45)";
+  ctx.lineWidth = 1.6;
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(W * 0.227, H * 0.669);
+  ctx.lineTo(W * 0.233, H * 0.672);
+  ctx.lineTo(W * 0.272, H * 0.665);
+  ctx.moveTo(W * 0.295, H * 0.665);
+  ctx.lineTo(W * 0.323, H * 0.673);
+  ctx.lineTo(W * 0.333, H * 0.666);
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -911,41 +1187,25 @@ function applyBrandAndPricingCopy() {
   const tip = document.getElementById("makeRealTip");
   if (tip) {
     tip.textContent = isZh
-      ? `24色卡 $${p.swatchesUsd} · 定制样品 $${p.sampleUsd} · 免费报价`
-      : `Swatches $${p.swatchesUsd} · Sample $${p.sampleUsd} · Free quote`;
+      ? `小样套装 $${p.sampleSetUsd} · 免费报价`
+      : `Sample Set $${p.sampleSetUsd} · Free quote`;
   }
   const priceNote = document.getElementById("topbarPriceNote");
   if (priceNote) {
     priceNote.textContent = isZh
-      ? `样品 $${p.sampleUsd} · 色卡 $${p.swatchesUsd}`
-      : `Sample $${p.sampleUsd} · Swatches $${p.swatchesUsd}`;
+      ? `小样套装 $${p.sampleSetUsd} · 免费报价`
+      : `Sample Set $${p.sampleSetUsd} · Free quote`;
   }
 
   // Drawer choice tags & descriptions
-  const pSample = document.getElementById("priceSampleTag");
-  const pSwatch = document.getElementById("priceSwatchTag");
   const pQuote = document.getElementById("priceQuoteTag");
-  if (pSample) pSample.textContent = isZh ? `$${p.sampleUsd} 含运费` : `$${p.sampleUsd} delivered`;
-  if (pSwatch) pSwatch.textContent = isZh ? `$${p.swatchesUsd} 含运费` : `$${p.swatchesUsd} delivered`;
   if (pQuote) pQuote.textContent = isZh ? p.quoteLabelZh : p.quoteLabelEn;
 
-  const tileDesc = document.getElementById("choiceTileDesc");
-  const swatchDesc = document.getElementById("choiceSwatchDesc");
   const cadDesc = document.getElementById("choiceCadDesc");
-  if (tileDesc) {
-    tileDesc.textContent = isZh
-      ? `30×30cm · 15mm 厚 · 美/欧 $${p.sampleUsd} 含运费，中东 $${p.sampleMiddleEastUsd}。下单后 7 天内发货（寄送 7–14 天），样品费可全额抵扣首个项目单。`
-      : `30×30cm · 15mm thick · $${p.sampleUsd} delivered (US/EU/UK), $${p.sampleMiddleEastUsd} Middle East. Ships within 7 days (7–14 days delivery). 100% credited toward your first project order.`;
-  }
-  if (swatchDesc) {
-    swatchDesc.textContent = isZh
-      ? `24 种天然大理石 5×5cm 切片盒 · $${p.swatchesUsd} 全球含运费，全额抵扣首个项目单。`
-      : `All 24 natural marbles in 5×5cm hand-honed slices · $${p.swatchesUsd} delivered worldwide. Full $${p.swatchesUsd} credited toward your first project order.`;
-  }
   if (cadDesc) {
     cadDesc.textContent = isZh
-      ? `24 小时内回复报价。流程：50% 定金深化 CAD → Dry-lay 预排版视频验收 → 50% 尾款木箱 DDP 发货。`
-      : `Reply within 24 hours. Flow: 50% deposit for shop CAD → dry-lay video approval → 50% balance before crated DDP dispatch.`;
+      ? `24 小时内回复报价。流程：50% 定金深化 CAD → Dry-lay 预排版视频验收 → 50% 尾款发货。`
+      : `Reply within 24 hours. Flow: 50% deposit for shop CAD → dry-lay video approval → 50% balance before dispatch.`;
   }
 
   // Real sample photo slot (hidden until real photo URL is provided)
@@ -954,7 +1214,7 @@ function applyBrandAndPricingCopy() {
     const hasPhoto = Boolean(CFG.fulfillment.samplePhotoUrl);
     photoSlot.classList.toggle("hidden", !hasPhoto);
     if (hasPhoto) {
-      photoSlot.innerHTML = `<img src="${CFG.fulfillment.samplePhotoUrl}" alt="Finished 30x30cm custom inlaid marble sample" class="sample-real-photo" />`;
+      photoSlot.innerHTML = `<img src="${CFG.fulfillment.samplePhotoUrl}" alt="Finished stone sample set" class="sample-real-photo" />`;
     }
   }
 
@@ -969,18 +1229,188 @@ function applyBrandAndPricingCopy() {
   if (dIn) dIn.placeholder = isZh ? "收货国家与城市（如 New York, US / Dubai）" : "Destination country & city (e.g. New York, US)";
   if (aIn) aIn.placeholder = isZh ? "预估面积（选填，如 18㎡）" : "Approx. area (optional, e.g. 18 m² / 200 sq ft)";
 
+  renderSampleSlots();
   updateDrawerSubmitLabel();
+}
+
+/* =========================================================
+   $99 STONE SAMPLE SET — 3-STONE PICKER & LUXURY PRICING
+   ========================================================= */
+
+function getDesignNaturalStonesByUsage() {
+  const counts = new Map();
+  const add = (id, weight = 1) => {
+    const st = window.StoneEngine.getStoneById(id);
+    if (!st || st.category === "metal") return;
+    counts.set(st.id, (counts.get(st.id) || 0) + weight);
+  };
+  if (state.mode === "create") {
+    add(state.blank.baseStone, 2.5);
+    state.blank.elements.forEach((el) => add(el.stoneId, 1));
+  } else {
+    Object.entries(state.preset.zones).forEach(([zoneKey, stoneId]) => {
+      add(stoneId, zoneKey === "field" ? 1.5 : 1);
+    });
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([id]) => id);
+}
+
+function initSampleStonesFromDesign() {
+  const ranked = getDesignNaturalStonesByUsage();
+  state.sampleStones = [ranked[0] || null, ranked[1] || null, ranked[2] || null];
+  state.editingSampleSlot = null;
+}
+
+function computeSamplePricing() {
+  const baseUsd = CFG.pricing.sampleSetUsd || 99;
+  const luxUnitUsd = CFG.pricing.luxurySurchargeUsd || 30;
+  const chosen = state.sampleStones.filter(Boolean).map((id) => window.StoneEngine.getStoneById(id));
+  const luxuryStones = chosen.filter((s) => s.luxury === true);
+  const luxurySurchargeUsd = luxuryStones.length * luxUnitUsd;
+  const totalUsd = baseUsd + luxurySurchargeUsd;
+  return { baseUsd, luxUnitUsd, chosen, luxuryStones, luxuryCount: luxuryStones.length, luxurySurchargeUsd, totalUsd };
+}
+
+function renderSampleStonePicker() {
+  const picker = document.getElementById("sampleStonePicker");
+  const grid = document.getElementById("samplePickerGrid");
+  const promptEl = document.getElementById("pickerPrompt");
+  if (!picker || !grid) return;
+
+  if (state.editingSampleSlot === null) {
+    picker.classList.add("hidden");
+    return;
+  }
+
+  const isZh = state.lang === "zh";
+  const slotIdx = state.editingSampleSlot;
+  const currentId = state.sampleStones[slotIdx];
+  const otherSelected = new Set(state.sampleStones.filter((id, i) => id && i !== slotIdx));
+  const luxUnit = CFG.pricing.luxurySurchargeUsd || 30;
+
+  if (promptEl) {
+    promptEl.textContent = isZh
+      ? `选择第 ${slotIdx + 1} 片石材`
+      : `Pick stone #${slotIdx + 1}`;
+  }
+
+  grid.innerHTML = "";
+  window.StoneEngine.STONES.filter((s) => s.category !== "metal").forEach((stone) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    const isCurrent = stone.id === currentId;
+    const isUsedElsewhere = otherSelected.has(stone.id);
+    btn.className = `picker-stone-item ${isCurrent ? "is-selected" : ""}`;
+    btn.disabled = isUsedElsewhere;
+    const luxBadge = stone.luxury ? `<span class="lux-badge">+$${luxUnit}</span>` : "";
+    const statusLabel = isCurrent
+      ? (isZh ? "当前" : "Selected")
+      : isUsedElsewhere
+      ? (isZh ? "已选" : "Picked")
+      : (stone.luxury ? (isZh ? "奢石" : "Luxury") : (isZh ? "标准" : "Included"));
+    btn.innerHTML = `
+      <span class="picker-stone-dot" style="background-image:url('${stone.thumb || stone.src}')"></span>
+      <span class="picker-stone-info">
+        <span class="picker-stone-name">${isZh ? stone.zh : stone.name}</span>
+        <span class="picker-stone-sub">${luxBadge}<span>${statusLabel}</span></span>
+      </span>
+    `;
+    btn.addEventListener("click", () => {
+      state.sampleStones[slotIdx] = stone.id;
+      state.editingSampleSlot = null;
+      renderSampleSlots();
+      updateDrawerSubmitLabel();
+    });
+    grid.appendChild(btn);
+  });
+
+  picker.classList.remove("hidden");
+}
+
+function renderSampleSlots() {
+  const slotsEl = document.getElementById("sampleSlots");
+  const summaryEl = document.getElementById("samplePriceSummary");
+  const shortfallEl = document.getElementById("sampleShortfallNote");
+  const priceTagEl = document.getElementById("priceSampleTag");
+  if (!slotsEl) return;
+
+  const isZh = state.lang === "zh";
+  const pricing = computeSamplePricing();
+  const filledCount = pricing.chosen.length;
+  const missingCount = Math.max(0, 3 - filledCount);
+
+  if (priceTagEl) {
+    priceTagEl.textContent = `$${pricing.totalUsd}`;
+  }
+
+  if (summaryEl) {
+    if (pricing.luxuryCount > 0) {
+      summaryEl.textContent = isZh
+        ? `基础 $${pricing.baseUsd} + 奢石 $${pricing.luxurySurchargeUsd} (${pricing.luxuryCount}片) = $${pricing.totalUsd}`
+        : `Base $${pricing.baseUsd} + $${pricing.luxurySurchargeUsd} luxury (${pricing.luxuryCount}) = $${pricing.totalUsd}`;
+    } else {
+      summaryEl.textContent = isZh
+        ? `套装总价 $${pricing.totalUsd}`
+        : `Total $${pricing.totalUsd}`;
+    }
+  }
+
+  if (shortfallEl) {
+    if (missingCount > 0) {
+      shortfallEl.textContent = isZh
+        ? `当前图案仅用到 ${filledCount} 种天然石材，请点击下方空位再补选 ${missingCount} 种凑满 3 片。`
+        : `Your pattern uses ${filledCount} natural stone${filledCount === 1 ? "" : "s"} — pick ${missingCount} more below to complete your 3-stone set.`;
+      shortfallEl.classList.remove("hidden");
+    } else {
+      shortfallEl.classList.add("hidden");
+    }
+  }
+
+  slotsEl.innerHTML = "";
+  for (let i = 0; i < 3; i++) {
+    const stoneId = state.sampleStones[i];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    const isEditing = state.editingSampleSlot === i;
+
+    if (stoneId) {
+      const stone = window.StoneEngine.getStoneById(stoneId);
+      btn.className = `sample-slot-btn ${isEditing ? "editing" : ""}`;
+      btn.dataset.slot = String(i);
+      const luxHtml = stone.luxury ? `<span class="lux-badge">+$${pricing.luxUnitUsd}</span>` : "";
+      btn.innerHTML = `
+        <span class="slot-thumb" style="background-image:url('${stone.thumb || stone.src}')"></span>
+        <span class="slot-name">${isZh ? stone.zh : stone.name}</span>
+        <span class="slot-meta">${luxHtml}<span>${isZh ? "更换" : "Swap"}</span></span>
+      `;
+    } else {
+      btn.className = `sample-slot-btn empty ${isEditing ? "editing" : ""}`;
+      btn.dataset.slot = String(i);
+      btn.innerHTML = `
+        <span class="slot-plus">+</span>
+        <span class="slot-name">${isZh ? `补选石材 #${i + 1}` : `Pick stone #${i + 1}`}</span>
+      `;
+    }
+
+    btn.addEventListener("click", () => {
+      state.editingSampleSlot = state.editingSampleSlot === i ? null : i;
+      renderSampleSlots();
+    });
+    slotsEl.appendChild(btn);
+  }
+
+  renderSampleStonePicker();
 }
 
 function updateDrawerSubmitLabel() {
   const btn = document.getElementById("realSubmitBtn");
   if (!btn) return;
-  const p = CFG.pricing;
   const isZh = state.lang === "zh";
   if (state.activeBuyOption === "sample") {
-    btn.textContent = isZh ? `申请定制样品 — $${p.sampleUsd} 含运费` : `Request my $${p.sampleUsd} sample`;
-  } else if (state.activeBuyOption === "swatch") {
-    btn.textContent = isZh ? `申请 24 色卡盒 — $${p.swatchesUsd} 含运费` : `Request my $${p.swatchesUsd} swatch box`;
+    const { totalUsd } = computeSamplePricing();
+    btn.textContent = isZh ? `订购小样套装 — $${totalUsd}` : `Order Sample Set — $${totalUsd}`;
   } else {
     btn.textContent = isZh ? "免费获取项目报价（24h 回复）" : "Request free project quote";
   }
@@ -1000,17 +1430,25 @@ function triggerPurchasePulseOnce(reason = "design_action") {
 }
 
 function selectDrawerOption(option) {
-  state.activeBuyOption = ["sample", "swatch", "quote"].includes(option) ? option : "sample";
+  state.activeBuyOption = ["sample", "quote"].includes(option) ? option : "sample";
   document.querySelectorAll("#drawerChoices .choice-card").forEach((card) => {
     const isMatch = card.dataset.option === state.activeBuyOption;
     card.classList.toggle("active", isMatch);
     const radio = card.querySelector("input[type='radio']");
     if (radio) radio.checked = isMatch;
   });
+  const pickerSec = document.getElementById("samplePickerSection");
+  if (pickerSec) pickerSec.classList.toggle("hidden", state.activeBuyOption !== "sample");
+  if (state.activeBuyOption !== "sample") {
+    state.editingSampleSlot = null;
+    const picker = document.getElementById("sampleStonePicker");
+    if (picker) picker.classList.add("hidden");
+  }
   updateDrawerSubmitLabel();
 }
 
 function openRealDrawer(option = "sample", entry = "topbar") {
+  initSampleStonesFromDesign();
   selectDrawerOption(option);
   renderActiveSingle(document.getElementById("drawerPreviewCanvas"), false);
   document.getElementById("drawerPatternId").textContent = computePatternId();
@@ -1022,6 +1460,8 @@ function openRealDrawer(option = "sample", entry = "topbar") {
     tag.textContent = state.lang === "zh" ? s.zh : s.name;
     list.appendChild(tag);
   });
+  renderSampleSlots();
+  updateDrawerSubmitLabel();
   document.getElementById("realDrawer").classList.remove("hidden");
   prepareLead("realForm");
   track("sample_drawer_opened", { entry, option: state.activeBuyOption, patternId: computePatternId() });
@@ -2328,12 +2768,10 @@ function bindEvents() {
   });
 
   const toggleAiInspoBtn = document.getElementById("toggleAiInspoBtn");
-  const aiInspoDrawer = document.getElementById("aiInspoDrawer");
-  if (toggleAiInspoBtn && aiInspoDrawer) {
+  const aiInspoModal = document.getElementById("aiInspoModal");
+  if (toggleAiInspoBtn && aiInspoModal) {
     toggleAiInspoBtn.addEventListener("click", () => {
-      const opening = aiInspoDrawer.classList.contains("hidden");
-      aiInspoDrawer.classList.toggle("hidden", !opening);
-      toggleAiInspoBtn.setAttribute("aria-expanded", String(opening));
+      aiInspoModal.classList.remove("hidden");
     });
   }
 
@@ -2506,10 +2944,18 @@ function bindEvents() {
     showLeadStatus(form, state.lang === "zh" ? "已提交联系邮箱，已启动贴图下载。" : "Contact email submitted. PBR downloads started.", "success");
   });
 
-  // Make it real Drawer (Topbar defaults to $129 Sample)
+  // Make it real Drawer (Topbar defaults to $99 Stone Sample Set)
   document.getElementById("makeRealBtn").addEventListener("click", () => {
     openRealDrawer("sample", "topbar");
   });
+
+  const closeStonePickerBtn = document.getElementById("closeStonePickerBtn");
+  if (closeStonePickerBtn) {
+    closeStonePickerBtn.addEventListener("click", () => {
+      state.editingSampleSlot = null;
+      renderSampleSlots();
+    });
+  }
 
   document.querySelectorAll("#drawerChoices .choice-card").forEach((card) => {
     card.addEventListener("click", () => {
@@ -2540,6 +2986,36 @@ function bindEvents() {
     if (form.querySelector('[type="submit"]').disabled) return;
     syncUrlState(true);
     const pid = computePatternId();
+    const isZh = state.lang === "zh";
+    const rawArea = document.getElementById("leadArea").value.trim();
+
+    let extraPayload = {};
+    let areaForWorker = rawArea;
+
+    if (state.activeBuyOption === "sample") {
+      const missingIdx = state.sampleStones.findIndex((id) => !id);
+      if (missingIdx !== -1 || state.sampleStones.filter(Boolean).length < 3) {
+        state.editingSampleSlot = missingIdx !== -1 ? missingIdx : 0;
+        renderSampleSlots();
+        showLeadStatus(form, isZh
+          ? "请先选满 3 种天然石材小样再提交。"
+          : "Please pick all 3 sample stones above before submitting.", "error");
+        return;
+      }
+      const pricing = computeSamplePricing();
+      const stoneNames = pricing.chosen.map((s) => s.luxury ? `${s.name}(+$${pricing.luxUnitUsd})` : s.name);
+      extraPayload = {
+        selectedStones: pricing.chosen.map((s) => ({ id: s.id, name: s.name, zh: s.zh, luxury: !!s.luxury })),
+        luxuryStones: pricing.luxuryStones.map((s) => s.name),
+        basePriceUsd: pricing.baseUsd,
+        luxurySurchargeUsd: pricing.luxurySurchargeUsd,
+        totalUsd: pricing.totalUsd,
+      };
+      // Pack concise stone + total summary into area (strictly <= 120 chars) so untouched Worker email displays it cleanly
+      const summary = `$${pricing.totalUsd}${pricing.luxurySurchargeUsd ? ` (+$${pricing.luxurySurchargeUsd} lux)` : ""}: ${stoneNames.join(", ")}`;
+      areaForWorker = (rawArea ? `${rawArea} | ${summary}` : summary).replace(/[\x00-\x1f\x7f]/g, " ").slice(0, 120);
+    }
+
     const payload = {
       option: state.activeBuyOption,
       patternId: pid,
@@ -2547,19 +3023,19 @@ function bindEvents() {
       contact: document.getElementById("leadContact").value.trim(),
       whatsapp: document.getElementById("leadWhatsapp").value.trim(),
       destination: document.getElementById("leadDestination").value.trim(),
-      area: document.getElementById("leadArea").value.trim(),
+      area: areaForWorker,
       shareUrl: window.location.href,
+      ...extraPayload,
     };
     if (!payload.name || isEmailValue(payload.name)) {
-      showLeadStatus(form, state.lang === "zh"
+      showLeadStatus(form, isZh
         ? "请在第一栏填写姓名或工作室名称，邮箱请填在第二栏。"
         : "Enter your name or studio in the first field and your email in the second.", "error");
       inquiryName.focus();
       return;
     }
     if (!await sendLead(form, payload)) return;
-    track("lead_submitted", { option: payload.option, patternId: pid });
-    const isZh = state.lang === "zh";
+    track("lead_submitted", { option: payload.option, patternId: pid, totalUsd: payload.totalUsd || 0 });
     showLeadStatus(form,
       isZh
         ? `已收到需求 (${pid}) — PayPal 支付链接或报价将在 24h 内发送至您的邮箱`

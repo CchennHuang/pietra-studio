@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=94" />
+  <link rel="stylesheet" href="./styles.css?v=97" />
 </head>
 <body class="theme-dark">
   <!-- Minimal Floating Top Bar -->
@@ -55,9 +55,9 @@
       <button type="button" class="btn-glass" id="shareLinkBtn" data-i18n="btnShare">Share</button>
       <button type="button" class="btn-glass" id="exportBtn" data-i18n="btnExport">Export Texture</button>
       <div class="make-real-wrap">
-        <span class="topbar-price-note" id="topbarPriceNote">Sample $129 · Swatches $59</span>
+        <span class="topbar-price-note" id="topbarPriceNote">Sample Set $99 · Free quote</span>
         <button type="button" class="btn-primary-glow" id="makeRealBtn" data-i18n="btnMakeReal">Make it real</button>
-        <div class="make-real-tip" id="makeRealTip" role="tooltip">Swatches $59 · Sample $129 · Free quote</div>
+        <div class="make-real-tip" id="makeRealTip" role="tooltip">Sample Set $99 · Free quote</div>
       </div>
     </div>
   </header>
@@ -199,20 +199,9 @@
           <div class="blank-cue hidden" id="blankCue">
             <span data-i18n="blankCueText">Drag a geometric piece into one corner — or switch to Draw Arc — to mirror 4× automatically</span>
           </div>
-          <!-- Live Perspective In-Room Foyer Preview (Real-Time Floor Fit + Secondary AI Inspiration) -->
+          <!-- Live Perspective In-Room Foyer Preview (Unobstructed Photo + Slim Below-Canvas Controls) -->
           <div class="ai-room-stage hidden" id="aiRoomStage">
             <canvas id="roomCanvas" width="1024" height="1024"></canvas>
-            <div class="ai-room-top-badge">
-              <div class="ai-pattern-chip">
-                <canvas id="aiPatternMini" width="72" height="72"></canvas>
-                <div>
-                  <span class="ai-chip-kicker" data-i18n="roomLiveKicker">LIVE FOYER PREVIEW</span>
-                  <span class="ai-chip-stones" id="aiStoneSummary">Thassos Crystal · American Black · Brushed Brass</span>
-                </div>
-              </div>
-              <span class="ai-example-tag" id="roomScaleBadge">60cm tile · Real-time fit</span>
-            </div>
-
             <div class="ai-prompt-dock" id="roomHud">
               <div class="ai-prompt-top">
                 <div class="room-pills" id="roomScalePills" aria-label="Tile unit size">
@@ -223,14 +212,6 @@
                 </div>
                 <div class="room-actions-right">
                   <button type="button" class="room-action-btn" id="toggleAiInspoBtn" data-i18n="btnAiInspo">AI Inspiration (Not Preview)</button>
-                </div>
-              </div>
-              <div class="ai-inspo-drawer hidden" id="aiInspoDrawer">
-                <p class="ai-inspo-disclaimer" data-i18n="aiInspoDisclaimer">AI inspiration export only — not a live preview of your exact tile. Download your pattern PNG and paste this prompt into Flow or Midjourney.</p>
-                <p class="ai-prompt-preview" id="aiPromptPreview"></p>
-                <div class="ai-inspo-actions">
-                  <button type="button" class="room-action-btn" id="dlPatternForFlowBtn" data-i18n="btnDlPattern">1. Download Pattern</button>
-                  <button type="button" class="room-gen-btn" id="copyFlowPromptBtn" data-i18n="btnCopyFlowPrompt">2. Copy Prompt for Flow</button>
                 </div>
               </div>
             </div>
@@ -378,18 +359,18 @@
         <label class="choice-card active" data-option="sample">
           <input type="radio" name="realOption" value="sample" checked />
           <div class="choice-top">
-            <strong data-i18n="choiceTile">Custom Inlaid Sample Tile (30×30cm)</strong>
-            <span id="priceSampleTag">$129 delivered</span>
+            <strong data-i18n="choiceSampleSet">Stone Sample Set — Your 3 Stones</strong>
+            <span id="priceSampleTag">$99</span>
           </div>
-          <p id="choiceTileDesc" data-i18n="choiceTileDesc">30×30cm · 15mm thick · $129 delivered (US/EU/UK), $149 Middle East. Ships within 7 days (7–14 days delivery). 100% credited toward your first project order.</p>
-        </label>
-        <label class="choice-card" data-option="swatch">
-          <input type="radio" name="realOption" value="swatch" />
-          <div class="choice-top">
-            <strong data-i18n="choiceSwatch">24-Stone Material Swatch Box</strong>
-            <span id="priceSwatchTag">$59 delivered</span>
-          </div>
-          <p id="choiceSwatchDesc" data-i18n="choiceSwatchDesc">All 24 natural marbles in 5×5cm hand-honed slices. $59 delivered worldwide. Full $59 credited toward your first project order.</p>
+          <p id="choiceSampleLead" class="choice-lead" data-i18n="choiceSampleLead">Your design, in real stone. Pick any 3 stones from your pattern; we cut, bevel and box them for you.</p>
+          <ul class="sample-bullets" id="sampleBullets">
+            <li data-i18n="bulletPieces">3 × 10×10cm natural stone pieces, bevelled &amp; polished</li>
+            <li data-i18n="bulletBox">Gift box with stone name cards and your design print</li>
+            <li data-i18n="bulletReview">One personal review: pattern feasibility, sizing and a project quote range</li>
+            <li data-i18n="bulletShip">Ships in 3 business days, shipping included, duties not included</li>
+            <li data-i18n="bulletLuxury">Luxury stones +$30 per piece</li>
+            <li data-i18n="bulletCredit">$99 credited toward your first order within 90 days</li>
+          </ul>
         </label>
         <label class="choice-card" data-option="quote">
           <input type="radio" name="realOption" value="quote" />
@@ -397,27 +378,46 @@
             <strong data-i18n="choiceCad">Project Shop CAD &amp; Quote</strong>
             <span id="priceQuoteTag">Free</span>
           </div>
-          <p id="choiceCadDesc" data-i18n="choiceCadDesc">Quote within 24h. 50% deposit for shop CAD → dry-lay video approval → 50% balance before crated DDP dispatch.</p>
+          <p id="choiceCadDesc" data-i18n="choiceCadDesc">Quote within 24h. 50% deposit for shop CAD → dry-lay video approval → 50% balance before dispatch.</p>
         </label>
       </div>
 
-      <!-- 6-Question Fulfillment & Trust Summary (Shown Only at Transaction Moment) -->
+      <!-- Interactive 3-Stone Selector (Shown when Stone Sample Set is active) -->
+      <div class="sample-picker-section" id="samplePickerSection">
+        <div class="sample-picker-head">
+          <span class="sample-picker-label" data-i18n="lblPick3Stones">YOUR 3 SAMPLE STONES</span>
+          <span class="sample-price-summary" id="samplePriceSummary">Base $99 · Total $99</span>
+        </div>
+        <p class="sample-shortfall-note hidden" id="sampleShortfallNote"></p>
+        <div class="sample-slots" id="sampleSlots"></div>
+        <div class="sample-stone-picker hidden" id="sampleStonePicker">
+          <div class="picker-bar">
+            <span id="pickerPrompt">Select a stone</span>
+            <button type="button" class="picker-close-btn" id="closeStonePickerBtn" aria-label="Close stone picker">×</button>
+          </div>
+          <div class="picker-grid" id="samplePickerGrid"></div>
+        </div>
+        <div class="concierge-note" id="conciergeNote" data-i18n="conciergeNote">Personal follow-up: We email you within 24h of payment to confirm your pattern and 3 stones. Once your box arrives, choose an email or 20-min video review covering feasibility, sizing, and a project quote range.</div>
+        <p class="stone-variation-note" id="stoneVariationNote" data-i18n="stoneVariationNote">Natural stone varies. Your pieces show the true colour and character of each stone; veining will differ from the screen and from slab to slab. Final pieces are cut from confirmed slabs, photographed for your approval before production.</p>
+      </div>
+
+      <!-- Fulfillment & Trust Summary -->
       <div class="trust-grid" aria-label="Shipping and payment details">
         <div class="trust-item">
-          <strong data-i18n="trustDdpTitle">DDP Door-to-Door</strong>
-          <span data-i18n="trustDdpBody">Duties &amp; taxes included (US, EU, UK &amp; Middle East)</span>
+          <strong data-i18n="trustShipTitle">3-Day Dispatch</strong>
+          <span data-i18n="trustShipBody">Ships in 3 business days · shipping included, duties not included</span>
         </div>
         <div class="trust-item">
-          <strong data-i18n="trustDamageTitle">Damage Guarantee</strong>
-          <span data-i18n="trustDamageBody">Free replacement if damaged in transit</span>
+          <strong data-i18n="trustReviewTitle">Personal Review</strong>
+          <span data-i18n="trustReviewBody">24h email confirmation + email or 20-min video review on arrival</span>
         </div>
         <div class="trust-item">
           <strong data-i18n="trustPayTitle">Payment Method</strong>
-          <span data-i18n="trustPayBody">PayPal payment link emailed after form submission</span>
+          <span data-i18n="trustPayBody">PayPal payment link emailed after form submission (no charge now)</span>
         </div>
         <div class="trust-item">
-          <strong data-i18n="trustCreditTitle">100% Credit Rule</strong>
-          <span data-i18n="trustCreditBody">Sample &amp; swatch fees fully credited to first project order</span>
+          <strong data-i18n="trustCreditTitle">90-Day Full Credit</strong>
+          <span data-i18n="trustCreditBody">$99 credited toward your first project order within 90 days</span>
         </div>
       </div>
 
@@ -431,16 +431,38 @@
         <input type="text" id="leadArea" maxlength="120" name="area" placeholder="Approx. area (optional, e.g. 18 m² / 200 sq ft)" />
         <div class="lead-check"></div>
         <div class="lead-status" role="status"></div>
-        <button type="submit" class="btn-primary-glow btn-full" id="realSubmitBtn">Request my $129 sample</button>
+        <button type="submit" class="btn-primary-glow btn-full" id="realSubmitBtn">Order Sample Set — $99</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Secondary AI Inspiration Export Modal (Explicitly Non-Preview) -->
+  <div id="aiInspoModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="aiInspoTitle">
+    <div class="modal-glass ai-inspo-modal-card">
+      <button type="button" class="modal-x" data-close="aiInspoModal" aria-label="Close">×</button>
+      <p class="modal-kicker" data-i18n="aiBadgeDemo">FLOW / AI SPACE PROMPT</p>
+      <h2 id="aiInspoTitle" data-i18n="btnAiInspo">AI Inspiration (Not Preview)</h2>
+      <div class="ai-inspo-summary-row">
+        <canvas id="aiPatternMini" width="72" height="72"></canvas>
+        <div>
+          <span class="ai-inspo-stones" id="aiStoneSummary">Thassos Crystal · American Black · Brushed Brass</span>
+          <span class="ai-inspo-scale" id="roomScaleBadge">60cm tile · Real-time fit</span>
+        </div>
+      </div>
+      <p class="ai-inspo-disclaimer" data-i18n="aiInspoDisclaimer">AI inspiration export only — not a live preview of your exact tile. Download your pattern PNG and paste this prompt into Flow or Midjourney.</p>
+      <p class="ai-prompt-preview" id="aiPromptPreview"></p>
+      <div class="ai-inspo-actions">
+        <button type="button" class="btn-glass" id="dlPatternForFlowBtn" data-i18n="btnDlPattern">1. Download Pattern</button>
+        <button type="button" class="btn-primary-glow" id="copyFlowPromptBtn" data-i18n="btnCopyFlowPrompt">2. Copy Prompt for Flow</button>
+      </div>
     </div>
   </div>
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./config.js?v=67"></script>
-  <script src="./textures.js?v=94"></script>
+  <script src="./config.js?v=97"></script>
+  <script src="./textures.js?v=97"></script>
   <script src="./patterns.js?v=65"></script>
-  <script src="./app.js?v=94"></script>
+  <script src="./app.js?v=97"></script>
 </body>
 </html>
